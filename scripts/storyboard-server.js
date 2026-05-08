@@ -15,12 +15,56 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execSync } from 'child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SB_DIR = path.join(ROOT, 'storyboard');
 const HTML_FILE = path.join(ROOT, 'MDS', 'storyboard-viewer.html');
 const PORT = process.env.PORT || 3002;
+const EDIT_BRANCH = process.env.EDIT_BRANCH || 'storyboard-edits';
+
+// ── Git helpers ─────────────────────────────────────────────────────────────
+function git(cmd) {
+  return execSync(cmd, { cwd: ROOT, encoding: 'utf-8', stdio: 'pipe' }).trim();
+}
+
+function initGit() {
+  try {
+    // Configure git user for commits on server
+    try { git('git config user.email'); } catch {
+      git('git config user.email "storyboard@server"');
+      git('git config user.name "Storyboard Server"');
+    }
+
+    // Try to fetch and apply edits from remote edits branch
+    try {
+      git(`git fetch origin ${EDIT_BRANCH}`);
+      git(`git checkout -B ${EDIT_BRANCH} origin/${EDIT_BRANCH}`);
+      console.log(`[git] Checked out ${EDIT_BRANCH} with latest edits`);
+    } catch {
+      // Branch doesn't exist yet — create it from current HEAD
+      git(`git checkout -b ${EDIT_BRANCH}`);
+      console.log(`[git] Created new branch ${EDIT_BRANCH}`);
+    }
+  } catch (err) {
+    console.warn('[git] Init warning:', err.message);
+  }
+}
+
+function commitAndPush(filePath) {
+  const rel = path.relative(ROOT, filePath);
+  try {
+    git(`git add "${rel}"`);
+    git(`git commit -m "edit: ${rel}"`);
+    git(`git push origin ${EDIT_BRANCH}`);
+    console.log(`[git] Pushed edit: ${rel}`);
+    return { ok: true };
+  } catch (err) {
+    console.error('[git] Push error:', err.message);
+    return { ok: false, error: err.message };
+  }
+}
 
 // ── YAML frontmatter parser (same as build-viewer.js) ───────────────────────
 function parseFrontmatter(raw) {
@@ -219,9 +263,13 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       fs.writeFileSync(filePath, body, 'utf-8');
       console.log(`[save] Written: ${path.relative(ROOT, filePath)}`);
+
+      // Commit and push to edits branch
+      const gitResult = commitAndPush(filePath);
+
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.writeHead(200);
-      res.end(JSON.stringify({ ok: true }));
+      res.end(JSON.stringify({ ok: true, git: gitResult }));
     } catch (err) {
       console.error('[api/file PUT]', err);
       res.writeHead(500);
@@ -245,8 +293,11 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404); res.end('Not found');
 });
 
+initGit();
+
 server.listen(PORT, () => {
   console.log(`\n🚀  Storyboard Dev Server`);
-  console.log(`   http://localhost:${PORT}\n`);
+  console.log(`   http://localhost:${PORT}`);
+  console.log(`   Edit branch: ${EDIT_BRANCH}\n`);
   watchFiles();
 });

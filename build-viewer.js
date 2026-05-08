@@ -849,23 +849,17 @@ function renderScreenPreview(container, mod, item) {
   const name = item.meta['\\ud654\\uba74\\uba85'] || item.meta['\\ud654\\uba74 ID'] || item.filename;
   const sketch = extractSketch(item.body);
 
-  if (sketch) {
-    const frame = document.createElement('div');
-    frame.className = 'phone-frame';
-    frame.innerHTML = '<div class="phone-screen">' +
-        '<div class="ui-status-bar"><span>9:41</span><span>\\u{1F50B}</span></div>' +
-        '<div class="ui-nav-bar"><span class="ui-back">\\u2039</span><span class="ui-nav-title">' + escHtml(name) + '</span></div>' +
-        '<div class="ui-body"><pre style="font-family:var(--font-mono);font-size:10px;color:#5b7cf6;line-height:1.4;white-space:pre;overflow-x:auto;background:#f0f4ff;border-radius:8px;padding:12px;border:1px solid #e8eaf6;">' + escHtml(sketch) + '</pre></div>' +
-      '</div>';
-    container.appendChild(frame);
-  } else {
-    const card = document.createElement('div');
-    card.className = 'ogn-preview-card';
-    card.innerHTML = '<div class="ogn-preview-title">SCREEN</div>' +
-      '<div class="ogn-preview-name">' + escHtml(name) + '</div>' +
-      '<div class="ogn-preview-desc" style="color:var(--text-muted);font-style:italic;">No sketch available</div>';
-    container.appendChild(card);
-  }
+  const frame = document.createElement('div');
+  frame.className = 'phone-frame';
+  const bodyContent = sketch
+    ? '<pre style="font-family:var(--font-mono);font-size:10px;color:#5b7cf6;line-height:1.4;white-space:pre;overflow-x:auto;background:#f0f4ff;border-radius:8px;padding:12px;border:1px solid #e8eaf6;">' + escHtml(sketch) + '</pre>'
+    : '<div style="flex:1;display:flex;align-items:center;justify-content:center;color:#a1a1aa;font-size:12px;">No sketch available</div>';
+  frame.innerHTML = '<div class="phone-screen">' +
+      '<div class="ui-status-bar"><span>9:41</span><span>\\u{1F50B}</span></div>' +
+      '<div class="ui-nav-bar"><span class="ui-back">\\u2039</span><span class="ui-nav-title">' + escHtml(name) + '</span></div>' +
+      '<div class="ui-body">' + bodyContent + '</div>' +
+    '</div>';
+  container.appendChild(frame);
 }
 
 function renderOrganismPreview(container, mod, item) {

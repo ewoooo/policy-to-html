@@ -1257,19 +1257,19 @@ const SCREENS = {
 └─────────────────────────────┘`,
     sections: [
       { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        id:'ogn-MBR-section-header', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
         serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
       { no:'1-1', type:'dynamic', desc:'약관 동의 영역', layout:'vertical',
-        id:'ogn-MBR-terms-agree', name:'약관 동의',
+        id:'ogn-MBR-terms-agree', name:'MBR 약관 동의',
         sectionDesc:'필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역',
         serverControl:['노출 여부','텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
       { no:'1-2', type:'dynamic', desc:'약관 동의 CTA', layout:'vertical',
-        id:'ogn-MBR-terms-cta', name:'약관 동의 CTA',
+        id:'ogn-MBR-terms-cta', name:'MBR 약관 동의 CTA',
         sectionDesc:'약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역',
         serverControl:['-'], min:1, max:1, priority:2, errorHandling:'기본값 표시' },
       { no:'2-1', type:'dynamic', desc:'법정대리인 동의 영역', layout:'vertical',
-        id:'ogn-MBR-legal-guardian-request', name:'법정대리인 동의 요청',
+        id:'ogn-MBR-legal-guardian-request', name:'MBR 법정대리인 동의 요청',
         sectionDesc:'만 14세 미만 고객의 법정대리인 이름·연락처를 입력받고 동의 요청을 발송하는 영역',
         serverControl:['노출 여부'], min:0, max:1, priority:3, errorHandling:'오류 항목 미노출' },
     ],
@@ -1300,15 +1300,15 @@ const SCREENS = {
 └─────────────────────────────┘`,
     sections: [
       { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        id:'ogn-MBR-section-header', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
         serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
       { no:'1', type:'dynamic', desc:'회원정보 입력 영역', layout:'vertical',
-        id:'ogn-MBR-member-info-form', name:'회원정보 입력 폼',
+        id:'ogn-MBR-member-info-form', name:'MBR 회원정보 입력 폼',
         sectionDesc:'아이디, 비밀번호, 이메일, 연락처 등 회원 가입 필수 정보를 입력하는 폼 영역',
         serverControl:['텍스트 내용','노출 여부'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
       { no:'2', type:'dynamic', desc:'가입 진입 분기 안내 영역', layout:'vertical',
-        id:'ogn-MBR-join-entry-guide', name:'가입 진입 분기 안내',
+        id:'ogn-MBR-join-entry-guide', name:'MBR 가입 진입 분기 안내',
         sectionDesc:'이미 가입된 회원 / 휴면 회원 / 재가입 제한 대상 진입 시 분기 안내 메시지와 액션 버튼을 제공하는 영역',
         serverControl:['노출 여부','텍스트 내용'], min:0, max:1, priority:2, errorHandling:'오류 항목 미노출' },
     ],
@@ -1335,11 +1335,11 @@ const SCREENS = {
 └─────────────────────────────┘`,
     sections: [
       { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        id:'ogn-MBR-section-header', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
         serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
       { no:'1', type:'dynamic', desc:'본인인증 영역', layout:'vertical',
-        id:'ogn-MBR-auth-method-select', name:'본인인증 수단 선택 및 인증',
+        id:'ogn-MBR-auth-method-select', name:'MBR 본인인증 수단 선택 및 인증',
         sectionDesc:'휴대폰/PASS/공동인증서 중 인증수단을 선택하고 인증번호를 입력·검증하는 영역',
         serverControl:['허용 인증수단','노출 여부','텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
     ],
@@ -1365,11 +1365,11 @@ const SCREENS = {
 └─────────────────────────────┘`,
     sections: [
       { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        id:'ogn-MBR-section-header', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
         serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
       { no:'1', type:'dynamic', desc:'가입 완료 안내 영역', layout:'vertical',
-        id:'ogn-MBR-join-complete-result', name:'가입 완료 안내',
+        id:'ogn-MBR-join-complete-result', name:'MBR 가입 완료 안내',
         sectionDesc:'가입 완료 메시지, 일러스트, 홈 이동 CTA로 구성된 완료 화면 영역',
         serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
     ],
@@ -1381,7 +1381,7 @@ const SCREENS = {
 
 const ORGANISMS = {
   'ogn-MBR-section-header': {
-    name: '화면 제목 영역',
+    name: 'MBR 화면 제목 영역',
     desc: 'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
     policy: '-',
     related: 'NOVA-MBR-PG-001-0, NOVA-MBR-PG-002-0, NOVA-MBR-PG-003-0, NOVA-MBR-PG-005-0',
@@ -1400,7 +1400,7 @@ const ORGANISMS = {
     ]
   },
   'ogn-MBR-terms-agree': {
-    name: '약관 동의',
+    name: 'MBR 약관 동의',
     desc: '필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역',
     policy: 'PG-MBR-TERM-001, PG-MBR-TERM-003, PG-MBR-TERM-002',
     related: 'NOVA-MBR-PG-001-0',
@@ -1437,7 +1437,7 @@ const ORGANISMS = {
     ]
   },
   'ogn-MBR-terms-cta': {
-    name: '약관 동의 CTA',
+    name: 'MBR 약관 동의 CTA',
     desc: '약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역',
     policy: 'PG-MBR-TERM-001',
     related: 'NOVA-MBR-PG-001-0',
@@ -1459,7 +1459,7 @@ const ORGANISMS = {
     ]
   },
   'ogn-MBR-legal-guardian-request': {
-    name: '법정대리인 동의 요청',
+    name: 'MBR 법정대리인 동의 요청',
     desc: '만 14세 미만 고객의 법정대리인 이름·연락처를 입력받고 동의 요청을 발송하는 영역',
     policy: 'PG-MBR-TERM-002',
     related: 'NOVA-MBR-PG-001-0',
@@ -1489,7 +1489,7 @@ const ORGANISMS = {
     ]
   },
   'ogn-MBR-member-info-form': {
-    name: '회원정보 입력 폼',
+    name: 'MBR 회원정보 입력 폼',
     desc: '아이디, 비밀번호, 이메일, 연락처 등 회원 가입 필수 정보를 입력하는 폼 영역',
     policy: 'PG-MBR-INFO-001, PG-MBR-INFO-002',
     related: 'NOVA-MBR-PG-002-0',
@@ -1529,7 +1529,7 @@ const ORGANISMS = {
     ]
   },
   'ogn-MBR-join-entry-guide': {
-    name: '가입 진입 분기 안내',
+    name: 'MBR 가입 진입 분기 안내',
     desc: '이미 가입된 회원 / 휴면 회원 / 재가입 제한 대상 진입 시 분기 안내 메시지와 액션 버튼을 제공하는 영역',
     policy: 'PG-MBR-INFO-003',
     related: 'NOVA-MBR-PG-002-0',
@@ -1557,7 +1557,7 @@ const ORGANISMS = {
     ]
   },
   'ogn-MBR-auth-method-select': {
-    name: '본인인증 수단 선택 및 인증',
+    name: 'MBR 본인인증 수단 선택 및 인증',
     desc: '휴대폰/PASS/공동인증서 중 인증수단을 선택하고 인증번호를 입력·검증하는 영역',
     policy: 'PG-MBR-AUTH-001~006',
     related: 'NOVA-MBR-PG-003-0',
@@ -1602,7 +1602,7 @@ const ORGANISMS = {
     ]
   },
   'ogn-MBR-join-complete-result': {
-    name: '가입 완료 안내',
+    name: 'MBR 가입 완료 안내',
     desc: '가입 완료 메시지, 일러스트, 홈 이동 CTA로 구성된 완료 화면 영역',
     policy: 'PG-MBR-SESS-001, PG-MBR-PROF-001',
     related: 'NOVA-MBR-PG-005-0',
@@ -2021,21 +2021,14 @@ function renderScreenSpec(sc) {
         <table class="sb-table" id="screen-sections-table">
           <thead>
             <tr>
-              <th>No.</th><th>영역 유형</th><th>영역 설명</th><th>레이아웃</th>
-              <th>섹션 ID</th><th>섹션 명</th><th>섹션 설명</th>
-              <th>서버 제어 항목</th><th>노출개수<br>(최소)</th><th>노출개수<br>(최대)</th><th>우선순위</th><th>오류 처리</th>
+              <th>No.</th><th>섹션 유형</th><th>섹션 설명</th><th>레이아웃</th>
+              <th>오가니즘 ID</th><th>오가니즘명</th><th>오가니즘 설명</th>
+              <th>서버제어항목</th><th>노출개수<br>(최소)</th><th>노출개수<br>(최대)</th><th>우선순위</th><th>오류 처리</th>
             </tr>
           </thead>
           <tbody id="screen-sections-body">${rows}</tbody>
         </table>
       </div>
-    </div>
-
-    <div class="spec-section">
-      <div class="sketch-toggle" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.st-icon').textContent=this.nextElementSibling.classList.contains('open')?'▾':'▸'">
-        <span class="st-icon">▸</span> 화면 스케치 (ASCII)
-      </div>
-      <pre class="sketch-box">${sc.sketch}</pre>
     </div>
 
     ${sc.transitions && sc.transitions.length > 0 ? `

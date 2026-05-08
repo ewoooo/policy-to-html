@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA MBR — 회원가입 스토리보드</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+:root {
+  --bg: #0d0f1a;
+  --surface: #141620;
+  --surface2: #1c1f30;
+  --surface3: #222640;
+  --border: #2a2f4a;
+  --border2: #353b5e;
+  --accent: #5b7cf6;
+  --accent2: #7b5af5;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #38bdf8;
+  --text: #e2e8f0;
+  --text-sub: #94a3b8;
+  --text-muted: #5a6380;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── Page Header ── */
+.page-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.logo { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; }
+.logo span { color: var(--accent); }
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  flex: 1;
+}
+.bc-item {
+  cursor: pointer;
+  color: var(--text-sub);
+  padding: 4px 8px;
+  border-radius: 5px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.bc-item:hover { background: var(--surface2); color: var(--text); }
+.bc-item.current { color: var(--text); font-weight: 600; cursor: default; }
+.bc-item.current:hover { background: transparent; }
+.bc-sep { color: var(--text-muted); font-size: 14px; padding: 0 2px; }
+
+/* ── Main Content ── */
+.view { display: none; padding: 32px 32px 64px; }
+.view.active { display: block; }
+
+/* ── View 1: Flow ── */
+.flow-header { margin-bottom: 28px; }
+.view-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+.view-sub { font-size: 12px; color: var(--text-muted); }
+
+.mermaid-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 32px;
+  overflow-x: auto;
+}
+.mermaid-wrap .mermaid { display: flex; justify-content: center; }
+
+.screen-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.screen-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.screen-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(91,124,246,0.05), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.screen-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.screen-card:hover::before { opacity: 1; }
+.sc-id { font-family: monospace; font-size: 10px; color: var(--accent); margin-bottom: 6px; }
+.sc-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.sc-path { font-size: 11px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; }
+.sc-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.sc-chip {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+}
+.sc-ogn-count {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(91,124,246,0.12);
+  color: var(--accent);
+  border: 1px solid rgba(91,124,246,0.25);
+  font-weight: 600;
+}
+.sc-arrow {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 18px;
+  transition: all 0.15s;
+}
+.screen-card:hover .sc-arrow { color: var(--accent); right: 12px; }
+
+/* ── View 2: Screen SB ── */
+.screen-layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+.screen-spec { flex: 1; min-width: 0; }
+.phone-col { flex-shrink: 0; }
+
+.spec-section { margin-bottom: 24px; }
+.spec-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* meta row */
+.meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.meta-pill {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-sub);
+}
+.meta-pill strong { color: var(--text); font-weight: 600; }
+
+/* SB Table */
+.sb-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+.sb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.sb-table th {
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.sb-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text-sub);
+}
+.sb-table tr:last-child td { border-bottom: none; }
+.sb-table tr.conditional td { background: rgba(245,158,11,0.05); }
+.sb-table tr:hover td { background: var(--surface2); }
+.sb-table tr.conditional:hover td { background: rgba(245,158,11,0.08); }
+
+.ogn-link {
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--accent);
+  cursor: pointer;
+  background: rgba(91,124,246,0.1);
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(91,124,246,0.2);
+  white-space: nowrap;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ogn-link:hover { background: rgba(91,124,246,0.2); border-color: var(--accent); }
+.ogn-link-arrow { font-size: 10px; }
+
+.badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge.dynamic { background: rgba(91,124,246,0.15); color: #7b9cf8; }
+.badge.vertical { background: rgba(148,163,184,0.12); color: var(--text-sub); }
+.badge.conditional { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.badge.fixed { background: rgba(148,163,184,0.1); color: var(--text-muted); }
+.badge.default-show { background: rgba(34,197,94,0.12); color: #4ade80; }
+.badge.hide-error { background: rgba(239,68,68,0.12); color: #f87171; }
+
+.server-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.server-chip {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--surface3);
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.server-chip.none { color: var(--text-muted); font-style: italic; }
+
+.count-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.count-badge.cond { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.count-badge.fixed { background: rgba(148,163,184,0.1); color: var(--text-sub); }
+
+/* ASCII Sketch */
+.sketch-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  user-select: none;
+}
+.sketch-toggle:hover { color: var(--text-sub); }
+.sketch-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-family: monospace;
+  font-size: 12px;
+  color: #7b9cf8;
+  line-height: 1.5;
+  overflow-x: auto;
+  display: none;
+}
+.sketch-box.open { display: block; }
+
+/* ── View 3: Organism SB ── */
+.ogn-header-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.ogn-header-id {
+  font-family: monospace;
+  font-size: 13px;
+  color: var(--accent);
+  background: rgba(91,124,246,0.1);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(91,124,246,0.2);
+}
+.ogn-header-name { font-size: 20px; font-weight: 800; margin-top: 8px; letter-spacing: -0.3px; }
+.ogn-header-desc { font-size: 12px; color: var(--text-sub); margin-top: 4px; line-height: 1.5; }
+.ogn-header-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+.ogn-section { margin-bottom: 24px; }
+.ogn-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* State chips */
+.state-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.state-chip {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.state-chip.default { background: rgba(148,163,184,0.12); color: #94a3b8; }
+.state-chip.loading { background: rgba(56,189,248,0.12); color: #38bdf8; }
+.state-chip.error { background: rgba(239,68,68,0.12); color: #f87171; }
+.state-chip.blocked { background: rgba(245,158,11,0.12); color: #fbbf24; }
+
+/* State table */
+.state-table-wrap { border-radius: 10px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 8px; }
+.state-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.state-table th {
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.state-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text-sub);
+  font-size: 12px;
+}
+.state-table tr:last-child td { border-bottom: none; }
+.state-table tr.s-default td:first-child { border-left: 3px solid #475569; }
+.state-table tr.s-loading td:first-child { border-left: 3px solid #38bdf8; }
+.state-table tr.s-error td:first-child { border-left: 3px solid #ef4444; }
+.state-table tr.s-blocked td:first-child { border-left: 3px solid #f59e0b; }
+.state-table td.state-name { font-weight: 700; color: var(--text); white-space: nowrap; }
+.state-table td.action-cell { font-family: monospace; font-size: 11px; color: var(--accent); }
+
+/* Component table */
+.comp-table-wrap { border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+.comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.comp-table th {
+  background: var(--surface2);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.comp-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text-sub);
+}
+.comp-table tr:last-child td { border-bottom: none; }
+.comp-table tr:hover td { background: var(--surface2); }
+.montage-name {
+  font-family: monospace;
+  font-size: 11px;
+  background: var(--surface3);
+  color: #7b9cf8;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.variant-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(123,90,245,0.12);
+  color: #a78bfa;
+  margin-left: 4px;
+}
+.event-flow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.event-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(56,189,248,0.12);
+  color: #38bdf8;
+  font-weight: 600;
+}
+.action-tag {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(91,124,246,0.15);
+  color: var(--accent);
+  font-weight: 600;
+}
+.param-tag {
+  font-family: monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--surface3);
+  color: var(--text-sub);
+}
+.flow-arrow-sm { color: var(--text-muted); font-size: 12px; }
+.policy-chip {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(245,158,11,0.1);
+  color: #fbbf24;
+  border: 1px solid rgba(245,158,11,0.2);
+  margin-top: 2px;
+  display: inline-block;
+}
+.comp-no { color: var(--text-muted); font-weight: 700; font-size: 11px; }
+.comp-name { font-weight: 600; color: var(--text); font-size: 12px; }
+.comp-id-small { font-family: monospace; font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+/* Case chips */
+.case-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.case-chip {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.case-chip.action { background: rgba(56,189,248,0.1); color: #38bdf8; }
+.case-chip.notice-req { background: rgba(239,68,68,0.1); color: #f87171; }
+.case-chip.notice-ux { background: rgba(91,124,246,0.1); color: #7b9cf8; }
+.case-chip.state { background: rgba(148,163,184,0.1); color: #94a3b8; }
+
+/* ── Phone Frame ── */
+.phone-frame {
+  width: 320px;
+  background: #fff;
+  border-radius: 40px;
+  box-shadow: 0 0 0 10px #1a1d2e, 0 0 0 12px #252940, 0 32px 64px rgba(0,0,0,0.6);
+  overflow: hidden;
+}
+.phone-notch {
+  background: #1a1d2e;
+  height: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.phone-notch-inner { width: 100px; height: 18px; background: #0d0f1a; border-radius: 0 0 14px 14px; }
+.phone-screen { background: #f8f9ff; min-height: 600px; display: flex; flex-direction: column; }
+.phone-screen * { cursor: default !important; }
+.phone-home { background: #1a1d2e; height: 24px; display: flex; justify-content: center; align-items: center; }
+.phone-home-bar { width: 80px; height: 4px; background: #353b5e; border-radius: 2px; }
+
+/* Phone Inner */
+.ui-status-bar {
+  background: #fff;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 20px;
+  font-size: 10px;
+  color: #1a1a2e;
+  font-weight: 600;
+}
+.ui-nav-bar {
+  background: #fff;
+  border-bottom: 1px solid #e8eaf6;
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  gap: 12px;
+}
+.ui-back { font-size: 22px; color: #5b7cf6; cursor: pointer; line-height: 1; }
+.ui-nav-title { font-size: 16px; font-weight: 700; color: #1a1a2e; }
+.ui-body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ui-section-lbl {
+  font-size: 9px; font-weight: 700; color: #94a3b8;
+  letter-spacing: 0.6px; text-transform: uppercase;
+  padding: 10px 0 4px;
+}
+.ui-section-lbl .ogn-ref {
+  font-family: monospace; color: #5b7cf6; font-size: 8px; margin-left: 4px; font-weight: 400;
+}
+.ui-checkbox-group { background: #fff; border-radius: 10px; border: 1px solid #e8eaf6; overflow: hidden; }
+.ui-cb-row {
+  display: flex; align-items: center; padding: 11px 12px;
+  border-bottom: 1px solid #f0f0f8; gap: 9px; cursor: pointer;
+}
+.ui-cb-row:last-child { border-bottom: none; }
+.ui-cb-row.all { background: #f0f4ff; font-weight: 700; }
+.ui-cb {
+  width: 18px; height: 18px; border-radius: 5px;
+  border: 2px solid #cbd5e1; display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; font-size: 10px; color: #fff;
+}
+.ui-cb.chk { background: #5b7cf6; border-color: #5b7cf6; }
+.ui-cb-lbl { flex: 1; font-size: 12px; color: #1a1a2e; }
+.ui-badge-req { font-size: 8px; padding: 2px 5px; border-radius: 3px; background: #fee2e2; color: #dc2626; font-weight: 600; }
+.ui-badge-opt { font-size: 8px; padding: 2px 5px; border-radius: 3px; background: #f0f9ff; color: #0284c7; font-weight: 600; }
+.ui-chev { color: #94a3b8; font-size: 13px; }
+.ui-field { margin-bottom: 8px; }
+.ui-field-lbl { font-size: 10px; color: #64748b; margin-bottom: 3px; font-weight: 500; }
+.ui-input {
+  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 9px;
+  padding: 10px 12px; font-size: 12px; color: #1a1a2e;
+  display: flex; align-items: center; gap: 7px;
+}
+.ui-input.focused { border-color: #5b7cf6; }
+.ui-input.err { border-color: #ef4444; }
+.ui-ph { color: #94a3b8; flex: 1; font-size: 11px; }
+.ui-inline-btn {
+  background: #f0f4ff; border: 1px solid #c7d2fe; border-radius: 6px;
+  color: #5b7cf6; font-size: 10px; font-weight: 600; padding: 5px 8px;
+  cursor: pointer; white-space: nowrap; flex-shrink: 0;
+}
+.ui-msg {
+  border-radius: 8px; padding: 8px 10px; font-size: 11px;
+  line-height: 1.4; margin: 4px 0; display: flex; gap: 6px; align-items: flex-start;
+}
+.ui-msg.info { background: #e0f2fe; color: #0369a1; }
+.ui-msg.neg { background: #fee2e2; color: #dc2626; }
+.ui-msg.pos { background: #dcfce7; color: #16a34a; }
+.ui-msg.warn { background: #fef9c3; color: #92400e; }
+.ui-msg-icon { flex-shrink: 0; font-size: 12px; margin-top: 1px; }
+.ui-radio-group { background: #fff; border-radius: 10px; border: 1px solid #e8eaf6; overflow: hidden; }
+.ui-radio-row {
+  display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #f0f0f8; gap: 9px; cursor: pointer;
+}
+.ui-radio-row:last-child { border-bottom: none; }
+.ui-radio-row.sel { background: #f0f4ff; }
+.ui-radio {
+  width: 17px; height: 17px; border-radius: 50%;
+  border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.ui-radio.sel { border-color: #5b7cf6; }
+.ui-radio.sel::after { content: ''; width: 8px; height: 8px; background: #5b7cf6; border-radius: 50%; }
+.ui-radio-lbl { font-size: 12px; color: #1a1a2e; flex: 1; }
+.ui-radio-icon { font-size: 16px; }
+.ui-auth-area {
+  background: #fff; border-radius: 10px; border: 1px solid #e8eaf6; padding: 12px; margin-top: 8px;
+}
+.ui-auth-row { display: flex; gap: 7px; align-items: center; }
+.ui-timer { font-size: 12px; color: #ef4444; font-weight: 700; }
+.ui-btn-row { display: flex; gap: 7px; margin-top: 9px; }
+.ui-btn-solid {
+  background: linear-gradient(135deg, #5b7cf6, #7b5af5);
+  border: none; border-radius: 10px; color: #fff; cursor: pointer;
+  font-size: 13px; font-weight: 700; padding: 12px; text-align: center; width: 100%;
+}
+.ui-btn-solid.disabled { background: #e2e8f0; color: #94a3b8; }
+.ui-btn-solid.sm { padding: 9px; font-size: 12px; flex: 1; border-radius: 8px; }
+.ui-btn-out {
+  background: transparent; border: 1.5px solid #5b7cf6; border-radius: 8px;
+  color: #5b7cf6; cursor: pointer; font-size: 12px; font-weight: 600;
+  padding: 9px; text-align: center; flex: 1;
+}
+.ui-cta {
+  background: #fff; padding: 10px 14px; border-top: 1px solid #f0f0f8; margin-top: auto;
+}
+.ui-complete-area {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 28px 16px; text-align: center; gap: 10px; flex: 1;
+}
+.ui-illus {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: linear-gradient(135deg, #e0f2fe, #ddd6fe);
+  display: flex; align-items: center; justify-content: center; font-size: 36px;
+}
+.ui-complete-title { font-size: 17px; font-weight: 800; color: #1a1a2e; }
+.ui-complete-sub { font-size: 12px; color: #64748b; line-height: 1.6; }
+
+/* Conditional section hidden by default */
+.ui-cond { display: none; }
+.ui-cond.show { display: block; }
+
+/* Toggle row */
+.toggle-row {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 8px;
+  padding: 8px 12px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border);
+  width: 320px;
+}
+.toggle-lbl { font-size: 11px; color: var(--text-sub); flex: 1; }
+.toggle-sw {
+  width: 34px; height: 19px; background: var(--border2); border-radius: 10px;
+  position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+}
+.toggle-sw.on { background: var(--accent); }
+.toggle-sw::after {
+  content: ''; position: absolute; width: 13px; height: 13px;
+  background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: left 0.2s;
+}
+.toggle-sw.on::after { left: 18px; }
+.toggle-val { font-size: 10px; font-weight: 700; color: var(--text-muted); min-width: 22px; }
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.ogn-state-btn.active { opacity: 1 !important; }
+.case-chip.condition { background: rgba(245,158,11,0.1); color: #fbbf24; }
+
+/* Policy panel */
+.policy-panel {
+  position: fixed; top: 0; right: -380px; width: 360px; height: 100vh;
+  background: var(--surface); border-left: 1px solid var(--border);
+  z-index: 400; transition: right 0.3s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto; display: flex; flex-direction: column;
+}
+.policy-panel.open { right: 0; }
+.policy-panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.policy-panel-id {
+  font-family: monospace; font-size: 13px; font-weight: 700;
+  color: #fbbf24; background: rgba(245,158,11,0.1); padding: 4px 10px;
+  border-radius: 6px; border: 1px solid rgba(245,158,11,0.2);
+}
+.policy-panel-close {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text-sub); cursor: pointer; border-radius: 6px;
+  padding: 4px 10px; font-size: 13px; transition: all 0.15s;
+}
+.policy-panel-close:hover { background: var(--surface3); color: var(--text); }
+.policy-panel-body { padding: 20px; flex: 1; }
+.policy-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 350; display: none;
+}
+.policy-overlay.open { display: block; }
+.pp-category {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 6px;
+}
+.pp-title { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 8px; line-height: 1.3; }
+.pp-rule { font-size: 13px; color: var(--text-sub); line-height: 1.6; margin-bottom: 16px; background: var(--surface2); border-radius: 8px; padding: 10px 14px; border: 1px solid var(--border); }
+.pp-refs-title, .pp-impl-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 8px;
+}
+.pp-impl-title { margin-top: 16px; }
+.pp-ref-chip {
+  font-family: monospace; font-size: 11px; color: var(--accent);
+  background: rgba(91,124,246,0.1); padding: 4px 10px; border-radius: 5px;
+  border: 1px solid rgba(91,124,246,0.2); cursor: pointer; display: inline-block;
+  margin-right: 6px; margin-bottom: 6px; transition: all 0.15s;
+}
+.pp-ref-chip:hover { background: rgba(91,124,246,0.2); }
+.pp-impl-item {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; margin-bottom: 8px; font-size: 12px; color: var(--text-sub);
+}
+.pp-impl-item strong { color: var(--text); }
+.pp-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; }
+
+/* Coverage view */
+.cov-section { margin-bottom: 32px; }
+.cov-cat-header {
+  font-size: 14px; font-weight: 700; color: var(--text); padding: 12px 0 10px;
+  border-bottom: 2px solid var(--border); margin-bottom: 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.cov-cat-label {
+  font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 600;
+}
+.status-covered { background: rgba(34,197,94,0.12); color: #4ade80; }
+.status-partial  { background: rgba(245,158,11,0.12); color: #fbbf24; }
+.status-missing  { background: rgba(239,68,68,0.12);  color: #f87171; }
+.cov-table-wrap { overflow-x: auto; border-radius: 0 0 10px 10px; border: 1px solid var(--border); border-top: none; }
+.cov-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cov-table th {
+  background: var(--surface2); color: var(--text-muted); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.5px; text-transform: uppercase; padding: 9px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.cov-table td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+  color: var(--text-sub);
+}
+.cov-table tr:last-child td { border-bottom: none; }
+.cov-table tr:hover td { background: var(--surface2); }
+.cov-impl-chip {
+  font-family: monospace; font-size: 10px; color: var(--accent);
+  background: rgba(91,124,246,0.08); padding: 2px 8px; border-radius: 4px;
+  border: 1px solid rgba(91,124,246,0.15); cursor: pointer; display: inline-block;
+  margin: 1px; transition: all 0.15s; white-space: nowrap;
+}
+.cov-impl-chip:hover { background: rgba(91,124,246,0.2); }
+
+/* Top nav tabs */
+.top-tabs {
+  display: flex; gap: 4px; margin-left: auto;
+}
+.top-tab {
+  font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px;
+  cursor: pointer; color: var(--text-muted); border: 1px solid transparent;
+  transition: all 0.15s; user-select: none;
+}
+.top-tab:hover { color: var(--text); background: var(--surface2); }
+.top-tab.active { color: var(--text); background: var(--surface2); border-color: var(--border); }
+
+/* Screen transition table */
+.transition-table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+.transition-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.transition-table th {
+  background: var(--surface2); color: var(--text-muted); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.5px; text-transform: uppercase; padding: 9px 12px; text-align: left;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.transition-table td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+  color: var(--text-sub);
+}
+.transition-table tr:last-child td { border-bottom: none; }
+.transition-table tr:hover td { background: var(--surface2); }
+.data-chip {
+  font-family: monospace; font-size: 10px; padding: 2px 7px; border-radius: 3px;
+  background: var(--surface3); color: #7b9cf8; border: 1px solid var(--border);
+  display: inline-block; margin: 1px;
+}
+.trans-arrow { color: var(--text-muted); font-size: 13px; margin: 0 4px; }
+
+/* Edit mode */
+.edit-btn {
+  font-size: 10px; padding: 3px 9px; border-radius: 5px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--text-sub);
+  transition: all 0.15s; margin-left: 8px; vertical-align: middle;
+}
+.edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+.edit-btn.active { border-color: var(--accent); background: rgba(91,124,246,0.12); color: var(--accent); }
+.save-btn {
+  font-size: 11px; padding: 5px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--success); background: rgba(34,197,94,0.1); color: #4ade80;
+  transition: all 0.15s; margin-left: 8px;
+}
+.save-btn:hover { background: rgba(34,197,94,0.2); }
+[contenteditable="true"] {
+  background: rgba(91,124,246,0.06); outline: 1px solid rgba(91,124,246,0.3);
+  border-radius: 3px; min-width: 40px; display: inline-block; padding: 1px 3px;
+}
+.server-badge {
+  font-size: 9px; padding: 2px 7px; border-radius: 10px; margin-left: 8px;
+  font-weight: 600; white-space: nowrap; vertical-align: middle;
+}
+.server-badge.live { background: rgba(34,197,94,0.12); color: #4ade80; }
+.server-badge.offline { background: rgba(148,163,184,0.12); color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="logo">NOVA <span>MBR</span> <span class="server-badge offline" id="server-badge">● offline</span></div>
+  <div class="breadcrumb" id="breadcrumb">
+    <span class="bc-item current" onclick="goFlow()">전체 흐름</span>
+  </div>
+  <div class="top-tabs">
+    <span class="top-tab active" id="tab-flow" onclick="goFlow()">전체 흐름</span>
+    <span class="top-tab" id="tab-coverage" onclick="goCoverage()">정책 Coverage</span>
+  </div>
+</header>
+
+<!-- ═══ VIEW 1: FLOW ═══ -->
+<div class="view active" id="view-flow">
+  <div class="flow-header">
+    <div class="view-title">회원가입 화면 흐름</div>
+    <div class="view-sub">NOVA-MBR 모듈 · PG 화면 4개 · Organism 21개 · v1.0.0</div>
+  </div>
+
+  <div class="mermaid-wrap">
+    <div class="mermaid">
+flowchart LR
+  PG001["📋 PG-001\n약관 동의"]:::screen
+  PG002["👤 PG-002\n개인정보 입력"]:::screen
+  PG003["🔐 PG-003\n본인인증"]:::screen
+  PG005["✅ PG-005\n가입 완료"]:::screen
+  GUARD(["⚖️ 법정대리인\n동의 요청"]):::cond
+  BLOCK(["⚠️ 가입 진입\n분기 안내"]):::cond
+
+  PG001 -->|"필수 약관 동의"| PG002
+  PG001 -.->|"만 14세 미만"| GUARD
+  GUARD -.->|"동의 완료"| PG002
+  PG002 -->|"정보 입력 완료"| PG003
+  PG002 -.->|"진입 제한 사유"| BLOCK
+  PG003 -->|"인증 완료"| PG005
+
+  classDef screen fill:#1c1f30,stroke:#5b7cf6,stroke-width:2px,color:#e2e8f0
+  classDef cond fill:#1c1f30,stroke:#f59e0b,stroke-width:1.5px,color:#fbbf24,stroke-dasharray:4
+    </div>
+  </div>
+
+  <!-- mini phone previews -->
+  <div style="display:flex; gap:24px; flex-wrap:wrap; justify-content:center; margin-bottom:32px;">
+
+    <!-- PG-001 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('pg001')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-MBR-PG-001-0 · 약관 동의</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s; border:1px solid var(--border);" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">약관 동의</span>
+          </div>
+          <div style="padding:8px;">
+            <div style="font-size:7px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;padding-bottom:4px;">약관 동의</div>
+            <div style="background:#fff;border-radius:7px;border:1px solid #e8eaf6;overflow:hidden;">
+              <div style="padding:7px 8px;background:#f0f4ff;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:12px;height:12px;border-radius:3px;background:#5b7cf6;display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;">—</div>
+                <span style="font-size:8px;font-weight:700;color:#1a1a2e;">전체 동의</span>
+              </div>
+              <div style="padding:6px 8px;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:3px;background:#5b7cf6;font-size:6px;color:#fff;display:flex;align-items:center;justify-content:center;">✓</div>
+                <span style="font-size:8px;color:#1a1a2e;flex:1;">서비스 이용약관</span>
+                <span style="font-size:6px;background:#fee2e2;color:#dc2626;padding:1px 3px;border-radius:2px;font-weight:600;">필수</span>
+                <span style="color:#94a3b8;font-size:9px;">›</span>
+              </div>
+              <div style="padding:6px 8px;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:3px;background:#5b7cf6;font-size:6px;color:#fff;display:flex;align-items:center;justify-content:center;">✓</div>
+                <span style="font-size:8px;color:#1a1a2e;flex:1;">개인정보 처리방침</span>
+                <span style="font-size:6px;background:#fee2e2;color:#dc2626;padding:1px 3px;border-radius:2px;font-weight:600;">필수</span>
+                <span style="color:#94a3b8;font-size:9px;">›</span>
+              </div>
+              <div style="padding:6px 8px;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:3px;border:1.5px solid #cbd5e1;"></div>
+                <span style="font-size:8px;color:#1a1a2e;flex:1;">마케팅 정보 수신</span>
+                <span style="font-size:6px;background:#f0f9ff;color:#0284c7;padding:1px 3px;border-radius:2px;font-weight:600;">선택</span>
+                <span style="color:#94a3b8;font-size:9px;">›</span>
+              </div>
+            </div>
+            <div style="margin-top:8px;background:#fffbeb;border-radius:6px;border:1px solid #fde68a;padding:6px 8px;">
+              <div style="font-size:7px;font-weight:700;color:#92400e;margin-bottom:3px;">▲ 만 14세 미만</div>
+              <div style="height:6px;background:#fde68a;border-radius:2px;margin-bottom:3px;width:80%;"></div>
+              <div style="height:6px;background:#fde68a;border-radius:2px;width:60%;"></div>
+              <div style="margin-top:5px;background:#f59e0b;border-radius:4px;padding:3px;text-align:center;font-size:7px;color:#fff;font-weight:700;">동의 요청 전송</div>
+            </div>
+          </div>
+          <div style="padding:6px 8px;margin-top:4px;">
+            <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:#fff;font-weight:700;">다음</div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+    <!-- PG-002 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('pg002')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-MBR-PG-002-0 · 개인정보 입력</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">개인정보 입력</span>
+          </div>
+          <div style="padding:8px; display:flex; flex-direction:column; gap:5px;">
+            <div>
+              <div style="font-size:7px;color:#64748b;margin-bottom:2px;">아이디</div>
+              <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:5px;padding:5px 7px;display:flex;gap:4px;align-items:center;">
+                <span style="font-size:8px;color:#94a3b8;flex:1;">6~20자 영숫자</span>
+                <span style="font-size:6px;padding:2px 4px;border-radius:3px;background:#f0f4ff;color:#5b7cf6;font-weight:600;border:1px solid #c7d2fe;">중복확인</span>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:7px;color:#64748b;margin-bottom:2px;">비밀번호</div>
+              <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:5px;padding:5px 7px;"><span style="font-size:8px;color:#94a3b8;">10~20자</span></div>
+            </div>
+            <div>
+              <div style="font-size:7px;color:#64748b;margin-bottom:2px;">비밀번호 확인</div>
+              <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:5px;padding:5px 7px;"><span style="font-size:8px;color:#94a3b8;">재입력</span></div>
+            </div>
+            <div>
+              <div style="font-size:7px;color:#64748b;margin-bottom:2px;">이메일</div>
+              <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:5px;padding:5px 7px;"><span style="font-size:8px;color:#94a3b8;">example@email.com</span></div>
+            </div>
+            <div>
+              <div style="font-size:7px;color:#64748b;margin-bottom:2px;">휴대폰번호</div>
+              <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:5px;padding:5px 7px;"><span style="font-size:8px;color:#94a3b8;">010-0000-0000</span></div>
+            </div>
+            <div style="background:#fffbeb;border-radius:5px;border:1px solid #fde68a;padding:5px 7px;display:flex;gap:4px;">
+              <span style="font-size:9px;">⚠️</span>
+              <span style="font-size:7px;color:#92400e;">▲ 진입 제한 사유 시 분기 안내</span>
+            </div>
+          </div>
+          <div style="padding:6px 8px;">
+            <div style="background:#e2e8f0;border-radius:7px;padding:7px;text-align:center;font-size:9px;color:#94a3b8;font-weight:700;">다음</div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+    <!-- PG-003 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('pg003')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-MBR-PG-003-0 · 본인인증</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">본인인증</span>
+          </div>
+          <div style="padding:8px; display:flex; flex-direction:column; gap:7px;">
+            <div style="font-size:7px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">인증수단 선택</div>
+            <div style="background:#fff;border-radius:7px;border:1px solid #e8eaf6;overflow:hidden;">
+              <div style="padding:7px 8px;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;background:#f0f4ff;">
+                <div style="width:10px;height:10px;border-radius:50%;border:1.5px solid #5b7cf6;display:flex;align-items:center;justify-content:center;"><div style="width:5px;height:5px;background:#5b7cf6;border-radius:50%;"></div></div>
+                <span style="font-size:8px;font-weight:600;color:#1a1a2e;">📱 휴대폰 인증</span>
+              </div>
+              <div style="padding:7px 8px;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:50%;border:1.5px solid #cbd5e1;"></div>
+                <span style="font-size:8px;color:#64748b;">🔑 PASS 인증</span>
+              </div>
+              <div style="padding:7px 8px;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:50%;border:1.5px solid #cbd5e1;"></div>
+                <span style="font-size:8px;color:#64748b;">📄 공동인증서</span>
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:7px;border:1px solid #e8eaf6;padding:8px;">
+              <div style="font-size:7px;color:#64748b;margin-bottom:4px;">인증번호 6자리</div>
+              <div style="display:flex;gap:4px;align-items:center;margin-bottom:5px;">
+                <div style="background:#f0f4ff;border:1.5px solid #5b7cf6;border-radius:4px;padding:5px 6px;flex:1;font-size:8px;color:#94a3b8;">——</div>
+                <span style="font-size:8px;color:#ef4444;font-weight:700;">02:47</span>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <div style="background:#5b7cf6;border-radius:4px;padding:4px;text-align:center;flex:1;font-size:7px;color:#fff;font-weight:700;">인증번호 요청</div>
+                <div style="border:1px solid #5b7cf6;border-radius:4px;padding:4px;text-align:center;flex:1;font-size:7px;color:#5b7cf6;">재요청</div>
+              </div>
+              <div style="margin-top:4px;background:#fee2e2;border-radius:4px;padding:4px 5px;font-size:7px;color:#dc2626;">불일치. 잔여 4회</div>
+            </div>
+            <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:#fff;font-weight:700;">인증 완료</div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+    <!-- PG-005 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('pg005')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-MBR-PG-005-0 · 가입 완료</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px; display:flex; flex-direction:column;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">가입 완료</span>
+          </div>
+          <div style="padding:16px 8px 8px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; flex:1;">
+            <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#e0f2fe,#ddd6fe);display:flex;align-items:center;justify-content:center;font-size:26px;">🎉</div>
+            <div style="font-size:10px;font-weight:800;color:#1a1a2e;">가입이 완료되었습니다!</div>
+            <div style="font-size:8px;color:#64748b;line-height:1.5;">환영합니다, 홍길동님!<br>서비스를 이용해보세요.</div>
+          </div>
+          <div style="padding:6px 8px;">
+            <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:#fff;font-weight:700;">홈으로 이동</div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /mini phones -->
+
+  <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">화면 목록</div>
+  <div class="screen-cards">
+    <div class="screen-card" onclick="goScreen('pg001')">
+      <div class="sc-id">NOVA-MBR-PG-001-0</div>
+      <div class="sc-name">약관 동의</div>
+      <div class="sc-path">회원 가입 > 약관 동의</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">4 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+    <div class="screen-card" onclick="goScreen('pg002')">
+      <div class="sc-id">NOVA-MBR-PG-002-0</div>
+      <div class="sc-name">개인정보 입력</div>
+      <div class="sc-path">회원 가입 > 약관 동의 > 개인정보 입력</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">3 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+    <div class="screen-card" onclick="goScreen('pg003')">
+      <div class="sc-id">NOVA-MBR-PG-003-0</div>
+      <div class="sc-name">본인인증</div>
+      <div class="sc-path">회원 가입 > … > 본인인증</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">2 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+    <div class="screen-card" onclick="goScreen('pg005')">
+      <div class="sc-id">NOVA-MBR-PG-005-0</div>
+      <div class="sc-name">가입 완료</div>
+      <div class="sc-path">회원 가입 > … > 가입 완료</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">2 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW 2: SCREEN SB ═══ -->
+<div class="view" id="view-screen">
+  <div class="screen-layout">
+    <div class="phone-col" id="phone-col-content">
+      <!-- dynamically rendered -->
+    </div>
+    <div class="screen-spec" id="screen-spec-content">
+      <!-- dynamically rendered -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW 3: ORGANISM SB ═══ -->
+<div class="view" id="view-organism">
+  <div id="organism-content">
+    <!-- dynamically rendered -->
+  </div>
+</div>
+
+<div class="view" id="view-coverage">
+  <div id="coverage-content">
+    <!-- dynamically rendered -->
+  </div>
+</div>
+
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'dark', flowchart: { curve: 'basis', htmlLabels: true } });
+
+/* ── DATA ── */
+/* ── POLICIES ── */
+const POLICIES = {
+  'POL-MBR-TERM-001-01': {
+    category: '약관',
+    title: '필수 약관 목록',
+    rule: '서비스 이용약관, 개인정보 처리방침은 필수 동의 항목. 미동의 시 가입 불가.',
+    refs: ['ogn-MBR-terms-agree'],
+    impl: [{ organism: 'ogn-MBR-terms-agree', component: 'checkbox-required-term', how: 'required 표시, 미동의 시 다음 비활성' }],
+    status: 'covered'
+  },
+  'POL-MBR-TERM-001-02': {
+    category: '약관',
+    title: '선택 약관 목록',
+    rule: '마케팅 정보 수신 등 선택 동의 항목. 미동의 시에도 가입 가능.',
+    refs: ['ogn-MBR-terms-agree'],
+    impl: [{ organism: 'ogn-MBR-terms-agree', component: 'checkbox-optional-term', how: '선택 badge 표시, 미동의 가능' }],
+    status: 'covered'
+  },
+  'POL-MBR-TERM-001-06': {
+    category: '약관',
+    title: '필수 약관 미동의 시 진행 불가',
+    rule: '필수 약관에 하나라도 미동의 상태면 다음 버튼 disabled 처리.',
+    refs: ['ogn-MBR-terms-agree', 'ogn-MBR-terms-cta'],
+    impl: [{ organism: 'ogn-MBR-terms-cta', component: 'action-area-next', how: 'disabled 상태 · blocked 시나리오 진입' }],
+    status: 'covered'
+  },
+  'POL-MBR-TERM-001-08': {
+    category: '약관',
+    title: '전체 동의 범위',
+    rule: '전체 동의 체크박스는 필수+선택 약관 모두 포함.',
+    refs: ['ogn-MBR-terms-agree'],
+    impl: [{ organism: 'ogn-MBR-terms-agree', component: 'checkbox-all-terms', how: 'allTermsChecked: 필수+선택 모두 setState' }],
+    status: 'covered'
+  },
+  'POL-MBR-TERM-002-01': {
+    category: '법정대리인',
+    title: '법정대리인 동의 대상',
+    rule: '만 14세 미만 고객은 법정대리인 동의 필수.',
+    refs: ['ogn-MBR-legal-guardian-request'],
+    impl: [{ organism: 'ogn-MBR-legal-guardian-request', component: 'section-message-guardian-info', how: '만 14세 미만 조건부 섹션 노출' }],
+    status: 'covered'
+  },
+  'POL-MBR-TERM-002-05': {
+    category: '법정대리인',
+    title: '법정대리인 동의 유효시간',
+    rule: '동의 요청 발송 후 24시간(86400초) 내 수락 필요. 만료 시 재요청.',
+    refs: ['ogn-MBR-legal-guardian-request'],
+    impl: [{ organism: 'ogn-MBR-legal-guardian-request', component: 'button-guardian-consent-request', how: 'timerDuration: 86400 파라미터' }],
+    status: 'covered'
+  },
+  'POL-MBR-INFO-002-03': {
+    category: '회원정보',
+    title: '아이디 형식',
+    rule: '영문 + 숫자 조합만 허용.',
+    refs: ['ogn-MBR-member-info-form'],
+    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-user-id', how: '영숫자 regex 검증, 오류 시 section-message 노출' }],
+    status: 'covered'
+  },
+  'POL-MBR-INFO-002-04': {
+    category: '회원정보',
+    title: '아이디 길이',
+    rule: '최소 6자 ~ 최대 20자.',
+    refs: ['ogn-MBR-member-info-form'],
+    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-user-id', how: 'minLength:6, maxLength:20 검증' }],
+    status: 'covered'
+  },
+  'POL-MBR-INFO-002-05': {
+    category: '회원정보',
+    title: '비밀번호 길이',
+    rule: '최소 10자 ~ 최대 20자.',
+    refs: ['ogn-MBR-member-info-form'],
+    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-password', how: 'minLength:10, maxLength:20 검증' }],
+    status: 'covered'
+  },
+  'POL-MBR-INFO-002-06': {
+    category: '회원정보',
+    title: '이메일 형식',
+    rule: 'RFC 5322 이메일 형식 검증.',
+    refs: ['ogn-MBR-member-info-form'],
+    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-email', how: 'email 형식 regex 검증' }],
+    status: 'covered'
+  },
+  'POL-MBR-INFO-002-08': {
+    category: '회원정보',
+    title: '휴대폰 형식',
+    rule: '010-XXXX-XXXX 형식. 국내 번호만 허용.',
+    refs: ['ogn-MBR-member-info-form'],
+    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-phone', how: '010 시작 휴대폰 번호 형식 검증' }],
+    status: 'covered'
+  },
+  'POL-MBR-ROUTE-001-02': {
+    category: '가입 분기',
+    title: '이미 가입된 회원 분기',
+    rule: '동일 정보로 가입 시도 시 로그인 화면으로 안내.',
+    refs: ['ogn-MBR-join-entry-guide'],
+    impl: [{ organism: 'ogn-MBR-join-entry-guide', component: 'button-entry-action', how: '이미 가입 케이스: 로그인 화면 navigate' }],
+    status: 'covered'
+  },
+  'POL-MBR-ROUTE-001-03': {
+    category: '가입 분기',
+    title: '휴면 회원 분기',
+    rule: '휴면 상태 회원 진입 시 휴면 해제 화면으로 안내.',
+    refs: ['ogn-MBR-join-entry-guide'],
+    impl: [{ organism: 'ogn-MBR-join-entry-guide', component: 'button-entry-action', how: '휴면 케이스: 휴면해제 화면 navigate' }],
+    status: 'covered'
+  },
+  'POL-MBR-AUTH-002-01': {
+    category: '본인인증',
+    title: '허용 인증수단',
+    rule: '휴대폰 인증, PASS, 공동인증서 3종 허용.',
+    refs: ['ogn-MBR-auth-method-select'],
+    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'list-cell-auth-method', how: 'options: 휴대폰|PASS|공동인증서 3종 표시' }],
+    status: 'covered'
+  },
+  'POL-MBR-AUTH-003-03': {
+    category: '본인인증',
+    title: '인증번호 유효시간',
+    rule: '발송 후 3분(180초) 이내 입력 필요.',
+    refs: ['ogn-MBR-auth-method-select'],
+    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'text-timer', how: 'timerDuration:180, 만료 시 error 상태 진입' }],
+    status: 'covered'
+  },
+  'POL-MBR-AUTH-004-01': {
+    category: '본인인증',
+    title: '재요청 쿨다운',
+    rule: '인증번호 재요청 간격 최소 60초.',
+    refs: ['ogn-MBR-auth-method-select'],
+    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'button-auth-resend', how: 'cooldown:60초 적용, 버튼 비활성' }],
+    status: 'covered'
+  },
+  'POL-MBR-AUTH-004-02': {
+    category: '본인인증',
+    title: '재요청 최대 횟수',
+    rule: '최대 5회까지 재요청 가능.',
+    refs: ['ogn-MBR-auth-method-select'],
+    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'button-auth-resend', how: 'maxRetry:5, 초과 시 버튼 disabled' }],
+    status: 'covered'
+  },
+  'POL-MBR-AUTH-005-01': {
+    category: '본인인증',
+    title: '인증 실패 최대 횟수',
+    rule: '5회 실패 시 인증 제한 발동.',
+    refs: ['ogn-MBR-auth-method-select'],
+    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'section-message-auth-error', how: 'max:5, blocked 상태 진입 조건' }],
+    status: 'covered'
+  },
+  'POL-MBR-AUTH-005-03': {
+    category: '본인인증',
+    title: '인증 제한 시간',
+    rule: '5회 초과 실패 후 10분(600초) 잠금.',
+    refs: ['ogn-MBR-auth-method-select'],
+    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'section-message-auth-error', how: 'lockDuration:600, 버튼 disabled + 타이머 시작' }],
+    status: 'covered'
+  },
+  'POL-MBR-SESS-001-03': {
+    category: '세션',
+    title: '가입 완료 후 자동 로그인',
+    rule: '가입 완료 시 세션 자동 발급. 실패 시 재로그인 안내.',
+    refs: ['ogn-MBR-join-complete-result'],
+    impl: [{ organism: 'ogn-MBR-join-complete-result', component: 'action-area-home', how: '완료 후 세션 자동 발급; 실패 시 section-message-session-error 노출' }],
+    status: 'covered'
+  },
+};
+
+const SCREENS = {
+  pg001: {
+    id: 'NOVA-MBR-PG-001-0', name: '약관 동의', type: 'PG', version: '1.0.0',
+    path: '회원 가입 > 약관 동의',
+    sketch:
+`┌─────────────────────────────┐
+│[0] ← 약관 동의               │
+├─────────────────────────────┤
+│[1-1]                        │
+│  ☑ 전체 동의                 │
+│  ☑ 서비스 이용약관 (필수) ›   │
+│  ☑ 개인정보 처리방침 (필수) › │
+│  □ 마케팅 정보 수신 (선택) ›  │
+├─────────────────────────────┤
+│[2-1] ▲ 만 14세 미만 시 노출  │
+│  법정대리인 이름 / 연락처     │
+│  법정대리인 동의 요청         │
+├─────────────────────────────┤
+│[1-2]        [ 다음 ]         │
+└─────────────────────────────┘`,
+    sections: [
+      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1-1', type:'dynamic', desc:'약관 동의 영역', layout:'vertical',
+        id:'ogn-MBR-terms-agree', name:'약관 동의',
+        sectionDesc:'필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역',
+        serverControl:['노출 여부','텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1-2', type:'dynamic', desc:'약관 동의 CTA', layout:'vertical',
+        id:'ogn-MBR-terms-cta', name:'약관 동의 CTA',
+        sectionDesc:'약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역',
+        serverControl:['-'], min:1, max:1, priority:2, errorHandling:'기본값 표시' },
+      { no:'2-1', type:'dynamic', desc:'법정대리인 동의 영역', layout:'vertical',
+        id:'ogn-MBR-legal-guardian-request', name:'법정대리인 동의 요청',
+        sectionDesc:'만 14세 미만 고객의 법정대리인 이름·연락처를 입력받고 동의 요청을 발송하는 영역',
+        serverControl:['노출 여부'], min:0, max:1, priority:3, errorHandling:'오류 항목 미노출' },
+    ],
+    transitions: [
+      { to: 'NOVA-MBR-PG-002-0', condition: '필수 약관 모두 동의', data: ['termsAgreed[]'] },
+      { to: '법정대리인 동의 (조건)', condition: '만 14세 미만 + 약관 동의', data: ['termsAgreed[]', 'guardianConsented?'] },
+    ],
+  },
+  pg002: {
+    id: 'NOVA-MBR-PG-002-0', name: '개인정보 입력', type: 'PG', version: '1.0.0',
+    path: '회원 가입 > 약관 동의 > 개인정보 입력',
+    sketch:
+`┌─────────────────────────────┐
+│[0] ← 개인정보 입력           │
+├─────────────────────────────┤
+│[1]                          │
+│  아이디 입력 필드             │
+│  비밀번호 입력 필드           │
+│  비밀번호 확인 필드           │
+│  이메일 입력 필드             │
+│  휴대폰번호 입력 필드         │
+├─────────────────────────────┤
+│[2] ▲ 진입 제한 사유 존재 시  │
+│  제한 안내 메시지             │
+│  [ 분기 안내 액션 버튼 ]      │
+├─────────────────────────────┤
+│           [ 다음 ]           │
+└─────────────────────────────┘`,
+    sections: [
+      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'dynamic', desc:'회원정보 입력 영역', layout:'vertical',
+        id:'ogn-MBR-member-info-form', name:'회원정보 입력 폼',
+        sectionDesc:'아이디, 비밀번호, 이메일, 연락처 등 회원 가입 필수 정보를 입력하는 폼 영역',
+        serverControl:['텍스트 내용','노출 여부'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'2', type:'dynamic', desc:'가입 진입 분기 안내 영역', layout:'vertical',
+        id:'ogn-MBR-join-entry-guide', name:'가입 진입 분기 안내',
+        sectionDesc:'이미 가입된 회원 / 휴면 회원 / 재가입 제한 대상 진입 시 분기 안내 메시지와 액션 버튼을 제공하는 영역',
+        serverControl:['노출 여부','텍스트 내용'], min:0, max:1, priority:2, errorHandling:'오류 항목 미노출' },
+    ],
+    transitions: [
+      { to: 'NOVA-MBR-PG-003-0', condition: '필수 입력 완료 + 중복확인 통과', data: ['userId', 'password', 'email', 'phone'] },
+    ],
+  },
+  pg003: {
+    id: 'NOVA-MBR-PG-003-0', name: '본인인증', type: 'PG', version: '1.0.0',
+    path: '회원 가입 > 약관 동의 > 개인정보 입력 > 본인인증',
+    sketch:
+`┌─────────────────────────────┐
+│[0] ← 본인인증                │
+├─────────────────────────────┤
+│[1]                          │
+│  ○ 휴대폰 인증               │
+│  ○ PASS 인증                 │
+│  ○ 공동인증서 인증            │
+│                             │
+│  인증번호 입력 필드  [타이머]  │
+│  [인증번호 요청] [재요청]     │
+│  오류: 잔여 횟수 안내         │
+│        [ 인증 완료 ]          │
+└─────────────────────────────┘`,
+    sections: [
+      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'dynamic', desc:'본인인증 영역', layout:'vertical',
+        id:'ogn-MBR-auth-method-select', name:'본인인증 수단 선택 및 인증',
+        sectionDesc:'휴대폰/PASS/공동인증서 중 인증수단을 선택하고 인증번호를 입력·검증하는 영역',
+        serverControl:['허용 인증수단','노출 여부','텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+    ],
+    transitions: [
+      { to: 'NOVA-MBR-PG-005-0', condition: '본인인증 완료', data: ['authToken'] },
+    ],
+  },
+  pg005: {
+    id: 'NOVA-MBR-PG-005-0', name: '가입 완료', type: 'PG', version: '1.0.0',
+    path: '회원 가입 > 약관 동의 > 개인정보 입력 > 본인인증 > 가입 완료',
+    sketch:
+`┌─────────────────────────────┐
+│[0] ← 가입 완료               │
+├─────────────────────────────┤
+│[1]                          │
+│       [완료 일러스트]         │
+│    회원 가입이 완료되었습니다  │
+│    환영합니다, {회원명}님!    │
+│   ▲ 세션 전환 실패 시        │
+│     재로그인 안내 메시지      │
+├─────────────────────────────┤
+│       [ 홈으로 이동 ]         │
+└─────────────────────────────┘`,
+    sections: [
+      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'dynamic', desc:'가입 완료 안내 영역', layout:'vertical',
+        id:'ogn-MBR-join-complete-result', name:'가입 완료 안내',
+        sectionDesc:'가입 완료 메시지, 일러스트, 홈 이동 CTA로 구성된 완료 화면 영역',
+        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+    ],
+    transitions: [
+      { to: '홈 화면', condition: '가입 완료 후 자동 로그인', data: ['sessionToken', 'memberName'] },
+    ],
+  }
+};
+
+const ORGANISMS = {
+  'ogn-MBR-section-header': {
+    name: '화면 제목 영역',
+    desc: 'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+    policy: '-',
+    related: 'NOVA-MBR-PG-001-0, NOVA-MBR-PG-002-0, NOVA-MBR-PG-003-0, NOVA-MBR-PG-005-0',
+    version: '1.0.0',
+    condition: '항상',
+    layout: 'vertical',
+    cases: [
+      { type: 'state', text: '항상 노출' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'화면 진입 정상', change:'화면명 텍스트 표시', action:'-' }
+    ],
+    components: [
+      { no:1, id:'section-header-title', name:'화면 제목', montage:'section-header', variant:'mobile',
+        event:'-', action:'-', param:'-', note:'서버 제어: 텍스트 내용' }
+    ]
+  },
+  'ogn-MBR-terms-agree': {
+    name: '약관 동의',
+    desc: '필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역',
+    policy: 'PG-MBR-TERM-001, PG-MBR-TERM-003, PG-MBR-TERM-002',
+    related: 'NOVA-MBR-PG-001-0',
+    version: '1.0.0',
+    condition: '항상',
+    layout: 'vertical',
+    cases: [
+      { type: 'action', text: 'tap 전체동의 체크박스' },
+      { type: 'action', text: 'tap 개별약관 체크박스' },
+      { type: 'action', text: 'tap 약관 상세 펼치기' },
+      { type: 'notice-req', text: '필수', polId: 'POL-MBR-TERM-001-01' },
+      { type: 'notice-req', text: '선택', polId: 'POL-MBR-TERM-001-02' },
+      { type: 'notice-ux', text: '전체동의 범위', polId: 'POL-MBR-TERM-001-08' },
+      { type: 'state', text: 'error: 약관 버전 불일치' },
+      { type: 'state', text: 'loading: skeleton 표시' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'화면 진입 정상', change:'약관 목록 표시, 전체동의 체크박스 미선택', action:'-' },
+      { s:'loading', cls:'s-loading', trigger:'API 호출 중', change:'skeleton 표시', action:'-' },
+      { s:'error', cls:'s-error', trigger:'약관 버전 불일치 / 저장 실패', change:'section-message-terms-error 노출', action:'setState termsErrorVisible' },
+      { s:'blocked', cls:'s-blocked', trigger:'필수 약관 미동의 상태', change:'다음 버튼 disabled, 오류 안내 유지', action:'setState errorHighlight' },
+    ],
+    components: [
+      { no:1, id:'checkbox-all-terms', name:'전체 동의 체크박스', montage:'checkbox', variant:'medium',
+        event:'onChange', action:'setState', param:'allTermsChecked', note:'POL-MBR-TERM-001-08' },
+      { no:2, id:'checkbox-required-term', name:'필수 약관 체크박스', montage:'checkbox', variant:'small',
+        event:'onChange', action:'setState', param:'termChecked', note:'POL-MBR-TERM-001-01' },
+      { no:3, id:'accordion-term-detail', name:'약관 상세 펼치기', montage:'accordion', variant:'-',
+        event:'onClick', action:'setState', param:'accordionExpanded', note:'약관 전문 인라인 펼침' },
+      { no:4, id:'checkbox-optional-term', name:'선택 약관 체크박스', montage:'checkbox', variant:'small',
+        event:'onChange', action:'setState', param:'termChecked', note:'POL-MBR-TERM-001-02' },
+      { no:5, id:'section-message-terms-error', name:'약관 오류 안내', montage:'section-message', variant:'negative',
+        event:'-', action:'setState', param:'termsErrorVisible', note:'약관 버전 불일치 또는 저장 실패 시 노출' },
+    ]
+  },
+  'ogn-MBR-terms-cta': {
+    name: '약관 동의 CTA',
+    desc: '약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역',
+    policy: 'PG-MBR-TERM-001',
+    related: 'NOVA-MBR-PG-001-0',
+    version: '1.0.0',
+    condition: '항상',
+    layout: 'vertical',
+    cases: [
+      { type: 'action', text: 'tap 다음 버튼' },
+      { type: 'notice-req', text: '필수약관 미동의 → disabled', polId: 'POL-MBR-TERM-001-06' },
+      { type: 'state', text: 'blocked: 버튼 disabled 유지' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'화면 진입 정상', change:'다음 버튼 disabled 상태', action:'-' },
+      { s:'blocked', cls:'s-blocked', trigger:'필수 약관 미동의', change:'다음 버튼 disabled 유지', action:'setState errorHighlight' },
+    ],
+    components: [
+      { no:1, id:'action-area-next', name:'다음 버튼 영역', montage:'action-area', variant:'strong',
+        event:'onClick', action:'navigate', param:'NOVA-MBR-PG-002-0', note:'POL-MBR-TERM-001-06 필수 약관 미동의 시 disabled' },
+    ]
+  },
+  'ogn-MBR-legal-guardian-request': {
+    name: '법정대리인 동의 요청',
+    desc: '만 14세 미만 고객의 법정대리인 이름·연락처를 입력받고 동의 요청을 발송하는 영역',
+    policy: 'PG-MBR-TERM-002',
+    related: 'NOVA-MBR-PG-001-0',
+    version: '1.0.0',
+    condition: '만 14세 미만 고객',
+    layout: 'vertical',
+    cases: [
+      { type: 'condition', text: '조건: 만 14세 미만' },
+      { type: 'action', text: 'tap 동의 요청 전송' },
+      { type: 'notice-req', text: '법정대리인 필수', polId: 'POL-MBR-TERM-002-01' },
+      { type: 'notice-ux', text: '유효시간 24h', polId: 'POL-MBR-TERM-002-05' },
+      { type: 'state', text: 'error: 요청 실패' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'화면 진입 정상 (만 14세 미만 고객)', change:'법정대리인 정보 입력 폼 및 안내 메시지 표시', action:'-' },
+      { s:'error', cls:'s-error', trigger:'동의 요청 실패 / 유효시간 만료', change:'section-message-guardian-info 오류 안내', action:'apiCall' },
+    ],
+    components: [
+      { no:1, id:'section-message-guardian-info', name:'법정대리인 동의 안내', montage:'section-message', variant:'info',
+        event:'-', action:'-', param:'-', note:'POL-MBR-TERM-002-01' },
+      { no:2, id:'text-field-guardian-name', name:'법정대리인 이름 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'guardianName', note:'-' },
+      { no:3, id:'text-field-guardian-phone', name:'법정대리인 연락처 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'guardianPhone', note:'-' },
+      { no:4, id:'button-guardian-consent-request', name:'동의 요청 전송 버튼', montage:'button', variant:'solid',
+        event:'onClick', action:'apiCall', param:'-', note:'POL-MBR-TERM-002-05 timerDuration: 86400' },
+    ]
+  },
+  'ogn-MBR-member-info-form': {
+    name: '회원정보 입력 폼',
+    desc: '아이디, 비밀번호, 이메일, 연락처 등 회원 가입 필수 정보를 입력하는 폼 영역',
+    policy: 'PG-MBR-INFO-001, PG-MBR-INFO-002',
+    related: 'NOVA-MBR-PG-002-0',
+    version: '1.0.0',
+    condition: '항상',
+    layout: 'vertical',
+    cases: [
+      { type: 'action', text: 'tap 중복확인' },
+      { type: 'notice-ux', text: '아이디 형식', polId: 'POL-MBR-INFO-002-03' },
+      { type: 'notice-ux', text: '아이디 길이', polId: 'POL-MBR-INFO-002-04' },
+      { type: 'notice-ux', text: '비밀번호 길이', polId: 'POL-MBR-INFO-002-05' },
+      { type: 'notice-ux', text: '이메일 형식', polId: 'POL-MBR-INFO-002-06' },
+      { type: 'notice-ux', text: '휴대폰 형식', polId: 'POL-MBR-INFO-002-08' },
+      { type: 'state', text: 'error: 형식 불일치' },
+      { type: 'state', text: 'blocked: 필수값 누락' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'화면 진입 정상', change:'빈 입력 폼 표시', action:'-' },
+      { s:'error', cls:'s-error', trigger:'형식 불일치 / 중복 확인 실패', change:'해당 필드 하단 section-message-input-error 노출', action:'setState inputErrorVisible' },
+      { s:'blocked', cls:'s-blocked', trigger:'필수값 누락', change:'다음 버튼 disabled 유지', action:'setState errorHighlight' },
+    ],
+    components: [
+      { no:1, id:'text-field-user-id', name:'아이디 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'userId', note:'POL-MBR-INFO-002-03 영숫자 / POL-MBR-INFO-002-04 6~20자' },
+      { no:2, id:'button-id-duplicate-check', name:'아이디 중복확인 버튼', montage:'button', variant:'outlined',
+        event:'onClick', action:'apiCall', param:'-', note:'중복 아이디 시 오류 메시지 표시' },
+      { no:3, id:'text-field-password', name:'비밀번호 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'password', note:'POL-MBR-INFO-002-05 10~20자' },
+      { no:4, id:'text-field-password-confirm', name:'비밀번호 확인 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'passwordConfirm', note:'비밀번호 불일치 시 오류 표시' },
+      { no:5, id:'text-field-email', name:'이메일 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'email', note:'POL-MBR-INFO-002-06 이메일 형식 검증' },
+      { no:6, id:'text-field-phone', name:'휴대폰번호 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'phone', note:'POL-MBR-INFO-002-08 휴대폰 형식 검증' },
+      { no:7, id:'section-message-input-error', name:'입력 오류 안내', montage:'section-message', variant:'negative',
+        event:'-', action:'setState', param:'inputErrorVisible', note:'형식 불일치 또는 중복 시 해당 필드 하단 노출' },
+    ]
+  },
+  'ogn-MBR-join-entry-guide': {
+    name: '가입 진입 분기 안내',
+    desc: '이미 가입된 회원 / 휴면 회원 / 재가입 제한 대상 진입 시 분기 안내 메시지와 액션 버튼을 제공하는 영역',
+    policy: 'PG-MBR-INFO-003',
+    related: 'NOVA-MBR-PG-002-0',
+    version: '1.0.0',
+    condition: '진입 제한 사유 존재 시',
+    layout: 'vertical',
+    cases: [
+      { type: 'condition', text: '조건: 이미 가입' },
+      { type: 'condition', text: '조건: 휴면 회원' },
+      { type: 'condition', text: '조건: 재가입 제한' },
+      { type: 'action', text: 'tap 분기 액션 버튼' },
+      { type: 'notice-req', text: '이미 가입 → 로그인 이동', polId: 'POL-MBR-ROUTE-001-02' },
+      { type: 'notice-req', text: '휴면 → 휴면해제 이동', polId: 'POL-MBR-ROUTE-001-03' },
+      { type: 'state', text: 'error: 진입 제한 안내' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'진입 제한 사유 존재 시', change:'section-message-entry-guide 및 button-entry-action 표시', action:'-' },
+      { s:'error', cls:'s-error', trigger:'진입 제한 조건 해당', change:'section-message cautionary 안내 메시지 표시', action:'setState entryGuideVisible' },
+    ],
+    components: [
+      { no:1, id:'section-message-entry-guide', name:'진입 분기 안내 메시지', montage:'section-message', variant:'cautionary',
+        event:'-', action:'-', param:'-', note:'PG-MBR-INFO-003 조건 기준' },
+      { no:2, id:'button-entry-action', name:'분기 안내 액션 버튼', montage:'button', variant:'outlined',
+        event:'onClick', action:'navigate', param:'조건부', note:'POL-MBR-ROUTE-001-02|003 로그인/휴면해제' },
+    ]
+  },
+  'ogn-MBR-auth-method-select': {
+    name: '본인인증 수단 선택 및 인증',
+    desc: '휴대폰/PASS/공동인증서 중 인증수단을 선택하고 인증번호를 입력·검증하는 영역',
+    policy: 'PG-MBR-AUTH-001~006',
+    related: 'NOVA-MBR-PG-003-0',
+    version: '1.0.0',
+    condition: '항상',
+    layout: 'vertical',
+    cases: [
+      { type: 'action', text: 'tap 인증수단 라디오' },
+      { type: 'action', text: 'tap 인증번호 요청' },
+      { type: 'action', text: 'tap 재요청' },
+      { type: 'notice-req', text: '허용 인증수단', polId: 'POL-MBR-AUTH-002-01' },
+      { type: 'notice-ux', text: '유효시간 3분', polId: 'POL-MBR-AUTH-003-03' },
+      { type: 'notice-ux', text: '재요청 쿨다운 60s', polId: 'POL-MBR-AUTH-004-01' },
+      { type: 'notice-ux', text: '재요청 max 5회', polId: 'POL-MBR-AUTH-004-02' },
+      { type: 'notice-ux', text: '실패 max 5회', polId: 'POL-MBR-AUTH-005-01' },
+      { type: 'notice-ux', text: '잠금 10분', polId: 'POL-MBR-AUTH-005-03' },
+      { type: 'state', text: 'loading: skeleton' },
+      { type: 'state', text: 'error: 인증 오류' },
+      { type: 'state', text: 'blocked: 제한 잠금' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'화면 진입 정상', change:'인증수단 선택 목록 표시, 인증번호 입력 영역 비활성', action:'-' },
+      { s:'loading', cls:'s-loading', trigger:'API 호출 중', change:'skeleton 표시', action:'-' },
+      { s:'error', cls:'s-error', trigger:'인증번호 불일치 / 시간 초과', change:'section-message-auth-error 노출, 잔여 횟수 표시', action:'setState authErrorVisible' },
+      { s:'blocked', cls:'s-blocked', trigger:'최대 실패 초과 (5회)', change:'인증 제한 안내, 버튼 disabled, 10분 타이머 시작', action:'setState authLocked' },
+    ],
+    components: [
+      { no:1, id:'list-cell-auth-method', name:'인증수단 선택 목록', montage:'list-cell', variant:'-',
+        event:'onClick', action:'setState', param:'selectedAuthMethod', note:'POL-MBR-AUTH-002-01 휴대폰|PASS|공동인증서' },
+      { no:2, id:'text-field-auth-code', name:'인증번호 입력', montage:'text-field', variant:'-',
+        event:'onChange', action:'setState', param:'authCode', note:'인증번호 6자리' },
+      { no:3, id:'text-timer', name:'인증 유효시간 타이머', montage:'text', variant:'-',
+        event:'-', action:'-', param:'-', note:'POL-MBR-AUTH-003-03 timerDuration: 180' },
+      { no:4, id:'button-auth-request', name:'인증번호 요청 버튼', montage:'button', variant:'solid',
+        event:'onClick', action:'apiCall', param:'-', note:'최초 요청 버튼' },
+      { no:5, id:'button-auth-resend', name:'재요청 버튼', montage:'button', variant:'outlined',
+        event:'onClick', action:'apiCall', param:'-', note:'POL-MBR-AUTH-004-01 쿨다운 60s / POL-MBR-AUTH-004-02 maxRetry: 5' },
+      { no:6, id:'section-message-auth-error', name:'인증 오류 안내', montage:'section-message', variant:'negative',
+        event:'-', action:'setState', param:'authErrorVisible', note:'POL-MBR-AUTH-005-01 max:5 / POL-MBR-AUTH-005-03 lockDuration:600' },
+      { no:7, id:'action-area-auth-complete', name:'인증 완료 버튼 영역', montage:'action-area', variant:'strong',
+        event:'onClick', action:'navigate', param:'NOVA-MBR-PG-005-0', note:'인증 미완료 시 disabled' },
+    ]
+  },
+  'ogn-MBR-join-complete-result': {
+    name: '가입 완료 안내',
+    desc: '가입 완료 메시지, 일러스트, 홈 이동 CTA로 구성된 완료 화면 영역',
+    policy: 'PG-MBR-SESS-001, PG-MBR-PROF-001',
+    related: 'NOVA-MBR-PG-005-0',
+    version: '1.0.0',
+    condition: '항상',
+    layout: 'vertical',
+    cases: [
+      { type: 'action', text: 'tap 홈으로 이동' },
+      { type: 'notice-ux', text: '자동 로그인', polId: 'POL-MBR-SESS-001-03' },
+      { type: 'state', text: 'error: 세션 전환 실패' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'화면 진입 정상', change:'가입 완료 일러스트 및 안내 메시지 표시, 홈 이동 CTA 활성', action:'-' },
+      { s:'error', cls:'s-error', trigger:'세션 전환 실패', change:'section-message-session-error 노출', action:'setState sessionErrorVisible' },
+    ],
+    components: [
+      { no:1, id:'thumbnail-join-complete', name:'가입 완료 일러스트', montage:'thumbnail', variant:'-',
+        event:'-', action:'-', param:'-', note:'가입 완료 상태 이미지' },
+      { no:2, id:'section-message-join-success', name:'가입 완료 안내 메시지', montage:'section-message', variant:'positive',
+        event:'-', action:'-', param:'-', note:'회원명 포함 완료 안내 문구' },
+      { no:3, id:'section-message-session-error', name:'세션 전환 실패 안내', montage:'section-message', variant:'negative',
+        event:'-', action:'setState', param:'sessionErrorVisible', note:'세션 전환 실패 시 재로그인 안내' },
+      { no:4, id:'action-area-home', name:'홈으로 이동 버튼 영역', montage:'action-area', variant:'strong',
+        event:'onClick', action:'navigate', param:'NOVA-MBR-PG-HOME-0', note:'POL-MBR-SESS-001-03 가입 완료 후 자동 로그인' },
+    ]
+  }
+};
+
+/* ── PHONE MOCKUPS ── */
+function phonePG001() {
+  return `
+<div class="toggle-row"><div class="toggle-sw" id="t-guard" onclick="tog('t-guard','ui-guard')"></div><div class="toggle-lbl">만 14세 미만 — 법정대리인 섹션</div><div class="toggle-val" id="tv-guard">OFF</div></div>
+<div class="toggle-row"><div class="toggle-sw" id="t-terms" onclick="togBtn('t-terms','terms-next','tv-terms')"></div><div class="toggle-lbl">필수 약관 모두 동의</div><div class="toggle-val" id="tv-terms">OFF</div></div>
+<div class="phone-frame">
+  <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+  <div class="phone-screen">
+    <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">약관 동의</span></div>
+    <div class="ui-body">
+      <div class="ui-section-lbl">약관 동의 <span class="ogn-ref">ogn-MBR-terms-agree</span></div>
+      <div class="ui-checkbox-group">
+        <div class="ui-cb-row all"><div class="ui-cb chk">—</div><div class="ui-cb-lbl">전체 동의</div></div>
+        <div class="ui-cb-row"><div class="ui-cb chk">✓</div><div class="ui-cb-lbl">서비스 이용약관</div><span class="ui-badge-req">필수</span><span class="ui-chev">›</span></div>
+        <div class="ui-cb-row"><div class="ui-cb chk">✓</div><div class="ui-cb-lbl">개인정보 처리방침</div><span class="ui-badge-req">필수</span><span class="ui-chev">›</span></div>
+        <div class="ui-cb-row"><div class="ui-cb"></div><div class="ui-cb-lbl">마케팅 정보 수신</div><span class="ui-badge-opt">선택</span><span class="ui-chev">›</span></div>
+      </div>
+      <div class="ui-cond" id="ui-guard">
+        <div class="ui-section-lbl" style="color:#fbbf24;">법정대리인 동의 <span class="ogn-ref">ogn-MBR-legal-guardian-request</span></div>
+        <div class="ui-msg info"><div class="ui-msg-icon">ℹ️</div><div>만 14세 미만 고객은 법정대리인의 동의가 필요합니다.</div></div>
+        <div class="ui-field"><div class="ui-field-lbl">법정대리인 이름</div><div class="ui-input"><span class="ui-ph">이름 입력</span></div></div>
+        <div class="ui-field"><div class="ui-field-lbl">법정대리인 연락처</div><div class="ui-input"><span class="ui-ph">010-0000-0000</span></div></div>
+        <div class="ui-btn-solid sm" style="margin-top:4px;">동의 요청 전송</div>
+      </div>
+    </div>
+    <div class="ui-cta"><div class="ui-btn-solid disabled" id="terms-next">다음</div></div>
+  </div>
+  <div class="phone-home"><div class="phone-home-bar"></div></div>
+</div>`;
+}
+
+function phonePG002() {
+  return `
+<div class="toggle-row"><div class="toggle-sw" id="t-entry" onclick="tog('t-entry','ui-entry')"></div><div class="toggle-lbl">진입 제한 — 분기 안내 노출</div><div class="toggle-val" id="tv-entry">OFF</div></div>
+<div class="toggle-row"><div class="toggle-sw" id="t-iderr" onclick="togErr('t-iderr','ui-id-field','ui-id-err','tv-iderr')"></div><div class="toggle-lbl">아이디 중복 오류</div><div class="toggle-val" id="tv-iderr">OFF</div></div>
+<div class="phone-frame">
+  <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+  <div class="phone-screen">
+    <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">개인정보 입력</span></div>
+    <div class="ui-body">
+      <div class="ui-section-lbl">회원정보 입력 <span class="ogn-ref">ogn-MBR-member-info-form</span></div>
+      <div class="ui-field"><div class="ui-field-lbl">아이디 *</div>
+        <div class="ui-input" id="ui-id-field"><span class="ui-ph" style="flex:1;">6~20자 영숫자</span><span class="ui-inline-btn">중복확인</span></div>
+        <div class="ui-msg neg" id="ui-id-err" style="display:none;margin-top:2px;"><div class="ui-msg-icon">✕</div><div>이미 사용 중인 아이디입니다.</div></div>
+      </div>
+      <div class="ui-field"><div class="ui-field-lbl">비밀번호 *</div><div class="ui-input"><span class="ui-ph">10~20자</span></div></div>
+      <div class="ui-field"><div class="ui-field-lbl">비밀번호 확인 *</div><div class="ui-input"><span class="ui-ph">비밀번호 재입력</span></div></div>
+      <div class="ui-field"><div class="ui-field-lbl">이메일 *</div><div class="ui-input"><span class="ui-ph">example@email.com</span></div></div>
+      <div class="ui-field"><div class="ui-field-lbl">휴대폰번호 *</div><div class="ui-input"><span class="ui-ph">010-0000-0000</span></div></div>
+      <div class="ui-cond" id="ui-entry">
+        <div class="ui-section-lbl" style="color:#fbbf24;">분기 안내 <span class="ogn-ref">ogn-MBR-join-entry-guide</span></div>
+        <div class="ui-msg warn"><div class="ui-msg-icon">⚠️</div><div>이미 가입된 회원입니다. 로그인해 주세요.</div></div>
+        <div class="ui-btn-solid sm" style="background:transparent;border:1.5px solid #5b7cf6;color:#5b7cf6;margin-top:4px;">로그인 화면으로 이동</div>
+      </div>
+    </div>
+    <div class="ui-cta"><div class="ui-btn-solid disabled">다음</div></div>
+  </div>
+  <div class="phone-home"><div class="phone-home-bar"></div></div>
+</div>`;
+}
+
+function phonePG003() {
+  return `
+<div class="toggle-row"><div class="toggle-sw" id="t-autherr" onclick="togShow('t-autherr','ui-auth-err','tv-autherr')"></div><div class="toggle-lbl">인증 오류 (잔여 횟수 표시)</div><div class="toggle-val" id="tv-autherr">OFF</div></div>
+<div class="toggle-row"><div class="toggle-sw" id="t-authlock" onclick="togLock('t-authlock')"></div><div class="toggle-lbl">인증 제한 (5회 초과 잠금)</div><div class="toggle-val" id="tv-authlock">OFF</div></div>
+<div class="phone-frame">
+  <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+  <div class="phone-screen">
+    <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">본인인증</span></div>
+    <div class="ui-body">
+      <div class="ui-section-lbl">인증수단 선택 <span class="ogn-ref">ogn-MBR-auth-method-select</span></div>
+      <div class="ui-radio-group">
+        <div class="ui-radio-row sel"><div class="ui-radio sel"></div><span class="ui-radio-icon">📱</span><span class="ui-radio-lbl">휴대폰 인증</span></div>
+        <div class="ui-radio-row"><div class="ui-radio"></div><span class="ui-radio-icon">🔑</span><span class="ui-radio-lbl">PASS 인증</span></div>
+        <div class="ui-radio-row"><div class="ui-radio"></div><span class="ui-radio-icon">📄</span><span class="ui-radio-lbl">공동인증서 인증</span></div>
+      </div>
+      <div class="ui-auth-area">
+        <div class="ui-field-lbl" style="margin-bottom:6px;">인증번호 6자리</div>
+        <div class="ui-auth-row">
+          <div class="ui-input focused" style="flex:1;margin-bottom:0;"><span class="ui-ph">——————</span></div>
+          <span class="ui-timer">02:47</span>
+        </div>
+        <div class="ui-msg neg" id="ui-auth-err" style="display:none;margin-top:6px;"><div class="ui-msg-icon">✕</div><div>인증번호가 일치하지 않습니다. 잔여 횟수 4회</div></div>
+        <div class="ui-cond" id="ui-auth-lock" style="margin-top:6px;">
+          <div class="ui-msg neg"><div class="ui-msg-icon">🔒</div><div>인증 시도 횟수를 초과했습니다. 10분 후 다시 시도해주세요.</div></div>
+        </div>
+        <div class="ui-btn-row">
+          <div class="ui-btn-solid sm" id="auth-req-btn">인증번호 요청</div>
+          <div class="ui-btn-out">재요청</div>
+        </div>
+        <div style="font-size:10px;color:#64748b;text-align:center;margin-top:5px;">쿨다운 60초 · 최대 5회</div>
+      </div>
+    </div>
+    <div class="ui-cta"><div class="ui-btn-solid" id="auth-complete-btn">인증 완료</div></div>
+  </div>
+  <div class="phone-home"><div class="phone-home-bar"></div></div>
+</div>`;
+}
+
+function phonePG005() {
+  return `
+<div class="toggle-row"><div class="toggle-sw" id="t-sesserr" onclick="togShow('t-sesserr','ui-sess-err','tv-sesserr')"></div><div class="toggle-lbl">세션 전환 실패 오류</div><div class="toggle-val" id="tv-sesserr">OFF</div></div>
+<div class="phone-frame">
+  <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+  <div class="phone-screen">
+    <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
+    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">가입 완료</span></div>
+    <div style="padding:8px 14px 0;font-size:9px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">가입 완료 안내 <span style="color:#5b7cf6;font-weight:400;">ogn-MBR-join-complete-result</span></div>
+    <div class="ui-complete-area">
+      <div class="ui-illus">🎉</div>
+      <div class="ui-complete-title">가입이 완료되었습니다!</div>
+      <div class="ui-complete-sub">환영합니다, <strong>홍길동</strong>님!<br>지금 바로 서비스를 이용해보세요.</div>
+      <div id="ui-sess-err" style="display:none;width:100%;">
+        <div class="ui-msg neg"><div class="ui-msg-icon">⚠️</div><div>자동 로그인에 실패했습니다. 다시 로그인해 주세요.</div></div>
+      </div>
+    </div>
+    <div class="ui-cta"><div class="ui-btn-solid">홈으로 이동</div></div>
+  </div>
+  <div class="phone-home"><div class="phone-home-bar"></div></div>
+</div>`;
+}
+
+const PHONE_FNS = { pg001: phonePG001, pg002: phonePG002, pg003: phonePG003, pg005: phonePG005 };
+
+/* ── NAVIGATION ── */
+let currentScreen = null;
+let currentOgn = null;
+let currentView = 'flow';
+
+/* ── SERVER INTEGRATION ── */
+let serverLive = false;
+/* When opened via npm run dev the page is served from localhost:3001.
+   When opened directly as file://, try the server as a cross-origin request. */
+const SRV = (location.protocol === 'file:') ? 'http://localhost:3001' : '';
+
+async function initApp() {
+  try {
+    const res = await fetch(SRV + '/api/data', { signal: AbortSignal.timeout(1000) });
+    if (res.ok) {
+      const { screens, organisms } = await res.json();
+      // Merge: preserve transitions & sketch from hardcoded fallback
+      Object.entries(screens).forEach(([k, v]) => {
+        if (SCREENS[k]) {
+          v.transitions = SCREENS[k].transitions || [];
+          if (!v.sketch) v.sketch = SCREENS[k].sketch || '';
+        }
+        SCREENS[k] = v;
+      });
+      Object.assign(ORGANISMS, organisms);
+      serverLive = true;
+      const badge = document.getElementById('server-badge');
+      if (badge) { badge.textContent = '● live'; badge.className = 'server-badge live'; }
+      connectWatch();
+    }
+  } catch { /* fallback: use hardcoded data */ }
+  goFlow();
+}
+
+function connectWatch() {
+  const es = new EventSource(SRV + '/api/watch');
+  es.onmessage = async () => {
+    try {
+      const { screens, organisms } = await fetch(SRV + '/api/data').then(r => r.json());
+      Object.entries(screens).forEach(([k, v]) => {
+        if (SCREENS[k]) { v.transitions = SCREENS[k].transitions || []; }
+        SCREENS[k] = v;
+      });
+      Object.assign(ORGANISMS, organisms);
+      // Re-render current view
+      if (currentView === 'screen' && currentScreen) renderScreenSpec(SCREENS[currentScreen]);
+      if (currentView === 'organism' && currentOgn) renderOrganism(ORGANISMS[currentOgn], currentOgn);
+      if (currentView === 'flow') {/* flow is static */}
+    } catch {}
+  };
+  es.onerror = () => {
+    const badge = document.getElementById('server-badge');
+    if (badge) { badge.textContent = '● offline'; badge.className = 'server-badge offline'; }
+    serverLive = false;
+  };
+}
+
+async function saveToMD(type, id, section, data) {
+  if (!serverLive) { alert('서버가 연결되지 않았습니다.\nnpm run dev 로 서버를 실행해주세요.'); return false; }
+  try {
+    const res = await fetch(SRV + '/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, id, section, data })
+    });
+    const result = await res.json();
+    if (result.ok) { return true; }
+    else { alert('저장 실패: ' + result.error); return false; }
+  } catch (err) {
+    alert('저장 오류: ' + err.message); return false;
+  }
+}
+
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+}
+
+function goFlow() {
+  setView('flow');
+  document.getElementById('breadcrumb').innerHTML =
+    '<span class="bc-item current" onclick="goFlow()">전체 흐름</span>';
+  document.querySelectorAll('.top-tab').forEach(t => t.classList.remove('active'));
+  const tf = document.getElementById('tab-flow');
+  if (tf) tf.classList.add('active');
+}
+
+function goCoverage() {
+  setView('coverage');
+  document.getElementById('breadcrumb').innerHTML =
+    '<span class="bc-item" onclick="goFlow()">전체 흐름</span><span class="bc-sep">›</span><span class="bc-item current">정책 Coverage</span>';
+  document.querySelectorAll('.top-tab').forEach(t => t.classList.remove('active'));
+  const tc = document.getElementById('tab-coverage');
+  if (tc) tc.classList.add('active');
+  renderCoverage();
+}
+
+function renderCoverage() {
+  const categories = {
+    '약관': [], '법정대리인': [], '회원정보': [], '가입 분기': [], '본인인증': [], '세션': []
+  };
+  Object.entries(POLICIES).forEach(([id, p]) => {
+    if (categories[p.category]) categories[p.category].push([id, p]);
+  });
+
+  const statusIcon = { covered: '✅', partial: '⚠️', missing: '❌' };
+  const statusLabel = { covered: '반영', partial: '부분 반영', missing: '누락' };
+
+  const html = Object.entries(categories).filter(([, arr]) => arr.length > 0).map(([cat, arr]) => {
+    const rows = arr.map(([id, p]) => {
+      const impls = (p.impl || []).map(i =>
+        `<div><span class="cov-impl-chip" onclick="goOrganism('${i.organism}')">${i.organism} ›</span><br><span style="font-size:11px;">${i.component} — ${i.how}</span></div>`
+      ).join('') || '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+      const st = p.status || 'missing';
+      return `<tr>
+        <td style="font-family:monospace;font-size:11px;color:#fbbf24;font-weight:700;white-space:nowrap;">
+          <span style="cursor:pointer;" onclick="openPolicyPanel('${id}')">${id} ›</span>
+        </td>
+        <td style="color:var(--text);">${p.title}</td>
+        <td style="font-size:12px;color:var(--text-sub);">${p.rule}</td>
+        <td>${impls}</td>
+        <td style="white-space:nowrap;"><span class="cov-cat-label status-${st}">${statusIcon[st]} ${statusLabel[st]}</span></td>
+      </tr>`;
+    }).join('');
+    return `
+      <div class="cov-section">
+        <div class="cov-cat-header">
+          <span>${cat}</span>
+          <span class="cov-cat-label" style="background:var(--surface2);color:var(--text-sub);">${arr.length}개</span>
+        </div>
+        <div class="cov-table-wrap">
+          <table class="cov-table">
+            <thead><tr><th>정책 ID</th><th>규칙 요약</th><th>정책 내용</th><th>구현 위치 / 방식</th><th>상태</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('coverage-content').innerHTML = `
+    <div class="flow-header" style="margin-bottom:28px;">
+      <div class="view-title">정책 Coverage</div>
+      <div class="view-sub">총 ${Object.keys(POLICIES).length}개 정책 · 스토리보드 반영 현황</div>
+    </div>
+    ${html}`;
+}
+
+function openPolicyPanel(polId) {
+  const p = POLICIES[polId];
+  document.getElementById('policy-panel-id').textContent = polId;
+  if (!p) {
+    document.getElementById('policy-panel-body').innerHTML =
+      `<div style="color:var(--text-muted);padding:20px 0;">정책 정보 없음: ${polId}</div>`;
+  } else {
+    const refsHtml = (p.refs || []).map(r =>
+      `<span class="pp-ref-chip" onclick="closePolicyPanel();goOrganism('${r}')">${r} ›</span>`
+    ).join('');
+    const implHtml = (p.impl || []).map(i =>
+      `<div class="pp-impl-item"><strong>${i.organism}</strong> › ${i.component}<br><span style="font-size:11px;margin-top:4px;display:block;">${i.how}</span></div>`
+    ).join('') || '<div style="color:var(--text-muted);font-size:12px;">구현 정보 없음</div>';
+    const stMap = { covered: '✅ 스토리보드 반영', partial: '⚠️ 부분 반영', missing: '❌ 누락' };
+    document.getElementById('policy-panel-body').innerHTML = `
+      <div class="pp-category">${p.category}</div>
+      <div class="pp-title">${p.title}</div>
+      <div class="pp-rule">${p.rule}</div>
+      <div class="pp-refs-title">연관 Organism</div>
+      <div style="margin-bottom:8px;">${refsHtml}</div>
+      <div class="pp-impl-title">구현 위치 / 방식</div>
+      ${implHtml}
+      <div class="pp-status"><span class="cov-cat-label status-${p.status || 'missing'}">${stMap[p.status || 'missing']}</span></div>`;
+  }
+  document.getElementById('policy-panel').classList.add('open');
+  document.getElementById('policy-overlay').classList.add('open');
+}
+
+function closePolicyPanel() {
+  document.getElementById('policy-panel').classList.remove('open');
+  document.getElementById('policy-overlay').classList.remove('open');
+}
+
+function goScreen(sid) {
+  currentScreen = sid;
+  currentOgn = null;
+  const sc = SCREENS[sid];
+  renderScreenSpec(sc);
+  setView('screen');
+  document.getElementById('breadcrumb').innerHTML =
+    `<span class="bc-item" onclick="goFlow()">전체 흐름</span>
+     <span class="bc-sep">›</span>
+     <span class="bc-item current">${sc.id} ${sc.name}</span>`;
+}
+
+function goOrganism(ognId) {
+  currentOgn = ognId;
+  const ogn = ORGANISMS[ognId];
+  if (!ogn) return;
+  renderOrganism(ogn, ognId);
+  setView('organism');
+  const sc = currentScreen ? SCREENS[currentScreen] : null;
+  document.getElementById('breadcrumb').innerHTML =
+    `<span class="bc-item" onclick="goFlow()">전체 흐름</span>
+     <span class="bc-sep">›</span>
+     ${sc ? `<span class="bc-item" onclick="goScreen('${currentScreen}')">${sc.id} ${sc.name}</span><span class="bc-sep">›</span>` : ''}
+     <span class="bc-item current">${ognId}</span>`;
+}
+
+/* ── RENDER: SCREEN SB ── */
+function renderScreenSpec(sc) {
+  const chips = (arr) => arr.map(a =>
+    a === '-' ? `<span class="server-chip none">—</span>`
+              : `<span class="server-chip">${a}</span>`
+  ).join('');
+
+  const countBadge = (min, max) => {
+    if (min === 0) return `<span class="count-badge cond">${min}~${max} <span style="font-size:9px;font-weight:400;">조건부</span></span>`;
+    return `<span class="count-badge fixed">${min}~${max}</span>`;
+  };
+
+  const errBadge = (v) =>
+    v === '기본값 표시' ? `<span class="badge default-show">${v}</span>`
+                        : `<span class="badge hide-error">${v}</span>`;
+
+  let rows = sc.sections.map(s => {
+    const isCond = s.min === 0;
+    const serverControlStr = Array.isArray(s.serverControl) ? s.serverControl.join(', ') : (s.serverControl || '-');
+    return `<tr class="${isCond ? 'conditional' : ''}">
+      <td style="color:var(--text);font-weight:700;white-space:nowrap;">${s.no}${isCond ? ' <span class="badge conditional" style="font-size:9px;">조건부</span>' : ''}</td>
+      <td><span class="badge dynamic">${s.type}</span></td>
+      <td style="color:var(--text);" data-editable="desc">${s.desc}</td>
+      <td><span class="badge vertical">${s.layout}</span></td>
+      <td><span class="ogn-link" data-ogn-id="${s.id}" onclick="goOrganism('${s.id}')">${s.id} <span class="ogn-link-arrow">›</span></span></td>
+      <td style="color:var(--text);">${s.name}</td>
+      <td style="font-size:11px;max-width:180px;" data-editable="sectionDesc">${s.sectionDesc}</td>
+      <td data-editable="serverControl"><div class="server-chips">${chips(s.serverControl)}</div></td>
+      <td style="text-align:center;color:var(--text);">${s.min}</td>
+      <td style="text-align:center;color:var(--text);">${s.max}</td>
+      <td style="text-align:center;color:var(--text);" data-editable="priority">${s.priority}</td>
+      <td>${errBadge(s.errorHandling)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('screen-spec-content').innerHTML = `
+    <div class="spec-section">
+      <div class="meta-row">
+        <div class="meta-pill"><strong>${sc.id}</strong></div>
+        <div class="meta-pill">화면명 <strong>${sc.name}</strong></div>
+        <div class="meta-pill">경로 <strong>${sc.path}</strong></div>
+        <div class="meta-pill">유형 <strong>${sc.type}</strong></div>
+        <div class="meta-pill">버전 <strong>${sc.version}</strong></div>
+      </div>
+    </div>
+
+    <div class="spec-section">
+      <div class="spec-section-title" style="display:flex;align-items:center;">
+        화면 구성
+        <button class="edit-btn" id="screen-edit-btn" onclick="toggleScreenEdit('${sc.id}')">✏️ 편집</button>
+        <button class="save-btn" id="screen-save-btn" style="display:none;" onclick="saveScreenSections('${sc.id}')">💾 MD 저장</button>
+      </div>
+      <div class="sb-table-wrap">
+        <table class="sb-table" id="screen-sections-table">
+          <thead>
+            <tr>
+              <th>No.</th><th>영역 유형</th><th>영역 설명</th><th>레이아웃</th>
+              <th>섹션 ID</th><th>섹션 명</th><th>섹션 설명</th>
+              <th>서버 제어 항목</th><th>노출개수<br>(최소)</th><th>노출개수<br>(최대)</th><th>우선순위</th><th>오류 처리</th>
+            </tr>
+          </thead>
+          <tbody id="screen-sections-body">${rows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="spec-section">
+      <div class="sketch-toggle" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.st-icon').textContent=this.nextElementSibling.classList.contains('open')?'▾':'▸'">
+        <span class="st-icon">▸</span> 화면 스케치 (ASCII)
+      </div>
+      <pre class="sketch-box">${sc.sketch}</pre>
+    </div>
+
+    ${sc.transitions && sc.transitions.length > 0 ? `
+    <div class="spec-section">
+      <div class="spec-section-title">화면 전환 조건 / 전달 데이터</div>
+      <div class="transition-table-wrap">
+        <table class="transition-table">
+          <thead>
+            <tr><th>From</th><th></th><th>To</th><th>전환 조건</th><th>전달 데이터</th></tr>
+          </thead>
+          <tbody>
+            ${sc.transitions.map(t => `<tr>
+              <td style="color:var(--text);font-weight:600;font-family:monospace;font-size:11px;">${sc.id}</td>
+              <td style="text-align:center;"><span class="trans-arrow">→</span></td>
+              <td style="font-family:monospace;font-size:11px;color:var(--accent);font-weight:600;">${t.to}</td>
+              <td style="color:var(--text);">${t.condition}</td>
+              <td>${t.data.map(d => `<span class="data-chip">${d}</span>`).join(' ')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>` : ''}
+  `;
+
+  document.getElementById('phone-col-content').innerHTML = PHONE_FNS[Object.keys(SCREENS).find(k => SCREENS[k] === sc)]();
+}
+
+/* ── ORGANISM MOCKUPS (state-based) ── */
+const OGN_MOCKUPS = {
+  'ogn-MBR-section-header': (s) => `
+    <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:10px 14px;gap:10px;border-radius:10px;">
+      <span style="font-size:20px;color:#5b7cf6;">‹</span>
+      <span style="font-size:15px;font-weight:700;color:#1a1a2e;">{화면명}</span>
+    </div>
+    <div style="padding:8px 0;font-size:10px;color:#94a3b8;">뒤로가기 탭 → 이전화면 navigate</div>`,
+
+  'ogn-MBR-terms-agree': (s) => {
+    const skeleton = `<div style="display:flex;flex-direction:column;gap:6px;">
+      ${[80,100,90,70].map(w=>`<div style="height:12px;background:linear-gradient(90deg,#f0f0f8 25%,#e8eaf6 50%,#f0f0f8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:4px;width:${w}%;"></div>`).join('')}
+    </div>`;
+    const errorMsg = s==='error'?`<div style="background:#fee2e2;border-radius:7px;padding:8px 10px;display:flex;gap:6px;margin-top:8px;"><span style="font-size:12px;">✕</span><span style="font-size:11px;color:#dc2626;">약관 버전이 맞지 않습니다. 다시 시도해주세요.</span></div>`:'';
+    const allBg = s==='blocked'?'#fff7f7':'#f0f4ff';
+    return s==='loading' ? skeleton : `
+    <div style="background:#fff;border-radius:10px;border:${s==='blocked'?'1.5px solid #fca5a5':'1px solid #e8eaf6'};overflow:hidden;">
+      <div style="padding:11px 12px;background:${allBg};border-bottom:1px solid #f0f0f8;display:flex;gap:8px;align-items:center;">
+        <div style="width:18px;height:18px;border-radius:5px;background:#5b7cf6;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;">—</div>
+        <span style="font-size:13px;font-weight:700;color:#1a1a2e;">전체 동의</span>
+      </div>
+      <div style="padding:10px 12px;border-bottom:1px solid #f0f0f8;display:flex;gap:8px;align-items:center;">
+        <div style="width:16px;height:16px;border-radius:4px;background:#5b7cf6;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;">✓</div>
+        <span style="font-size:12px;color:#1a1a2e;flex:1;">서비스 이용약관</span>
+        <span style="font-size:9px;background:#fee2e2;color:#dc2626;padding:2px 5px;border-radius:3px;font-weight:600;">필수</span>
+        <span style="color:#94a3b8;font-size:13px;">›</span>
+      </div>
+      <div style="padding:10px 12px;border-bottom:1px solid #f0f0f8;display:flex;gap:8px;align-items:center;">
+        <div style="width:16px;height:16px;border-radius:4px;${s==='blocked'?'border:2px solid #fca5a5;':'background:#5b7cf6;font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;'}">
+          ${s!=='blocked'?'✓':''}
+        </div>
+        <span style="font-size:12px;color:${s==='blocked'?'#dc2626':'#1a1a2e'};flex:1;">개인정보 처리방침</span>
+        <span style="font-size:9px;background:#fee2e2;color:#dc2626;padding:2px 5px;border-radius:3px;font-weight:600;">필수</span>
+        <span style="color:#94a3b8;font-size:13px;">›</span>
+      </div>
+      <div style="padding:10px 12px;display:flex;gap:8px;align-items:center;">
+        <div style="width:16px;height:16px;border-radius:4px;border:2px solid #cbd5e1;"></div>
+        <span style="font-size:12px;color:#1a1a2e;flex:1;">마케팅 정보 수신</span>
+        <span style="font-size:9px;background:#f0f9ff;color:#0284c7;padding:2px 5px;border-radius:3px;font-weight:600;">선택</span>
+        <span style="color:#94a3b8;font-size:13px;">›</span>
+      </div>
+    </div>
+    ${s==='blocked'?`<div style="background:#fee2e2;border-radius:7px;padding:8px 10px;display:flex;gap:6px;margin-top:8px;"><span>✕</span><span style="font-size:11px;color:#dc2626;">필수 약관에 동의해 주세요.</span></div>`:''}
+    ${errorMsg}`;
+  },
+
+  'ogn-MBR-terms-cta': (s) => `
+    <div style="padding:4px 0 10px;font-size:11px;color:var(--text-muted);">하단 고정 CTA · 조건: 필수 약관 동의 완료 시 활성</div>
+    <div style="background:${s==='blocked'?'#e2e8f0':'linear-gradient(135deg,#5b7cf6,#7b5af5)'};border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:700;color:${s==='blocked'?'#94a3b8':'#fff'};">다음</div>
+    ${s==='blocked'?`<div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">필수 약관 미동의 → disabled</div>`:`<div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-MBR-PG-002-0</div>`}`,
+
+  'ogn-MBR-legal-guardian-request': (s) => `
+    <div style="background:#e0f2fe;border-radius:8px;padding:9px 11px;display:flex;gap:7px;margin-bottom:10px;">
+      <span style="font-size:13px;flex-shrink:0;">ℹ️</span>
+      <span style="font-size:11px;color:#0369a1;line-height:1.5;">만 14세 미만 고객은 법정대리인의 동의가 필요합니다.</span>
+    </div>
+    <div style="margin-bottom:8px;">
+      <div style="font-size:10px;color:#64748b;margin-bottom:3px;">법정대리인 이름</div>
+      <div style="background:#fff;border:1.5px solid ${s==='error'?'#ef4444':'#e2e8f0'};border-radius:9px;padding:10px 12px;font-size:12px;color:#94a3b8;">이름 입력</div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <div style="font-size:10px;color:#64748b;margin-bottom:3px;">법정대리인 연락처</div>
+      <div style="background:#fff;border:1.5px solid ${s==='error'?'#ef4444':'#e2e8f0'};border-radius:9px;padding:10px 12px;font-size:12px;color:#94a3b8;">010-0000-0000</div>
+    </div>
+    ${s==='error'?`<div style="background:#fee2e2;border-radius:7px;padding:8px 10px;display:flex;gap:6px;margin-bottom:8px;"><span>✕</span><span style="font-size:11px;color:#dc2626;">동의 요청 발송에 실패했습니다. 다시 시도해 주세요.</span></div>`:''}
+    <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:10px;padding:12px;text-align:center;font-size:13px;font-weight:700;color:#fff;">동의 요청 전송</div>
+    <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">유효시간: 24시간</div>`,
+
+  'ogn-MBR-member-info-form': (s) => {
+    const skeleton = `<div style="display:flex;flex-direction:column;gap:10px;">${[1,2,3,4,5].map(()=>`<div><div style="height:9px;width:40%;background:#f0f0f8;border-radius:3px;margin-bottom:5px;"></div><div style="height:40px;background:linear-gradient(90deg,#f0f0f8 25%,#e8eaf6 50%,#f0f0f8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:7px;"></div></div>`).join('')}</div>`;
+    if (s==='loading') return skeleton;
+    const fld = (lbl, ph, err) => `
+      <div style="margin-bottom:${err?'4':'8'}px;">
+        <div style="font-size:10px;color:#64748b;margin-bottom:3px;">${lbl}</div>
+        <div style="background:#fff;border:1.5px solid ${err?'#ef4444':'#e2e8f0'};border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:6px;">${ph}</div>
+        ${err?`<div style="background:#fee2e2;border-radius:6px;padding:5px 8px;display:flex;gap:5px;margin-top:3px;"><span style="font-size:10px;">✕</span><span style="font-size:10px;color:#dc2626;">${err}</span></div>`:''}
+      </div>`;
+    return `
+    ${fld('아이디 *',
+      `<span style="font-size:11px;color:#94a3b8;flex:1;">6~20자 영숫자</span><span style="font-size:10px;padding:4px 7px;border-radius:5px;background:#f0f4ff;color:#5b7cf6;font-weight:600;border:1px solid #c7d2fe;">중복확인</span>`,
+      s==='error'?'이미 사용 중인 아이디입니다.':'')}
+    ${fld('비밀번호 *',`<span style="font-size:11px;color:#94a3b8;">10~20자</span>`)}
+    ${fld('비밀번호 확인 *',`<span style="font-size:11px;color:${s==='error'?'#1a1a2e':'#94a3b8'};">${s==='error'?'●●●●●●●●':''}</span>`,s==='error'?'비밀번호가 일치하지 않습니다.':'')}
+    ${fld('이메일 *',`<span style="font-size:11px;color:#94a3b8;">example@email.com</span>`)}
+    ${fld('휴대폰번호 *',`<span style="font-size:11px;color:#94a3b8;">010-0000-0000</span>`)}
+    ${s==='blocked'?`<div style="background:#fee2e2;border-radius:7px;padding:8px 10px;display:flex;gap:6px;margin-top:4px;"><span>!</span><span style="font-size:11px;color:#dc2626;">필수 항목을 모두 입력해 주세요.</span></div>`:''}`;
+  },
+
+  'ogn-MBR-join-entry-guide': (s) => `
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">진입 제한 사유 존재 시 노출되는 분기 안내 영역</div>
+    <div style="background:#fef9c3;border-radius:8px;padding:10px 12px;display:flex;gap:7px;margin-bottom:10px;">
+      <span style="font-size:14px;flex-shrink:0;">⚠️</span>
+      <span style="font-size:11px;color:#92400e;line-height:1.5;">이미 가입된 회원입니다. 아이디/비밀번호로 로그인하거나 비밀번호를 찾아주세요.</span>
+    </div>
+    <div style="background:transparent;border:1.5px solid #5b7cf6;border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:600;color:#5b7cf6;">로그인 화면으로 이동</div>
+    <div style="margin-top:8px;background:transparent;border:1.5px solid #94a3b8;border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:600;color:#64748b;">휴면 해제 안내</div>`,
+
+  'ogn-MBR-auth-method-select': (s) => {
+    const skeleton = `<div style="display:flex;flex-direction:column;gap:8px;">${[1,2,3].map(()=>`<div style="height:44px;background:linear-gradient(90deg,#f0f0f8 25%,#e8eaf6 50%,#f0f0f8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px;"></div>`).join('')}</div>`;
+    if (s==='loading') return skeleton;
+    const locked = s==='blocked';
+    return `
+    <div style="background:#fff;border-radius:10px;border:1px solid #e8eaf6;overflow:hidden;margin-bottom:10px;">
+      <div style="padding:12px;border-bottom:1px solid #f0f0f8;display:flex;gap:8px;align-items:center;background:#f0f4ff;">
+        <div style="width:17px;height:17px;border-radius:50%;border:2px solid #5b7cf6;display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;background:#5b7cf6;border-radius:50%;"></div></div>
+        <span style="font-size:16px;">📱</span><span style="font-size:12px;font-weight:600;color:#1a1a2e;">휴대폰 인증</span>
+      </div>
+      <div style="padding:12px;border-bottom:1px solid #f0f0f8;display:flex;gap:8px;align-items:center;">
+        <div style="width:17px;height:17px;border-radius:50%;border:2px solid #cbd5e1;"></div>
+        <span style="font-size:16px;">🔑</span><span style="font-size:12px;color:#64748b;">PASS 인증</span>
+      </div>
+      <div style="padding:12px;display:flex;gap:8px;align-items:center;">
+        <div style="width:17px;height:17px;border-radius:50%;border:2px solid #cbd5e1;"></div>
+        <span style="font-size:16px;">📄</span><span style="font-size:12px;color:#64748b;">공동인증서 인증</span>
+      </div>
+    </div>
+    <div style="background:#fff;border-radius:10px;border:1px solid #e8eaf6;padding:12px;">
+      <div style="font-size:10px;color:#64748b;margin-bottom:6px;">인증번호 6자리</div>
+      <div style="display:flex;gap:7px;align-items:center;margin-bottom:8px;">
+        <div style="background:#f0f4ff;border:1.5px solid ${s==='error'||s==='blocked'?'#ef4444':'#5b7cf6'};border-radius:8px;padding:10px 12px;flex:1;font-size:12px;color:#94a3b8;">——————</div>
+        <span style="font-size:12px;color:${locked?'#94a3b8':'#ef4444'};font-weight:700;">${locked?'--:--':'02:47'}</span>
+      </div>
+      ${s==='error'?`<div style="background:#fee2e2;border-radius:6px;padding:7px 10px;display:flex;gap:6px;margin-bottom:8px;"><span>✕</span><span style="font-size:11px;color:#dc2626;">인증번호가 일치하지 않습니다. 잔여 횟수 4회</span></div>`:''}
+      ${locked?`<div style="background:#fee2e2;border-radius:6px;padding:7px 10px;display:flex;gap:6px;margin-bottom:8px;"><span>🔒</span><span style="font-size:11px;color:#dc2626;">인증 시도 5회 초과. 10분 후 다시 시도해 주세요.</span></div>`:''}
+      <div style="display:flex;gap:7px;">
+        <div style="background:${locked?'#e2e8f0':'linear-gradient(135deg,#5b7cf6,#7b5af5)'};border-radius:8px;padding:10px;text-align:center;flex:1;font-size:12px;font-weight:700;color:${locked?'#94a3b8':'#fff'};">인증번호 요청</div>
+        <div style="border:1.5px solid ${locked?'#e2e8f0':'#5b7cf6'};border-radius:8px;padding:10px;text-align:center;flex:1;font-size:12px;font-weight:600;color:${locked?'#94a3b8':'#5b7cf6'};">재요청</div>
+      </div>
+      ${s==='default'?`<div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">쿨다운 60초 · 최대 5회</div>`:''}
+    </div>`;
+  },
+
+  'ogn-MBR-join-complete-result': (s) => `
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 8px;gap:10px;">
+      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#e0f2fe,#ddd6fe);display:flex;align-items:center;justify-content:center;font-size:34px;">🎉</div>
+      <div style="font-size:17px;font-weight:800;color:#1a1a2e;">가입이 완료되었습니다!</div>
+      <div style="font-size:12px;color:#64748b;line-height:1.6;">환영합니다, <strong>홍길동</strong>님!<br>지금 바로 서비스를 이용해보세요.</div>
+      ${s==='error'?`<div style="background:#fee2e2;border-radius:7px;padding:9px 12px;display:flex;gap:6px;width:100%;text-align:left;"><span>⚠️</span><span style="font-size:11px;color:#dc2626;">자동 로그인에 실패했습니다. 다시 로그인해 주세요.</span></div>`:''}
+    </div>
+    <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:700;color:#fff;margin-top:4px;">홈으로 이동</div>
+    <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-MBR-PG-HOME-0</div>`,
+};
+
+let currentOgnState = 'default';
+
+function setOgnState(s) {
+  currentOgnState = s;
+  document.querySelectorAll('.ogn-state-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.state === s);
+  });
+  const box = document.getElementById('ogn-mockup-box');
+  if (box && OGN_MOCKUPS[currentOgn]) {
+    box.innerHTML = OGN_MOCKUPS[currentOgn](s);
+  }
+}
+
+/* ── RENDER: ORGANISM SB ── */
+function renderOrganism(ogn, ognId) {
+  currentOgnState = 'default';
+
+  const stateRows = ogn.states.map(st => `
+    <tr class="${st.cls}">
+      <td class="state-name">${st.s}</td>
+      <td>${st.trigger}</td>
+      <td>${st.change}</td>
+      <td class="action-cell">${st.action}</td>
+    </tr>`).join('');
+
+  const compRows = ogn.components.map(c => {
+    const eventFlow = c.event !== '-'
+      ? `<div class="event-flow">
+           <span class="event-tag">${c.event}</span>
+           <span class="flow-arrow-sm">→</span>
+           <span class="action-tag">${c.action}</span>
+           ${c.param !== '-' ? `<span class="flow-arrow-sm">→</span><span class="param-tag">${c.param}</span>` : ''}
+         </div>`
+      : `<span style="color:var(--text-muted);font-size:11px;">—</span>`;
+
+    const noteHtml = c.note !== '-'
+      ? c.note.split('/').map(n => n.trim())
+          .map(n => n.startsWith('POL-')
+            ? `<span class="policy-chip" style="cursor:pointer;" onclick="openPolicyPanel('${n.split(' ')[0]}')" title="정책 상세 보기">${n} ›</span>`
+            : n.startsWith('PG-')
+            ? `<span class="policy-chip">${n}</span>`
+            : `<span style="font-size:11px;color:var(--text-muted);">${n}</span>`)
+          .join('')
+      : `<span style="color:var(--text-muted);">—</span>`;
+
+    const rawNote = c.note || '-';
+    return `<tr data-comp-id="${c.id}" data-comp-name="${c.name}" data-comp-montage="${c.montage}" data-comp-variant="${c.variant || '-'}" data-comp-event="${c.event || '-'}" data-comp-action="${c.action || '-'}" data-comp-param="${c.param || '-'}">
+      <td class="comp-no">${c.no}</td>
+      <td><div class="comp-name">${c.name}</div><div class="comp-id-small">${c.id}</div></td>
+      <td><span class="montage-name">${c.montage}</span>${c.variant !== '-' ? `<span class="variant-tag">${c.variant}</span>` : ''}</td>
+      <td>${eventFlow}</td>
+      <td data-editable="note" data-raw-note="${rawNote.replace(/"/g,'&quot;')}">${noteHtml}</td>
+    </tr>`;
+  }).join('');
+
+  const stateColors = { default:'#475569', loading:'#38bdf8', error:'#ef4444', blocked:'#f59e0b' };
+  const stateBtns = [...new Set(ogn.states.map(s => s.s))].map(s => {
+    const col = stateColors[s] || '#475569';
+    return `<button class="ogn-state-btn ${s==='default'?'active':''}" data-state="${s}" onclick="setOgnState('${s}')"
+      style="font-size:11px;padding:6px 14px;border-radius:20px;border:1.5px solid ${col};cursor:pointer;font-weight:600;
+             background:${s==='default'?col:'transparent'};color:${s==='default'?'#fff':col};transition:all 0.15s;">
+      ${s}
+    </button>`;
+  }).join('');
+
+  const hasMockup = !!OGN_MOCKUPS[ognId];
+  const mockupHtml = hasMockup ? OGN_MOCKUPS[ognId]('default') : `<div style="color:var(--text-muted);font-size:12px;padding:16px;text-align:center;">목업 없음</div>`;
+
+  document.getElementById('organism-content').innerHTML = `
+    <div class="ogn-header-card">
+      <div>
+        <div class="ogn-header-id">${ognId}</div>
+        <div class="ogn-header-name">${ogn.name}</div>
+        <div class="ogn-header-desc">${ogn.desc}</div>
+        <div class="ogn-header-meta">
+          <div class="meta-pill">정책서 <strong>${ogn.policy}</strong></div>
+          <div class="meta-pill" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">연관 설계서
+          ${ogn.related.split(',').map(r => {
+            const raw = r.trim();
+            const key = Object.keys(SCREENS).find(k => SCREENS[k].id === raw);
+            return key
+              ? `<span onclick="goScreen('${key}')" style="font-family:monospace;font-size:11px;color:var(--accent);background:rgba(91,124,246,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(91,124,246,0.2);cursor:pointer;font-weight:600;transition:all 0.15s;" onmouseover="this.style.background='rgba(91,124,246,0.2)'" onmouseout="this.style.background='rgba(91,124,246,0.1)'">${raw} ›</span>`
+              : `<strong>${raw}</strong>`;
+          }).join('')}
+        </div>
+          <div class="meta-pill">버전 <strong>${ogn.version}</strong></div>
+          <div class="meta-pill">노출 조건 <strong>${ogn.condition}</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:32px; align-items:flex-start;">
+
+      <!-- LEFT: mockup + state toggles -->
+      <div style="flex-shrink:0; width:290px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:10px;">Mockup View</div>
+        ${hasMockup ? `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">${stateBtns}</div>
+        <div id="ogn-mockup-box" style="background:#fff;border-radius:14px;padding:16px;box-shadow:0 0 0 6px #1a1d2e,0 0 0 8px #252940,0 16px 32px rgba(0,0,0,0.4);">
+          ${mockupHtml}
+        </div>` : `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--text-muted);font-size:12px;">목업 미제공</div>`}
+      </div>
+
+      <!-- RIGHT: spec tables -->
+      <div style="flex:1;min-width:0;">
+        ${ogn.cases && ogn.cases.length > 0 ? `
+        <div class="ogn-section">
+          <div class="ogn-section-title">노출 케이스</div>
+          <div class="case-chips" style="gap:5px;">
+            ${ogn.cases.map(c => {
+              if ((c.type === 'notice-req' || c.type === 'notice-ux') && c.polId) {
+                return `<span class="case-chip ${c.type}" style="cursor:pointer;" onclick="openPolicyPanel('${c.polId}')" title="${c.polId}">${c.text} ›</span>`;
+              }
+              return `<span class="case-chip ${c.type}">${c.text}</span>`;
+            }).join('')}
+          </div>
+        </div>` : ''}
+        <div class="ogn-section">
+          <div class="ogn-section-title">상태 시나리오</div>
+          <div class="state-table-wrap">
+            <table class="state-table">
+              <thead><tr><th>상태</th><th>트리거</th><th>컴포넌트 변화</th><th>액션</th></tr></thead>
+              <tbody>${stateRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="ogn-section">
+          <div class="ogn-section-title" style="display:flex;align-items:center;">
+            컴포넌트 상세
+            <button class="edit-btn" id="comp-edit-btn" onclick="toggleCompEdit('${ognId}')">✏️ 편집</button>
+            <button class="save-btn" id="comp-save-btn" style="display:none;" onclick="saveCompDetails('${ognId}')">💾 MD 저장</button>
+          </div>
+          <div class="comp-table-wrap">
+            <table class="comp-table" id="comp-detail-table">
+              <thead><tr><th>No.</th><th>컴포넌트 명 / ID</th><th>Montage 컴포넌트</th><th>이벤트 → 액션</th><th>비고 / 정책</th></tr></thead>
+              <tbody id="comp-detail-body">${compRows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  /* re-apply active style on state buttons after render */
+  document.querySelectorAll('.ogn-state-btn').forEach(b => {
+    b.addEventListener('mouseover', () => { if (!b.classList.contains('active')) { b.style.background=b.dataset.state==='default'?'rgba(71,85,105,0.15)':b.style.borderColor.replace('rgb','rgba').replace(')',',.15)'); }});
+    b.addEventListener('mouseout', () => { if (!b.classList.contains('active')) b.style.background='transparent'; });
+  });
+}
+
+/* ── TOGGLE HELPERS ── */
+function tog(swId, elId) {
+  const sw = document.getElementById(swId);
+  const el = document.getElementById(elId);
+  const valId = swId.replace('t-','tv-');
+  const val = document.getElementById(valId);
+  const on = sw.classList.toggle('on');
+  if (on) el.classList.add('show'); else el.classList.remove('show');
+  if (val) val.textContent = on ? 'ON' : 'OFF';
+}
+function togBtn(swId, btnId, valId) {
+  const sw = document.getElementById(swId);
+  const btn = document.getElementById(btnId);
+  const val = document.getElementById(valId);
+  const on = sw.classList.toggle('on');
+  if (btn) { btn.classList.toggle('disabled', !on); }
+  if (val) val.textContent = on ? 'ON' : 'OFF';
+}
+function togShow(swId, elId, valId) {
+  const sw = document.getElementById(swId);
+  const el = document.getElementById(elId);
+  const val = document.getElementById(valId);
+  const on = sw.classList.toggle('on');
+  if (el) el.style.display = on ? 'block' : 'none';
+  if (val) val.textContent = on ? 'ON' : 'OFF';
+}
+function togErr(swId, fieldId, errId, valId) {
+  const sw = document.getElementById(swId);
+  const field = document.getElementById(fieldId);
+  const err = document.getElementById(errId);
+  const val = document.getElementById(valId);
+  const on = sw.classList.toggle('on');
+  if (field) field.classList.toggle('err', on);
+  if (err) err.style.display = on ? 'flex' : 'none';
+  if (val) val.textContent = on ? 'ON' : 'OFF';
+}
+function togLock(swId) {
+  const sw = document.getElementById(swId);
+  const val = document.getElementById('tv-authlock');
+  const lock = document.getElementById('ui-auth-lock');
+  const btn = document.getElementById('auth-complete-btn');
+  const req = document.getElementById('auth-req-btn');
+  const on = sw.classList.toggle('on');
+  if (lock) { if (on) lock.classList.add('show'); else lock.classList.remove('show'); }
+  if (btn) btn.classList.toggle('disabled', on);
+  if (req) req.classList.toggle('disabled', on);
+  if (val) val.textContent = on ? 'ON' : 'OFF';
+}
+
+/* ── Edit mode helpers ── */
+let screenEditMode = false;
+let compEditMode = false;
+
+function toggleScreenEdit(screenId) {
+  screenEditMode = !screenEditMode;
+  const btn = document.getElementById('screen-edit-btn');
+  const saveBtn = document.getElementById('screen-save-btn');
+  const cells = document.querySelectorAll('#screen-sections-body td[data-editable]');
+  cells.forEach(td => { td.contentEditable = screenEditMode ? 'true' : 'false'; });
+  if (btn) btn.classList.toggle('active', screenEditMode);
+  if (saveBtn) saveBtn.style.display = screenEditMode ? 'inline-block' : 'none';
+}
+
+async function saveScreenSections(screenId) {
+  const tbody = document.getElementById('screen-sections-body');
+  if (!tbody) return;
+  const rows = [];
+  tbody.querySelectorAll('tr').forEach(tr => {
+    const cells = tr.querySelectorAll('td');
+    if (cells.length < 11) return;
+    rows.push({
+      no: cells[0].textContent.trim().replace(/\s*조건부.*/, ''),
+      type: 'dynamic',
+      desc: cells[2].textContent.trim(),
+      layout: 'vertical',
+      id: cells[4].querySelector('[data-ogn-id]')?.dataset.ognId || cells[4].textContent.trim(),
+      name: cells[5].textContent.trim(),
+      sectionDesc: cells[6].dataset.editable === 'sectionDesc' ? cells[6].textContent.trim() : cells[6].textContent.trim(),
+      serverControl: cells[7].textContent.trim().split(',').map(s => s.trim()).filter(Boolean),
+      min: parseInt(cells[8].textContent.trim().split('~')[0]) || 0,
+      max: parseInt(cells[8].textContent.trim().split('~')[1]) || 1,
+      priority: parseInt(cells[9].textContent.trim()) || 1,
+      errorHandling: cells[10].textContent.trim(),
+    });
+  });
+  const ok = await saveToMD('screen', screenId, 'sections', rows);
+  if (ok) {
+    screenEditMode = false;
+    const btn = document.getElementById('screen-edit-btn');
+    const saveBtn = document.getElementById('screen-save-btn');
+    if (btn) btn.classList.remove('active');
+    if (saveBtn) saveBtn.style.display = 'none';
+    document.querySelectorAll('#screen-sections-body td[data-editable]').forEach(td => { td.contentEditable = 'false'; });
+  }
+}
+
+function toggleCompEdit(ognId) {
+  compEditMode = !compEditMode;
+  const btn = document.getElementById('comp-edit-btn');
+  const saveBtn = document.getElementById('comp-save-btn');
+  const cells = document.querySelectorAll('#comp-detail-body td[data-editable]');
+  cells.forEach(td => { td.contentEditable = compEditMode ? 'true' : 'false'; });
+  if (btn) btn.classList.toggle('active', compEditMode);
+  if (saveBtn) saveBtn.style.display = compEditMode ? 'inline-block' : 'none';
+}
+
+async function saveCompDetails(ognId) {
+  const tbody = document.getElementById('comp-detail-body');
+  if (!tbody) return;
+  const components = [];
+  tbody.querySelectorAll('tr').forEach(tr => {
+    const cells = tr.querySelectorAll('td');
+    if (cells.length < 5) return;
+    const no = parseInt(cells[0].textContent.trim()) || 0;
+    // Reconstruct from stored dataset + editable cells
+    const noteCell = cells[4];
+    // Strip › from note text if it was added for clickable chips
+    const note = (noteCell.dataset.rawNote || noteCell.textContent.trim().replace(/\s*›\s*/g, ' ').trim()) || '-';
+    components.push({
+      no,
+      id: tr.dataset.compId || '',
+      name: tr.dataset.compName || cells[1].querySelector('.comp-name')?.textContent.trim() || '',
+      montage: tr.dataset.compMontage || '',
+      variant: tr.dataset.compVariant || '-',
+      event: tr.dataset.compEvent || '-',
+      action: tr.dataset.compAction || '-',
+      param: tr.dataset.compParam || '-',
+      note,
+    });
+  });
+  const ok = await saveToMD('organism', ognId, 'components', components);
+  if (ok) {
+    compEditMode = false;
+    const btn = document.getElementById('comp-edit-btn');
+    const saveBtn = document.getElementById('comp-save-btn');
+    if (btn) btn.classList.remove('active');
+    if (saveBtn) saveBtn.style.display = 'none';
+    document.querySelectorAll('#comp-detail-body td[data-editable]').forEach(td => { td.contentEditable = 'false'; });
+  }
+}
+
+/* ── Mermaid node click ── */
+document.addEventListener('DOMContentLoaded', () => {
+  initApp();
+  setTimeout(() => {
+    const nodeMap = { 'PG001': 'pg001', 'PG002': 'pg002', 'PG003': 'pg003', 'PG005': 'pg005' };
+    document.querySelectorAll('.mermaid [id]').forEach(el => {
+      const key = Object.keys(nodeMap).find(k => el.id.includes(k));
+      if (key) {
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', () => goScreen(nodeMap[key]));
+      }
+    });
+  }, 800);
+});
+</script>
+
+<!-- Policy Side Panel -->
+<div id="policy-overlay" class="policy-overlay" onclick="closePolicyPanel()"></div>
+<div id="policy-panel" class="policy-panel">
+  <div class="policy-panel-header">
+    <div id="policy-panel-id" class="policy-panel-id">POL-ID</div>
+    <button class="policy-panel-close" onclick="closePolicyPanel()">✕ 닫기</button>
+  </div>
+  <div class="policy-panel-body" id="policy-panel-body">
+  </div>
+</div>
+</body>
+</html>

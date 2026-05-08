@@ -1,0 +1,479 @@
+{
+  "action-area": {
+    "group": "actions",
+    "description": "모달 혹은 화면 하단 영역에서 메인, 대체, 보조 행동을 할 수 있는 다양한 레벨의 버튼 묶음을 제공합니다.",
+    "anatomy": "Main action, Alternative action, Sub action",
+    "states": "N/A",
+    "do": "페이지의 핵심 CTA를 배치한다\n주 버튼(primary)+ 보조 버튼(secondary) 조합을 사용한다\n화면 하단에 고정하여 항상 노출한다\nsafe area를 고려한다 (모바일 하단 여백)",
+    "donts": "3개 이상의 버튼을 배치하지 않는다\n스크롤되는 영역 내에 배치하지 않는다 (sticky 고정)\n보조 액션이 주 액션보다 눈에 띄지 않게 한다\n내비게이션용 버튼을 action-area에 넣지 않는다",
+    "rules": "[맵핑 트리거]\n하단버튼영역, CTA영역, 하단고정버튼, 액션영역, 제출버튼영역, 결제하기영역, 다음단계영역\n\n[사용 시점]\n정책서에서 \"화면 하단에 고정된 버튼 영역\", \"CTA 버튼을 배치\", \"제출/결제/다음 버튼이 하단에 위치\" 등으로 기술된 경우. 개별 버튼이 아니라 버튼을 감싸는 하단 고정 컨테이너를 의미한다.\n\n[구분]\naction-area vs button: 정책서에 \"하단 고정\", \"항상 노출\", \"sticky 버튼 영역\" 언급 → action-area. 단순히 \"버튼 클릭 시\" → button\naction-area vs bottom-sheet: 현재 화면 위에 고정된 버튼 바 → action-area, 화면 아래에서 올라오는 오버레이 → bottom-sheet\n\n[layout]\nsingle, double"
+  },
+  "button": {
+    "group": "actions",
+    "description": "작업을 수행하는데 사용되는 클릭 가능한 요소입니다. 콘텐츠 혹은 화면의 하단 영역에 배치되며 다양한 방식으로 콘텐츠와 함께 상호 작용할 수 있도록 돕습니다.",
+    "anatomy": "Leading icon, Label, Trailing icon, Container",
+    "states": "Enabled, Hovered, Focused, Pressed, Disabled, Loading",
+    "do": "유저가 가장 먼저 눌러야 할 핵심 액션이 무엇인지 헷갈리지 않도록, 한 화면(또는 모달 내)에서 시각적으로 가장 눈에 띄는 Primary 버튼은 가급적 1개만 사용하는 것이 좋습니다.",
+    "donts": "Button의 높이와 둥글기를 임의로 변경하지 않습니다.",
+    "rules": "[맵핑 트리거]\n확인버튼, 저장버튼, 삭제버튼, 등록버튼, 신청버튼, 다운로드버튼, 로그인버튼, 인증하기버튼, 제출, 실행\n\n[사용 시점]\n정책서에서 \"~버튼을 클릭하면\", \"~을 실행한다\" 등 명시적 사용자 액션이 기술된 경우. 배경/테두리가 있는 독립 버튼 컴포넌트.\n\n[구분]\nbutton vs action-area: 개별 버튼 하나 → button. \"하단에 고정된 버튼 영역\" → action-area (컨테이너). action-area 안에 button이 들어감\nbutton vs text-button: 주요 액션(배경색/테두리 있음) → button. 보조 액션(\"더보기\", \"전체보기\" 등 배경 없는 링크형) → text-button\nbutton vs icon-button: 텍스트 라벨이 있으면 → button. 아이콘만(X, ←, ♡, ⋯) → icon-button\nbutton vs chip: 한 번 누르면 액션 실행 → button. 선택/해제 토글 → chip\n\nLeading icon: Button label의 추가 설명을 도울 때 사용합니다.\nTrailing icon: Button의 행동 자체를 강하게 유도할 때 사용합니다.\n버튼 컬러 레벨 구분\n  Level 1: 닫기, 취소, 돌아가기 등 보조 행동을 제시합니다.\n  Level 2: Toggle Button을 보조합니다.\n  Level 3: 미리보기, 임시 저장 등 대체 행동을 제안합니다.\n  Level 4: 화면 내에서 가장 중요한 메인 행동을 유도 및 제안합니다."
+  },
+  "chip": {
+    "group": "actions",
+    "description": "간결한 정보나 선택 상태를 시각적으로 표현합니다. 태그, 필터, 선택된 항목 등을 나타내며, 아이콘 및 텍스트와 함께 사용할 수 있습니다. 작고 유연한 형태로 다양한 인터랙션을 지원합니다.",
+    "anatomy": "Leading content, Label, Trailing content, Container",
+    "states": "Enabled, Hovered, Focused, Pressed, Selected, Disabled",
+    "do": "선택/해제가 가능한 항목에 사용한다\n삭제 가능한 경우 X 아이콘을 포함한다\n같은 그룹 내 chip은 동일한 size를 사용한다\n선택 상태를 시각적으로 명확히 구분한다",
+    "donts": "읽기 전용 라벨에 사용하지 않는다 (→ content-badge 사용)\n주요 액션 버튼으로 사용하지 않는다 (→ button 사용)\n긴 텍스트를 chip에 넣지 않는다\n한 줄에 6개 이상 나열하지 않는다",
+    "rules": "[맵핑 트리거]\n필터칩, 태그선택, 선택된항목, 제거가능태그, 옵션칩, 토글칩, 키워드선택\n\n[사용 시점]\n정책서에서 \"선택된 태그를 표시\", \"필터 항목을 선택/해제\", \"X로 제거 가능한 태그\" 등 사용자가 조작(선택/해제/삭제)할 수 있는 태그형 UI가 기술된 경우.\n\n[구분]\nchip vs content-badge: 사용자가 클릭/삭제 가능 → chip. 읽기 전용 라벨(상태 표시, 카테고리 분류) → content-badge\nchip vs filter-button: 이미 선택된 항목을 태그로 표시 → chip. 필터 조건을 선택하는 드롭다운 트리거 → filter-button\nchip vs checkbox: 시각적 태그형 토글 → chip. 폼 내 체크 입력 → checkbox\nchip vs category: 단독 태그 선택/해제 → chip. 카테고리 전환+패널 연동 → category\n\n[variant]\nsolid, outlined\n\n[size]\nxsmall, small, medium, large"
+  },
+  "icon-button": {
+    "group": "actions",
+    "description": "텍스트 라벨 없이 아이콘만으로 특정 액션을 수행하는 버튼 요소입니다. 공간이 제한적이거나 사용자가 즉시 이해할 수 있는 표준적인 기능을 간결하게 제공할 때 사용합니다.",
+    "anatomy": "Icon, Container",
+    "states": "Enabled, Hovered, Focused, Pressed, Disabled",
+    "do": "아이콘의 의미가 명확한 경우에만 사용합니다.\n필요 시 tooltip으로 레이블을 보완합니다.",
+    "donts": "의미가 모호한 아이콘을 레이블 없이 단독 사용하지 않습니다.",
+    "rules": "[맵핑 트리거]\n닫기버튼(X), 뒤로가기버튼(←), 공유버튼, 좋아요버튼(♡), 북마크버튼, 설정아이콘, 더보기버튼(⋯), 검색아이콘버튼\n\n[사용 시점]\n정책서에서 \"X 버튼 클릭 시 닫힘\", \"뒤로가기 아이콘\", \"공유 아이콘\", \"좋아요 아이콘\" 등 아이콘만으로 구성된 버튼이 기술된 경우. 텍스트 라벨 없이 아이콘 하나로 기능이 명확한 표준 액션.\n\n[구분]\nicon-button vs button: 아이콘만 단독 표시 → icon-button. 텍스트 라벨이 있으면(아이콘+텍스트 포함) → button\nicon-button vs text-button: 아이콘만 → icon-button. 텍스트만(배경 없음) → text-button\nicon-button vs play-badge: 독립 아이콘 버튼(닫기, 뒤로가기 등) → icon-button. 비디오 썸네일 위 재생 오버레이 → play-badge\n\nvariant: normal | background | outlined | solid\ncolor: 테마 컬러 토큰\nsize: small | medium | number\nalternative: 어두운 배경에서 사용(variant=background)"
+  },
+  "text-button": {
+    "group": "actions",
+    "description": "배경이나 테두리 없이 텍스트 라벨만으로 구성된 버튼으로 사용자의 행동을 유도합니다. 시각적 소음을 줄이고 싶거나, 우선순위가 낮은 보조 액션을 제공할 때 주로 사용합니다.",
+    "anatomy": "Leading Icon, Label, Trailing Icon",
+    "states": "Enabled, Hovered, Focused, Pressed, Disabled, Loading",
+    "do": "주요 행동 옆에 보조 행동으로 배치합니다.\nLeading/Trailing 콘텐츠를 조합하여 사용할 수 있습니다.",
+    "donts": "화면의 핵심 CTA로 사용하지 않습니다.",
+    "rules": "[맵핑 트리거]\n더보기링크, 전체보기링크, 자세히보기, 변경하기, 편집하기, 수정하기, 모두보기\n\n[사용 시점]\n정책서에서 \"더보기 >\", \"전체보기\", \"자세히 보기\" 등 배경/테두리 없이 텍스트만으로 된 보조 링크형 버튼이 기술된 경우. 주요 CTA가 아닌 부가 액션.\n\n[구분]\ntext-button vs button: 배경/테두리 없는 보조 액션(더보기, 편집, 자세히) → text-button. 배경색 있는 주요 액션(저장, 확인, 삭제) → button\ntext-button vs section-header trailing: \"더보기\"가 섹션 헤더 우측에 있으면 section-header의 trailingContent로 처리. 독립적으로 존재하면 text-button\ntext-button vs icon-button: 텍스트만 → text-button. 아이콘만 → icon-button\n\ncolor: primary | assistive\nsize: small | medium (반응형)\nloading 옵션 지원"
+  },
+  "accordion": {
+    "group": "contents",
+    "description": "콘텐츠의 숨겨진 내용을 확장하거나 축소하여 보여주는 요소입니다. 클릭하여 원하는 정보만 선택적으로 볼 수 있어, 제한된 공간에서 많은 정보를 효율적으로 구성하고 탐색할 수 있도록 돕습니다.",
+    "anatomy": "Heading, Leading icon, Description, Trailing content, Divider(Optional)",
+    "states": "Enabled, Hovered, Focused, Pressed, Expanded, Collapsed, Disabled",
+    "do": "Accordion이 포함한 콘텐츠를 예상할 수 있도록 명확하고 간결한 Heading을 사용합니다.",
+    "donts": "한 페이지나 시스템 내에서 열림, 닫힘을 의미하는 아이콘을 여러 스타일로 혼용하지 않습니다.",
+    "rules": "[맵핑 트리거]\n아코디언, 펼침접힘, FAQ, 자주묻는질문, 접기펼치기, 상세보기토글, 더보기접기, 약관펼치기, 이용안내펼치기\n\n[사용 시점]\n정책서에서 \"클릭 시 상세 내용이 펼쳐짐/접힘\", \"FAQ 형태\", \"약관 상세보기\" 등 수직으로 내용을 숨겼다 보여주는 UI가 기술된 경우.\n\n[구분]\naccordion vs tab: 여러 항목을 수직으로 펼침/접힘 → accordion. 수평 탭으로 하나의 콘텐츠 패널을 전환 → tab\naccordion vs list-cell: 클릭 시 하위 콘텐츠가 펼쳐짐 → accordion. 클릭 시 다른 페이지로 이동하거나 단순 나열 → list-cell\naccordion vs popup: 현재 화면 내에서 인라인으로 펼침 → accordion. 오버레이로 별도 창이 뜸 → popup\n\n항목 클릭 시 하위 내용을 펼쳐 볼 수 있으며, Chevron 방향이 반전되는 애니메이션이 적용됩니다. 여러 항목이 함께 펼쳐질 수 있습니다.\nicon은 Heading 좌측에 위치하며, 항목의 성격이나 카테고리를 시각적으로 표현합니다.\n구분선을 사용해 각 항목을 명확하게 구분할 수 있습니다. 구분선을 사용하는 경우 목록의 마지막 항목엔 사용하지 않습니다.\nAccordion 하위에 또 다른 Accordion을 배치하여 복잡한 계층 구조를 표현할 수 있습니다."
+  },
+  "avatar": {
+    "group": "contents",
+    "description": "사용자 또는 기업, 학교를 나타내는 대표 이미지 또는 아이콘입니다. 다양한 크기와 모양 옵션을 제공하여 프로필, 댓글, 목록 등 맥락에 맞춰 시각적으로 일관되게 표시할 수 있도록 돕습니다.",
+    "anatomy": "Fallback, Profile image",
+    "states": "Enabled, Hovered, Focused, Pressed, Fallback",
+    "do": "기본 이미지가 없을 시 Fallback을 사용합니다.",
+    "donts": "형태나 둥글기를 임의로 변경하여 사용하지 않습니다.",
+    "rules": "[맵핑 트리거]\n프로필이미지, 사용자아이콘, 프로필사진, 회원사진, 담당자이미지, 프로필아바타\n\n[사용 시점]\n정책서에서 \"사용자 프로필 이미지 표시\", \"회원 사진\", \"담당자 프로필\" 등 사람 또는 조직의 대표 이미지(원형)가 기술된 경우.\n\n[구분]\navatar vs thumbnail: 사람/조직의 프로필 이미지(원형) → avatar. 상품/콘텐츠 미리보기 이미지(사각형) → thumbnail\navatar vs avatar-group: 한 명의 사용자 표시 → avatar. 여러 사용자를 겹쳐서 표시(+N) → avatar-group\navatar vs icon-button: 프로필 이미지 표시 → avatar. 기능 아이콘 버튼 → icon-button\n\n상호작용이 필요한 경우 Avatar를 클릭 가능한 버튼 요소로 사용할 수 있습니다.\n호버할 경우 Tooltip으로 유저에 대한 정보를 노출할 수 있습니다."
+  },
+  "avatar-group": {
+    "group": "contents",
+    "description": "Avatar Group은 여러 사용자를 그룹으로 묶어 표시하는 요소입니다. 겹쳐진 아바타 목록을 통해 공간을 효율적으로 사용하며, 그룹에 속한 멤버들을 직관적으로 보여주고 추가 멤버 수를 표시할 수 있습니다.",
+    "anatomy": "Container, Avatar, Trailing content",
+    "states": "N/A",
+    "do": "참여자/담당자 그룹을 표시할 때 사용한다\ntrailingContent로 초과 인원 수(+N)를 표시한다\n일관된 size를 사용한다\n겹침(overlap) 방향을 일관되게 유지한다",
+    "donts": "10개 이상의 avatar를 표시하지 않는다\n다른 size의 avatar를 혼용하지 않는다\n사람이 아닌 이미지 그룹에 사용하지 않는다\n클릭 액션이 필요하면 avatar-button을 내부에 사용한다",
+    "rules": "[맵핑 트리거]\n프로필그룹, 참여자목록, 담당자그룹, 공동작업자, 멤버그룹\n\n[사용 시점]\n정책서에서 \"참여자 N명 표시\", \"담당자 그룹\", \"공동작업자 프로필을 겹쳐서 표시\" 등 복수 사용자의 프로필을 겹침 형태로 표시하는 UI가 기술된 경우.\n\n[구분]\navatar-group vs avatar: 복수 사용자 겹침 표시(+N) → avatar-group. 단일 사용자 표시 → avatar\n\n[size]\nxsmall, small (responsive)"
+  },
+  "card": {
+    "group": "contents",
+    "description": "콘텐츠에 대한 정보를 간략하게 표현하는 기본 카드 요소입니다. 이미지, 텍스트, 뱃지 등 다양한 요소를 조합하여 각 항목의 정보를 시각적으로 일관성 있게 전달합니다.",
+    "anatomy": "Thumbnail, Overlay caption, Toggle icon, Top content, Heading, Caption, Sub caption, Extra caption, Bottom content, Container",
+    "states": "N/A",
+    "do": "하나의 카드에는 한 가지 주제나 목적에 맞는 정보만 구성하여 사용자의 인지 부담을 줄입니다.",
+    "donts": "카드 내부에 또 다른 카드를 과도하게 중첩(Nesting)하여 화면의 복잡도를 높이지 않습니다.",
+    "rules": "[맵핑 트리거]\n카드, 콘텐츠카드, 정보카드, 상품카드, 배너카드, 프로모션카드, 이벤트카드\n\n[사용 시점]\n정책서에서 \"카드 형태로 정보 표시\", \"썸네일+제목+설명 조합\", \"프로모션 배너\" 등 이미지·텍스트·뱃지를 조합한 독립 카드 UI가 기술된 경우. 그리드나 단독 배치에 적합.\n\n[구분]\ncard vs list-card: 단독/그리드 배치, 내부 구성이 자유로운 범용 카드 → card. 썸네일+텍스트가 반복되는 목록형 카드 → list-card\ncard vs list-cell: 이미지+멀티 콘텐츠 조합의 풍부한 표현 → card. 텍스트 위주 단순 나열 → list-cell\ncard vs section-header + contents: 독립된 카드 영역이면 → card. 섹션 제목 아래 콘텐츠 나열이면 → section-header + 하위 컴포넌트\n\nHeader, Title, Description, Content, Footer 등 하위 컴포넌트들을 목적에 따라 유연하게 조립하여 사용합니다.\n텍스트, 이미지, 폼(Form), 버튼 등 카드 내부에 들어가는 콘텐츠의 종류를 강제하지 않고 상황에 맞게 구성합니다."
+  },
+  "content-badge": {
+    "group": "contents",
+    "description": "아이콘과 텍스트를 조합하여 특정 정보의 상태나 속성을 시각적으로 강조하기 위한 요소입니다. 카드나 리스트 등에서 사용자가 관련 정보를 빨리 알아볼 수 있도록 돕는 라벨 역할을 합니다.",
+    "anatomy": "Leading icon, Label, Trailing icon, Container",
+    "states": "N/A",
+    "do": "짧은 텍스트(1~3단어)만 표시한다\n한 영역에 badge는 3개 이하로 제한한다\n의미에 맞는 color를 일관되게 사용한다\n카드, 리스트 등 컨텍스트 내에서 사용한다",
+    "donts": "긴 문장을 badge에 넣지 않는다\n클릭 가능한 요소로 사용하지 않는다 (→ chip 사용)\nbadge만 단독으로 화면에 배치하지 않는다\n숫자 카운트 표시에 사용하지 않는다 (→ push-badge 사용)",
+    "rules": "[맵핑 트리거]\n상태뱃지, 라벨태그, 카테고리라벨, 상태표시태그, 분류라벨, 속성뱃지\n\n[사용 시점]\n정책서에서 \"상태를 뱃지로 표시(예: '진행중', '완료', 'NEW')\", \"카테고리 라벨\", \"읽기 전용 태그\" 등 사용자 조작 없이 정보를 시각적으로 강조하는 짧은 라벨이 기술된 경우.\n\n[구분]\ncontent-badge vs chip: 읽기 전용 표시(사용자가 클릭/삭제 불가) → content-badge. 사용자가 선택/해제/삭제 가능 → chip\ncontent-badge vs push-badge: 텍스트 라벨(\"NEW\", \"진행중\", \"할인\") → content-badge. 숫자 알림 카운트(빨간 점, N건) → push-badge\ncontent-badge vs section-message: 인라인 짧은 라벨(1~3단어) → content-badge. 블록형 안내 메시지(여러 줄) → section-message\n\n[variant]\nsolid, outlined\n\n[color]\nneutral, accent"
+  },
+  "list-card": {
+    "group": "contents",
+    "description": "여러 콘텐츠를 목록 형태로 보여줄 때 사용하는 요소입니다. 이미지, 텍스트, 뱃지 등 다양한 요소를 조합하여 각 항목의 정보를 시각적으로 일관성 있게 전달합니다.",
+    "anatomy": "Container, Thumbnail, Leading content, Heading, Caption, Extra caption, Top content, Trailing content, Bottom content",
+    "states": "N/A",
+    "do": "Grid, Carousel 형태로 배열하여 여러 항목을 효과적으로 탐색할 수 있습니다.\nOverflow cue: 반응형/모바일에서 다음 카드의 일부를 보이도록 배치하여 탐색을 유도합니다.",
+    "donts": "Heading과 Caption을 임의로 변경하여 정보 위계를 불분명하게 사용하지 않습니다.",
+    "rules": "[맵핑 트리거]\n리스트카드, 목록카드, 카드목록, 썸네일목록, 상품목록, 상품리스트\n\n[사용 시점]\n정책서에서 \"썸네일+제목+설명이 반복되는 목록\", \"상품 목록\", \"카드가 세로로 나열\" 등 동일 구조의 카드가 리스트 형태로 반복되는 UI가 기술된 경우. Grid/Carousel 배열도 포함.\n\n[구분]\nlist-card vs card: 동일 구조가 목록으로 반복 → list-card. 단독/자유 구성의 개별 카드 → card\nlist-card vs list-cell: 썸네일+텍스트 조합이 있는 풍부한 목록 → list-card. 텍스트 위주의 단순 목록 → list-cell\n\nPlatform: desktop | mobile\n서브컴포넌트: CardThumbnail, CardContent, CardTitle, CardCaption, CardContentItem, CardListContent\nCardListContent variant: checkbox | icon | toggle-icon | custom\nHeading/Caption은 최대 1줄, 초과 시 말줄임 처리\nSkeleton 로딩 지원 (CardListSkeleton)\n썸네일 기본 비율: 3:2"
+  },
+  "list-cell": {
+    "group": "contents",
+    "description": "콘텐츠를 하나의 리스트 단위로 표현하는 요소로, 이미지, 텍스트, 인터랙션 요소 등을 유연하게 조합하여 구성할 수 있습니다. 일관되고 정돈된 형태로 정보를 탐색할 수 있도록 돕습니다.",
+    "anatomy": "Leading content, Label, Trailing content, Description, Divider",
+    "states": "Enabled, Hovered, Focused, Pressed, Selected, Disabled",
+    "do": "동일한 구조의 항목을 반복 나열할 때 사용한다\n각 항목의 Content 구조를 일관되게 유지한다\n항목 간 구분선(separator)을 적절히 사용한다\n클릭 가능한 항목에는 chevron 아이콘을 포함한다",
+    "donts": "항목마다 다른 레이아웃을 사용하지 않는다\n리스트 내부에 리스트를 깊게 중첩하지 않는다 (→ accordion 사용)\n풍부한 미디어 콘텐츠 나열에 사용하지 않는다 (→ card 사용)\n빈 리스트를 그대로 표시하지 않는다 (→ fallback-view 사용)",
+    "rules": "[맵핑 트리거]\n목록항목, 리스트항목, 설정메뉴, 설정항목, 검색결과항목, 항목나열, 세부항목\n\n[사용 시점]\n정책서에서 \"설정 목록\", \"메뉴 항목 나열\", \"검색 결과 리스트\" 등 텍스트 위주의 동일 구조 항목이 반복 나열되는 UI가 기술된 경우. 클릭 시 상세/이동하는 chevron(>) 포함 가능.\n\n[구분]\nlist-cell vs card: 텍스트 위주 단순 나열 → list-cell. 이미지+멀티 콘텐츠 조합이 풍부한 항목 → card\nlist-cell vs table: 1차원 수직 나열 → list-cell. 행+열 구조 데이터 비교 → table\nlist-cell vs select: 화면에 항상 표시되는 목록 → list-cell. 드롭다운으로 선택하는 목록 → select\nlist-cell vs accordion: 클릭 시 다른 페이지로 이동/단순 나열 → list-cell. 클릭 시 하위 콘텐츠가 펼쳐짐 → accordion\nlist-cell vs menu: 화면에 고정 표시된 목록 → list-cell. 버튼 클릭 시 열리는 팝업 메뉴 → menu\n\n[ListCell Content variant]\ntext, description, icon, badge, toggle, checkbox, radio, button, chip, avatar, thumbnail, metadata, custom"
+  },
+  "play-badge": {
+    "group": "contents",
+    "description": "Thumbnail 위에 배치해 동영상 콘텐츠임을 시각적으로 알려주는 아이콘입니다. 사용자가 동영상을 재생할 수 있도록 버튼 역할을 하여, 이미지와 비디오를 명확하게 구분하고 상호작용을 유도합니다.",
+    "anatomy": "Container, Icon",
+    "states": "N/A",
+    "do": "재생 가능한 비디오/미디어 썸네일 위에 배치한다\n콘텐츠 영역에 맞는 size를 선택한다\n썸네일 중앙에 배치한다\n투명 배경이 필요하면 alternative를 사용한다",
+    "donts": "비디오가 아닌 콘텐츠에 사용하지 않는다\n직접 재생 기능을 담지 않는다 (시각적 인디케이터 역할)\n다른 뱃지와 중첩하지 않는다\n텍스트를 포함하지 않는다",
+    "rules": "[맵핑 트리거]\n재생버튼오버레이, 비디오재생표시, 플레이아이콘, 비디오뱃지\n\n[사용 시점]\n정책서에서 \"동영상 썸네일 위에 재생 아이콘 표시\", \"비디오 콘텐츠임을 표시\" 등 썸네일 위 재생 인디케이터가 기술된 경우.\n\n[구분]\nplay-badge vs icon-button: 비디오 썸네일 위 오버레이 표시 → play-badge. 독립 아이콘 버튼(클릭으로 직접 재생 제어) → icon-button\nplay-badge vs push-badge: 재생 인디케이터 → play-badge. 알림 수/빨간 점 → push-badge\n\n[size]\nsmall, medium, large (responsive)"
+  },
+  "section-header": {
+    "group": "contents",
+    "description": "콘텐츠 영역이나 특정 섹션의 시작을 명확하게 알려주는 제목 요소입니다. 섹션의 주제를 설명하고 추가 정보나 관련 페이지로 이동할 수 있는 링크를 함께 제공하여 탐색을 쉽게 할 수 있도록 돕습니다.",
+    "anatomy": "Heading, Heading content, Trailing content",
+    "states": "N/A",
+    "do": "콘텐츠 섹션의 제목을 표시할 때 사용한다\nheadingTag(h1~h6)를 적절히 설정한다\ntrailingContent에 더보기/전체보기 등의 액션을 배치한다\nsize와 platform을 컨텍스트에 맞게 설정한다",
+    "donts": "페이지 전체 헤더에 사용하지 않는다 (→ top-navigation 사용)\n단독 텍스트로만 사용하지 않는다 (→ typography 사용)\n너무 많은 trailing 요소를 배치하지 않는다\nheading 없이 사용하지 않는다",
+    "rules": "[맵핑 트리거]\n섹션제목, 영역제목, 콘텐츠헤더, 더보기헤더, 섹션타이틀\n\n[사용 시점]\n정책서에서 \"섹션 제목 + 더보기 링크\", \"영역 타이틀\", \"콘텐츠 그룹의 헤딩\" 등 특정 섹션의 시작을 알리는 제목 영역이 기술된 경우. 우측에 \"더보기\" 등 트레일링 액션 포함 가능.\n\n[구분]\nsection-header vs top-navigation: 페이지 내 섹션별 제목 → section-header. 페이지 최상단 네비게이션 바 → top-navigation\nsection-header vs text-button: 섹션 제목 + 우측 더보기 → section-header (trailingContent로 처리). 독립적인 \"더보기\" 텍스트 → text-button\n\n[size]\nxsmall, small, medium, large (responsive)\n\n[platform]\ndesktop, mobile (responsive)\n\n[headingTag]\nh1~h6"
+  },
+  "table": {
+    "group": "contents",
+    "description": "대량의 데이터를 행과 열의 그리드 형식으로 정리하여 보여주는 요소입니다. 구조화된 정보를 통해 사용자가 데이터 간의 관계를 쉽게 비교하고 패턴을 파악할 수 있도록 돕습니다. 화면 너비를 확보할 수 있는 데스크톱 환경에서만 사용합니다.",
+    "anatomy": "Table head, Table head cell, Table body, Table cell, Pagination",
+    "states": "N/A",
+    "do": "헤더를 항상 표시하여 열의 의미를 명확히 한다\n숫자 데이터는 우측 정렬한다\n모바일에서는 가로 스크롤 또는 카드형 레이아웃으로 대응한다\n열 간 적절한 간격과 구분선을 사용한다",
+    "donts": "3개 이하 열의 단순 데이터에 table을 사용하지 않는다 (→ list 사용)\n셀 내에 복잡한 컴포넌트를 넣지 않는다\n10열 이상의 넓은 테이블은 피한다\n테이블 내부에 테이블을 중첩하지 않는다",
+    "rules": "[맵핑 트리거]\n표, 테이블, 비교표, 요금표, 스펙비교, 항목비교, 데이터표\n\n[사용 시점]\n정책서에서 \"표 형태로 비교\", \"행/열 구조로 데이터 표시\", \"요금 비교표\", \"스펙 비교\" 등 행+열 그리드 형식의 데이터 표시가 기술된 경우. 데스크톱 우선.\n\n[구분]\ntable vs list-cell: 행+열 구조로 데이터 비교가 목적 → table. 1차원 수직 나열 → list-cell\ntable vs card grid: 구조화된 데이터 비교 → table. 개별 콘텐츠 카드 나열 → card grid\ntable vs accordion: 행/열 데이터 → table. 펼침/접힘 상세 → accordion\n\n[구조]\nheader, body, footer(optional)"
+  },
+  "thumbnail": {
+    "group": "contents",
+    "description": "이미지나 영상 등 전체 콘텐츠를 대표하는 이미지입니다. 다양한 비율에 맞게 콘텐츠를 표시할 수 있으며, 사용자가 내용을 쉽게 식별하고 탐색할 수 있도록 돕습니다.",
+    "anatomy": "Media, Overlay",
+    "states": "N/A",
+    "do": "콘텐츠 대표 이미지에 사용한다\naspect ratio를 콘텐츠 유형에 맞게 고정한다\n이미지 로드 실패 시 placeholder를 표시한다\nlazy loading을 적용한다",
+    "donts": "사용자 프로필 이미지에 사용하지 않는다 (→ avatar 사용)\n아이콘 표시에 사용하지 않는다\naspect ratio를 항목마다 다르게 설정하지 않는다\nalt 텍스트 없이 사용하지 않는다",
+    "rules": "[맵핑 트리거]\n이미지, 썸네일, 대표이미지, 상품이미지, 미리보기이미지, 사진, 콘텐츠이미지\n\n[사용 시점]\n정책서에서 \"상품 이미지\", \"대표 이미지\", \"콘텐츠 미리보기 사진\" 등 사각형 이미지 표시가 기술된 경우. 사람 프로필이 아닌, 콘텐츠/상품의 대표 이미지.\n\n[구분]\nthumbnail vs avatar: 상품/콘텐츠 이미지(사각형) → thumbnail. 사람/조직 프로필(원형) → avatar\nthumbnail vs card: 이미지 단독 표시 → thumbnail. 이미지+텍스트+뱃지 조합 → card\nthumbnail vs icon: 사진/이미지 → thumbnail. 기능적 심볼 아이콘 → icon\n\n[aspect ratio]\n1:1, 4:3, 16:9, 3:4"
+  },
+  "alert": {
+    "group": "feedback",
+    "description": "현재 화면 위에 창을 띄워, 사용자의 흐름을 잠시 멈추고 주의할 내용을 안내하는 컴포넌트입니다. 사용자가 반드시 확인하고 넘어가야 하는 주요한 상황에 사용합니다.",
+    "anatomy": "Scrim, Container, Heading, Body, Action",
+    "states": "N/A",
+    "do": "간략한 메시지인 경우 버튼이 필요하다면 Bottom button이 아닌 Trailing button을 활용합니다.",
+    "donts": "여러 메시지를 동시에 노출하지 않습니다.",
+    "rules": "[맵핑 트리거]\n알럿, 경고창, 확인창, 다이얼로그, 시스템경고, 삭제확인창, 로그아웃확인창, 권한요청창\n\n[사용 시점]\n정책서에서 \"정말 삭제하시겠습니까?\", \"로그아웃하시겠습니까?\", \"확인/취소 선택\" 등 사용자의 확인 응답이 필수인 간결한 모달 다이얼로그가 기술된 경우. Heading + 짧은 Body + 버튼(확인/취소) 구조.\n\n[구분]\nalert vs popup: 간결한 확인/취소(제목+메시지+버튼) → alert. 복잡한 콘텐츠/폼/리스트를 담는 큰 모달 → popup\nalert vs snackbar: 사용자 응답이 필수(모달, 배경 클릭 안 됨) → alert. 자동 소멸 가능한 하단 피드백 → snackbar\nalert vs section-message: 화면 위 오버레이 모달 → alert. 화면 내 인라인 안내 메시지 → section-message\nalert vs toast: 반드시 확인해야 진행 가능 → alert. 단순 결과 피드백(자동 사라짐) → toast\n\n메시지에 대한 사용자의 즉각적인 응답이나 행동이 필요한 경우 Button을 추가할 수 있습니다.\nCustom 속성을 통해 낮은 위계의 메시지를 제공하거나, 특정 목적에 맞는 메시지를 제공할 수 있습니다."
+  },
+  "fallback-view": {
+    "group": "feedback",
+    "description": "화면에 표시할 데이터가 없을 때 사용자에게 현재 상황을 알려주는 요소입니다. 단순히 비어있음을 알리는 것을 넘어, 다음에 무엇을 해야 할지 안내하는 메시지와 액션 버튼을 함께 제공하여 사용 흐름이 끊기지 않도록 돕습니다.",
+    "anatomy": "Container, Image, Heading, Description, Button",
+    "states": "N/A",
+    "do": "상황에 맞는 일러스트/아이콘을 표시한다\n명확한 상태 설명 메시지를 제공한다\n재시도 또는 대안 행동 버튼을 포함한다\n사용자가 다음에 할 수 있는 행동을 안내한다",
+    "donts": "기술적 오류 메시지를 그대로 노출하지 않는다\n빈 화면을 아무 안내 없이 표시하지 않는다\n재시도 버튼 없이 오류 화면만 표시하지 않는다\n로딩 중에 사용하지 않는다 (→ skeleton/loading 사용)",
+    "rules": "[맵핑 트리거]\n빈화면, 데이터없음, 오류화면, 에러화면, 검색결과없음, 네트워크오류, 재시도화면, 빈상태\n\n[사용 시점]\n정책서에서 \"데이터가 없을 때\", \"검색 결과 없음\", \"네트워크 오류 시 재시도\", \"빈 목록 안내\" 등 콘텐츠가 없거나 로딩 실패 시 전체 영역을 대체하는 안내 화면이 기술된 경우.\n\n[구분]\nfallback-view vs skeleton: 로딩 실패/빈 결과(데이터 없음 확정) → fallback-view. 로딩 중(데이터 대기) → skeleton\nfallback-view vs section-message: 전체 영역을 대체하는 안내 화면 → fallback-view. 콘텐츠 옆/위에 부분적 인라인 안내 → section-message\nfallback-view vs alert: 현재 화면 내 빈 영역 안내 → fallback-view. 오버레이 모달로 오류 알림 → alert\n\n[type]\nempty, error, network"
+  },
+  "push-badge": {
+    "group": "feedback",
+    "description": "새로운 업데이트나 알림이 있음을 시각적으로 알려주기 위해 사용합니다.",
+    "anatomy": "Dot badge, Container, Label",
+    "states": "N/A",
+    "do": "아이콘 또는 메뉴 항목의 우측 상단에 배치한다\n99 이상은 '99+'로 표시한다\n확인 후에는 즉시 제거하거나 숫자를 갱신한다\ndot/count 중 적절한 형태를 선택한다",
+    "donts": "텍스트 라벨 표시에 사용하지 않는다 (→ content-badge 사용)\n한 요소에 여러 push-badge를 중첩하지 않는다\n0일 때 badge를 표시하지 않는다\n실시간 갱신이 불가능한 곳에 사용하지 않는다",
+    "rules": "[맵핑 트리거]\n알림카운트, 미확인건수, 새소식표시, N건표시, 빨간점, 숫자뱃지\n\n[사용 시점]\n정책서에서 \"미확인 알림 N건 표시\", \"새로운 메시지가 있으면 빨간 점\", \"아이콘 위에 카운트 표시\" 등 숫자 또는 점으로 새로운 알림/업데이트를 표시하는 UI가 기술된 경우.\n\n[구분]\npush-badge vs content-badge: 숫자/점으로 알림 카운트 표시 → push-badge. 텍스트 라벨(\"NEW\", \"진행중\") → content-badge\npush-badge vs section-message: 아이콘 위 소형 알림 표시 → push-badge. 블록형 인라인 안내 메시지 → section-message\n\n[variant]\ndot, count"
+  },
+  "section-message": {
+    "group": "feedback",
+    "description": "특정 섹션이나 페이지에 대해 사용자의 주의가 필요한 상황을 전달하는 요소입니다. 정보, 성공, 경고, 오류 등 상황에 맞는 시각적 단서를 제공하여 사용자가 메시지의 중요도를 직관적으로 인지하도록 돕습니다.",
+    "anatomy": "Container, Heading, Icon, Description, Bottom button, Trailing button, Close button",
+    "states": "N/A",
+    "do": "메시지의 의미에 맞는 variant를 사용한다 (info=안내, positive=성공, cautionary=주의, negative=오류)\n해당 콘텐츠와 가까운 위치에 배치한다\n아이콘과 텍스트를 함께 사용하여 의미를 전달한다\n액션이 필요한 경우 CTA 링크/버튼을 포함한다",
+    "donts": "전역 알림에 사용하지 않는다 (→ toast/snackbar 사용)\n사용자 확인이 필요한 알림에 사용하지 않는다 (→ alert 사용)\n한 화면에 3개 이상 배치하지 않는다\n긴 본문 텍스트를 넣지 않는다",
+    "rules": "[맵핑 트리거]\n안내메시지, 인라인알림, 정보안내문구, 주의사항안내, 경고문구, 성공안내, 오류안내문구, 유의사항, 참고문구\n\n[사용 시점]\n정책서에서 \"안내 문구 표시\", \"주의사항을 인라인으로 안내\", \"입력 폼 상단에 유의사항\" 등 페이지 내에 인라인으로 고정 표시되는 안내/경고/성공/오류 메시지가 기술된 경우.\n\n[구분]\nsection-message vs toast: 페이지 내 인라인 고정(스크롤해도 해당 위치에 있음) → section-message. 일시적 자동소멸 피드백(하단에 잠깐 떴다 사라짐) → toast\nsection-message vs alert: 확인/취소 버튼 불필요, 인라인 안내 → section-message. 사용자 응답 필수, 오버레이 모달 → alert\nsection-message vs content-badge: 블록형 안내 문구(여러 줄 가능) → section-message. 인라인 짧은 라벨(1~3단어) → content-badge\nsection-message vs fallback-view: 콘텐츠와 함께 부분적 안내 → section-message. 전체 영역을 빈 화면으로 대체 → fallback-view\n\n[variant]\ninfo, positive, cautionary, negative, custom"
+  },
+  "snackbar": {
+    "group": "feedback",
+    "description": "사용자의 행동에 대한 간결한 피드백을 제공하는 일시적인 알림입니다. 주로 화면 하단에 나타나 사용자의 작업 흐름을 방해하지 않으며, 실행 취소 같은 단순한 상호작용 버튼을 포함할 수 있습니다.",
+    "anatomy": "Container, Heading, Leading content, Description, Action, Close button",
+    "states": "N/A",
+    "do": "되돌리기(undo) 등 후속 액션이 필요한 경우 사용한다\n메시지와 액션 버튼을 함께 표시한다\n화면 하단에 고정 배치한다\n하나의 snackbar만 표시한다",
+    "donts": "단순 결과 알림에 사용하지 않는다 (→ toast 사용)\n긴 텍스트를 넣지 않는다\n여러 snackbar를 동시에 쌓지 않는다\n중요한 경고에 사용하지 않는다 (→ alert 사용)",
+    "rules": "[맵핑 트리거]\n스낵바, 되돌리기알림, 액션알림, 하단액션메시지, undo메시지\n\n[사용 시점]\n정책서에서 \"삭제 후 되돌리기(undo) 옵션 제공\", \"액션 버튼이 있는 하단 알림\" 등 결과 메시지 + 후속 액션 버튼이 함께 표시되는 일시적 하단 알림이 기술된 경우.\n\n[구분]\nsnackbar vs toast: 되돌리기/액션 버튼이 필요 → snackbar. 단순 결과 피드백(버튼 없음) → toast\nsnackbar vs section-message: 일시적 하단 고정(자동 또는 수동 소멸) → snackbar. 페이지 내 영구 인라인 안내 → section-message\nsnackbar vs alert: 비모달(배경 클릭 가능, 자동 소멸) → snackbar. 모달(배경 차단, 응답 필수) → alert\n\n[variant]\nnormal"
+  },
+  "toast": {
+    "group": "feedback",
+    "description": "사용자의 행동에 대한 간단한 피드백을 제공하는 알림 창입니다. 화면 하단에 나타나 사용자의 현재 작업을 방해하지 않으며, 일정 시간이 지나면 자동으로 사라집니다.",
+    "anatomy": "Container, Leading icon, Message",
+    "states": "N/A",
+    "do": "사용자 액션의 결과(저장 완료, 삭제 완료 등)에 사용한다\n짧은 메시지(1줄)로 작성한다\n자동 소멸 시간을 3~5초로 설정한다\nundo가 필요한 경우 액션 버튼을 포함한다",
+    "donts": "중요한 오류 메시지에 사용하지 않는다 (→ alert/section-message 사용)\n사용자 확인이 필요한 내용에 사용하지 않는다\n여러 toast를 동시에 표시하지 않는다\n긴 텍스트나 복잡한 내용을 넣지 않는다",
+    "rules": "[맵핑 트리거]\n토스트, 완료알림, 결과피드백, 일시알림, 자동소멸메시지, 성공피드백, 처리완료알림\n\n[사용 시점]\n정책서에서 \"저장 완료\", \"삭제되었습니다\", \"복사되었습니다\" 등 사용자 액션의 결과를 간단히 알려주고 자동으로 사라지는 피드백이 기술된 경우. 별도 액션 버튼 없음.\n\n[구분]\ntoast vs snackbar: 단순 결과 피드백(버튼 없음, 3~5초 후 자동 소멸) → toast. 되돌리기 등 액션 버튼이 중요 → snackbar\ntoast vs section-message: 일시적 자동 소멸 → toast. 페이지 내 영구 인라인 안내 → section-message\ntoast vs alert: 확인 불필요(자동 사라짐) → toast. 사용자 응답 필수(모달) → alert\n\n[variant]\nnormal, positive, cautionary, negative"
+  },
+  "loading": {
+    "group": "loading",
+    "description": "데이터를 불러오거나 시스템이 처리 중일 때 사용하여 작업이 진행 중임을 시각적으로 알립니다. 로딩 중에는 사용자의 추가적인 입력을 막아 데이터 충돌이나 중복 요청과 같은 오류를 방지하는 역할을 합니다.",
+    "anatomy": "Indicator",
+    "states": "N/A",
+    "do": "데이터 fetch 중에 표시한다\n로딩 영역의 크기에 맞는 스피너 사이즈를 선택한다\n2초 이상 걸리면 텍스트 메시지를 함께 표시한다\n로딩 완료 시 즉시 제거한다",
+    "donts": "진행률을 알 수 있는 경우에 사용하지 않는다 (→ progress-indicator 사용)\n화면 전체를 차단하지 않는다 (일부 영역만 로딩 가능)\n로딩 실패 시 스피너를 무한히 표시하지 않는다 (→ fallback-view 사용)\n즉시 완료되는 작업에 불필요하게 표시하지 않는다",
+    "rules": "[맵핑 트리거]\n로딩, 불러오는중, 스피너, 대기중, 로딩중, 데이터로딩\n\n[사용 시점]\n정책서에서 \"데이터 로딩 중 스피너 표시\", \"API 호출 대기 중\", \"처리 중 표시\" 등 진행률을 알 수 없는 대기 상태가 기술된 경우.\n\n[구분]\nloading vs skeleton: 레이아웃을 예측할 수 없는 경우(진행률 불명) → loading(스피너). 레이아웃이 예측 가능한 경우(목록, 카드 형태) → skeleton\nloading vs progress-indicator: 진행률을 모를 때(스피너) → loading. 진행률을 알 때(퍼센트 바) → progress-indicator\nloading vs fallback-view: 로딩 중(대기 상태) → loading. 로딩 실패/빈 결과(확정) → fallback-view\n\n[scope]\npage, section, inline"
+  },
+  "skeleton": {
+    "group": "loading",
+    "description": "실제 콘텐츠를 불러오는 동안 해당 영역의 레이아웃 형태를 임시로 보여줍니다. 데이터가 로딩되고 있음을 직관적으로 인지할 수 있도록 돕고, 콘텐츠가 갑자기 나타날 때 발생할 수 있는 화면 깜빡임을 방지합니다.",
+    "anatomy": "Shape",
+    "states": "N/A",
+    "do": "실제 콘텐츠 레이아웃과 유사한 형태로 구성한다\n애니메이션(shimmer/pulse)을 적용하여 로딩 중임을 표현한다\n주요 영역(텍스트, 이미지, 버튼)의 위치를 반영한다\n콘텐츠 로딩 완료 시 자연스럽게 전환한다",
+    "donts": "실제 레이아웃과 다른 형태를 표시하지 않는다\n너무 상세하게 구성하지 않는다 (대략적 블록 형태)\nskeleton 위에 또 다른 로딩 인디케이터를 중첩하지 않는다\n레이아웃을 예측할 수 없는 경우에 사용하지 않는다 (→ loading 사용)",
+    "rules": "[맵핑 트리거]\n스켈레톤, 플레이스홀더, 로딩뼈대, 콘텐츠로딩, 레이아웃로딩\n\n[사용 시점]\n정책서에서 \"로딩 중 콘텐츠 레이아웃을 미리 보여줌\", \"스켈레톤 UI\", \"플레이스홀더 표시\" 등 실제 콘텐츠 자리에 뼈대 형태를 먼저 보여주는 로딩이 기술된 경우.\n\n[구분]\nskeleton vs loading: 레이아웃이 예측 가능(목록, 카드, 텍스트 형태를 미리 표시) → skeleton. 예측 불가(스피너만 표시) → loading\nskeleton vs fallback-view: 로딩 중(데이터 대기) → skeleton. 로딩 실패/빈 상태(확정) → fallback-view\n\n[type]\ntext, image, card, custom"
+  },
+  "bottom-navigation": {
+    "group": "navigations",
+    "description": "모바일 앱의 하단에 고정되어 주요 섹션 간 빠른 전환을 제공하는 네비게이션 요소입니다. 엄지로 쉽게 접근할 수 있는 위치에 3-5개의 핵심 기능을 배치하여 앱의 주요 영역으로 한 번에 이동할 수 있게 합니다.",
+    "anatomy": "Container, Active tab, Inactive tab, Divider",
+    "states": "Active, Inactive, Hovered, Focused, Pressed",
+    "do": "화면 하단에 고정 배치한다\n3~5개 항목으로 구성한다\n각 항목에 아이콘+라벨을 함께 표시한다\n현재 선택된 항목을 시각적으로 강조한다",
+    "donts": "6개 이상의 항목을 배치하지 않는다\n데스크톱에서 사용하지 않는다 (→ top-navigation/tab 사용)\n스크롤 시 숨기지 않는다 (항상 고정)\n단순 탭 전환 용도로 사용하지 않는다 (→ tab 사용)",
+    "rules": "[맵핑 트리거]\n하단네비게이션, 하단메뉴바, 하단탭바, 메인네비게이션, 모바일하단네비\n\n[사용 시점]\n정책서에서 \"앱 하단에 고정된 메인 메뉴(홈, 검색, MY 등)\", \"하단 탭 바로 주요 섹션 이동\" 등 앱 전체의 최상위 네비게이션이 기술된 경우. 3~5개 아이콘+라벨.\n\n[구분]\nbottom-navigation vs tab: 앱 전체 최상위 섹션 전환(홈, 검색, MY 등) → bottom-navigation. 페이지 내 콘텐츠 탭 전환 → tab\nbottom-navigation vs top-navigation: 모바일 하단 고정 메뉴 → bottom-navigation. 상단 네비게이션 바 → top-navigation\nbottom-navigation vs action-area: 네비게이션 메뉴(아이콘+라벨, 페이지 이동) → bottom-navigation. CTA 버튼 영역(확인, 제출 등) → action-area"
+  },
+  "category": {
+    "group": "navigations",
+    "description": "메인 카테고리 탭 아래에서 콘텐츠를 더욱 세분화하여 구분하는 하위 네비게이션 요소입니다. 사용자가 대분류에서 소분류로 자연스럽게 탐색할 수 있도록 돕고, 정보 구조를 명확하게 전달하는 역할을 합니다.",
+    "anatomy": "Active chip, Inactive chip, Icon button",
+    "states": "Active, Inactive, Hovered, Focused, Pressed",
+    "do": "Chip 형태의 카테고리 선택에 사용한다\nCategoryPanel로 선택된 카테고리의 콘텐츠를 표시한다\n가로 스크롤이 가능하게 구성한다\n첫 항목을 기본 선택으로 설정한다",
+    "donts": "카테고리가 2개 이하면 사용하지 않는다\n긴 텍스트 라벨을 사용하지 않는다\ntab과 중복으로 사용하지 않는다\nmountMode를 적절히 설정한다 (only-active/force-mount/always)",
+    "rules": "[맵핑 트리거]\n카테고리, 칩탭, 카테고리필터, 카테고리선택, 칩네비게이션, 서브카테고리\n\n[사용 시점]\n정책서에서 \"카테고리 선택 시 하위 콘텐츠가 변경\", \"칩 형태의 카테고리 필터\", \"대분류 아래 소분류 탭\" 등 Chip 기반 카테고리+패널 전환이 기술된 경우.\n\n[구분]\ncategory vs tab: Chip 형태 카테고리+패널 전환 → category. 텍스트 탭+언더라인 인디케이터 전환 → tab\ncategory vs chip: 카테고리 선택 시 하위 패널/콘텐츠가 연동 전환 → category. 단독 태그 선택/해제(패널 전환 없음) → chip\ncategory vs segmented-control: 여러 개 Chip 나열(스크롤 가능) → category. 2~5개 버튼 그룹(고정 폭) → segmented-control\n\n[CategoryList]\nvariant: normal | alternative\nsize: small | medium | large | xlarge\n\n[CategoryPanel mountMode]\nonly-active, force-mount, always"
+  },
+  "page-counter": {
+    "group": "navigations",
+    "description": "콘텐츠에서 사용자의 현재 위치를 안내하는 정보성 컴포넌트입니다. 인터랙션이 없는 수동적 요소로 갤러리, 슬라이더, 문서 뷰어 등에서 진행 상황을 숫자로 간결하게 전달합니다.",
+    "anatomy": "Container, Current page number, Total page number",
+    "states": "N/A",
+    "do": "캐러셀, 스와이프 콘텐츠의 현재 위치를 표시한다\ntotalPages와 currentPage를 명확히 설정한다\n콘텐츠 영역에 적합한 size를 선택한다\n배경이 이미지인 경우 alternative를 사용한다",
+    "donts": "클릭 이동이 필요한 경우 단독 사용하지 않는다 (→ pagination 사용)\n데이터 목록 페이지 표시에 사용하지 않는다 (→ pagination 사용)\n2페이지 미만인 경우 사용하지 않는다\n수동으로 텍스트 포맷을 변경하지 않는다",
+    "rules": "[맵핑 트리거]\n페이지카운터, 페이지번호표시, 현재페이지표시, 캐러셀위치표시\n\n[사용 시점]\n정책서에서 \"1/5 페이지 표시\", \"캐러셀 현재 위치를 숫자로 표시\" 등 텍스트 형태(N/M)의 페이지 위치 표시가 기술된 경우. 클릭 이동 기능 없음.\n\n[구분]\npage-counter vs pagination: 위치 표시만(인터랙션 없음) → page-counter. 페이지 번호 클릭으로 이동 → pagination\npage-counter vs pagination-dots: 텍스트 숫자 표시(1/5) → page-counter. 도트(●○○) 표시 → pagination-dots\n\n[size]\nsmall, medium (responsive)"
+  },
+  "pagination": {
+    "group": "navigations",
+    "description": "대량의 콘텐츠를 관리 가능한 크기의 페이지로 나누어 탐색할 수 있게 하는 네비게이션 요소입니다. 사용자가 콘텐츠를 효율적으로 탐색하고, 특정 페이지로 직접 이동하며, 현재 위치를 파악할 수 있도록 돕습니다.",
+    "anatomy": "Per page, Backward navigation, First page, Ellipsis, Current page, Last page, Forward navigation, Move to page",
+    "states": "Enabled, Disabled, Hovered, Focused, Pressed, Selected",
+    "do": "현재 페이지를 시각적으로 강조한다\n이전/다음 버튼을 항상 제공한다\n전체 페이지 수를 표시한다\n목록 하단에 배치한다",
+    "donts": "데이터가 10건 이하인 경우 사용하지 않는다\n모바일에서 많은 페이지 번호를 나열하지 않는다\n페이지 이동 시 스크롤 위치를 유지하지 않는다\n무한 스크롤과 혼용하지 않는다",
+    "rules": "[맵핑 트리거]\n페이지네이션, 페이지이동, 페이지번호클릭, 이전다음페이지, 목록페이지이동\n\n[사용 시점]\n정책서에서 \"페이지 번호를 클릭하여 이동\", \"이전/다음 페이지 버튼\", \"목록 하단 페이지 네비게이션\" 등 클릭으로 페이지를 이동하는 네비게이션이 기술된 경우.\n\n[구분]\npagination vs page-counter: 클릭으로 페이지 이동 → pagination. 위치 표시만(조작 불가) → page-counter\npagination vs pagination-dots: 데이터 목록의 페이지 이동 → pagination. 캐러셀/스와이프 콘텐츠의 도트 인디케이터 → pagination-dots\npagination vs infinite-scroll: 명시적 페이지 이동 → pagination. 스크롤 시 자동 로딩 → infinite-scroll\n\n[type]\nnumber, simple (prev/next only)"
+  },
+  "pagination-dots": {
+    "group": "navigations",
+    "description": "많은 페이지를 점 형태로 축약하여 표현하는 네비게이션 요소입니다. 전통적인 숫자 기반 Pagination의 기능을 유지하면서도 시각적으로는 단순한 점 형태를 사용합니다.",
+    "anatomy": "Active dot, Inactive dot",
+    "states": "N/A",
+    "do": "캐러셀/스와이프 콘텐츠의 위치 인디케이터로 사용한다\nmaxDotCount로 최대 표시 도트 수를 제한한다\nonClickDot으로 클릭 이동을 지원한다\n배경에 맞는 color를 선택한다 (normal/white)",
+    "donts": "10개 이상의 도트를 표시하지 않는다 (maxDotCount 사용)\n데이터 목록 페이지에 사용하지 않는다 (→ pagination 사용)\n정확한 페이지 수가 필요하면 사용하지 않는다 (→ page-counter 사용)\n너무 작게 표시하지 않는다",
+    "rules": "[맵핑 트리거]\n도트인디케이터, 캐러셀도트, 스와이프도트, 페이지도트\n\n[사용 시점]\n정책서에서 \"캐러셀 하단에 도트로 위치 표시\", \"스와이프 콘텐츠의 점 인디케이터\" 등 도트(●○○) 형태의 위치 표시가 기술된 경우.\n\n[구분]\npagination-dots vs page-counter: 도트(●○○) 표시 → pagination-dots. 텍스트 숫자(1/5) 표시 → page-counter\npagination-dots vs pagination: 캐러셀/스와이프 위치 표시(도트 클릭 가능) → pagination-dots. 데이터 목록 페이지 이동(번호 클릭) → pagination\n\n[size]\nsmall, medium (responsive)\n\n[color]\nnormal, white"
+  },
+  "progress-indicator": {
+    "group": "navigations",
+    "description": "작업의 진행 상태를 시각적으로 표현하는 선형 요소입니다. 사용자에게 현재 진행 중인 작업의 완료율을 직관적으로 전달하여 대기 시간에 대한 예측 가능성을 제공합니다.",
+    "anatomy": "Indicator, Track",
+    "states": "Idle, In progress, Paused, Error, Complete",
+    "do": "진행률을 퍼센트 또는 단계로 명확히 표시한다\n현재 상태를 텍스트로 함께 안내한다\n작업 완료 시 성공 상태를 표시한다\n사용자가 진행 속도를 체감할 수 있게 한다",
+    "donts": "진행률을 알 수 없는 작업에 사용하지 않는다 (→ loading 사용)\n100%에서 멈춰있는 상태를 오래 유지하지 않는다\n진행률을 뒤로 되돌리지 않는다\n너무 작은 영역에 사용하지 않는다",
+    "rules": "[맵핑 트리거]\n진행률표시, 프로그레스바, 진행상태바, 업로드진행률, 완료율표시, 퍼센트바\n\n[사용 시점]\n정책서에서 \"파일 업로드 진행률 표시\", \"다운로드 N% 완료\", \"진행 상태 바\" 등 연속적인 진행률을 시각적 바/원으로 표시하는 UI가 기술된 경우.\n\n[구분]\nprogress-indicator vs loading: 진행률을 알 수 있음(퍼센트 바) → progress-indicator. 진행률을 모름(스피너) → loading\nprogress-indicator vs progress-tracker: 연속적 비율/퍼센트 → progress-indicator. 이산적 단계(1단계→2단계→3단계) → progress-tracker\n\n[type]\nbar, circular"
+  },
+  "progress-tracker": {
+    "group": "navigations",
+    "description": "여러 단계로 구성된 프로세스에서 사용자의 현재 위치와 전체 진행 상황을 시각적으로 표현하는 요소입니다. 단계별 작업의 순서와 관계를 명확히 보여주어 사용자가 전체 프로세스를 예측할 수 있도록 돕습니다.",
+    "anatomy": "Stepper, Label, Connector",
+    "states": "Completed, Active, Inactive",
+    "do": "회원가입, 주문 등 다단계 프로세스에 사용한다\ndirection을 컨텍스트에 맞게 선택한다 (horizontal/vertical)\n현재/완료/대기 단계를 명확히 구분한다\ncompletedLabel로 완료 단계의 라벨을 별도 설정한다",
+    "donts": "10단계 이상으로 구성하지 않는다\n연속적 진행률 표시에 사용하지 않는다 (→ progress-indicator 사용)\n단계가 2개 이하면 사용하지 않는다\n단계 라벨을 너무 길게 작성하지 않는다",
+    "rules": "[맵핑 트리거]\n단계표시, 스텝인디케이터, 워크플로우단계, 가입단계, 주문단계, 프로세스단계\n\n[사용 시점]\n정책서에서 \"가입 1단계→2단계→3단계\", \"주문 과정 단계 표시\", \"현재 몇 단계인지 표시\" 등 이산적 단계의 진행 상황을 보여주는 UI가 기술된 경우.\n\n[구분]\nprogress-tracker vs progress-indicator: 이산적 단계(1→2→3) → progress-tracker. 연속적 비율/퍼센트 → progress-indicator\nprogress-tracker vs tab: 순차적 진행 단계(완료/진행중/대기) → progress-tracker. 병렬적 콘텐츠 전환 → tab\n\n[direction]\nhorizontal, vertical\n\n[ProgressTrackerLabelContent variant]\nbadge, caption, custom"
+  },
+  "tab": {
+    "group": "navigations",
+    "description": "관련된 콘텐츠를 그룹화하고, 한 번에 하나의 콘텐츠만 표시하는 네비게이션 요소입니다. 제한된 공간에서 여러 정보를 효율적으로 구성할 때 사용하며, 사용자가 콘텐츠 간 빠르게 전환할 수 있도록 돕습니다.",
+    "anatomy": "Selection indicator, Active tab, Inactive tab, Icon button",
+    "states": "Active, Inactive, Hovered, Focused, Pressed",
+    "do": "탭 레이블을 짧고 명확하게 작성한다\n현재 선택된 탭을 시각적으로 나타낸다\n5개 이하로 유지한다 (6개 이상은 스크롤)\n첫 번째 탭을 기본 선택 상태로 표시한다",
+    "donts": "탭 내용이 서로 종속적인 경우 사용하지 않는다 (→ accordion 사용)\n탭 레이블을 2줄로 만들지 않는다\n탭 안에 또 다른 탭을 중첩하지 않는다\n데이터가 없는 탭을 표시하지 않는다",
+    "rules": "[맵핑 트리거]\n탭, 탭메뉴, 콘텐츠탭전환, 카테고리탭, 상단탭, 탭네비게이션\n\n[사용 시점]\n정책서에서 \"탭 클릭 시 하단 콘텐츠가 전환\", \"탭별로 다른 콘텐츠 표시\" 등 텍스트 라벨+언더라인 인디케이터 형태의 콘텐츠 전환이 기술된 경우.\n\n[구분]\ntab vs category: 텍스트 라벨+언더라인 인디케이터 → tab. Chip 형태 카테고리 → category\ntab vs accordion: 수평 탭으로 하나의 패널만 전환 → tab. 수직으로 여러 항목 펼침/접힘 → accordion\ntab vs segmented-control: 콘텐츠 패널 전환이 목적 → tab. 값 선택/필터(뷰 모드 전환 등)가 목적 → segmented-control\ntab vs bottom-navigation: 페이지 내 콘텐츠 전환 → tab. 앱 전체 최상위 섹션 이동 → bottom-navigation\n\n[type]\nfixed, scrollable"
+  },
+  "top-navigation": {
+    "group": "navigations",
+    "description": "앱과 모바일 웹의 최상단에 위치하는 주요 탐색 요소입니다. 사용자가 서비스의 핵심 섹션과 기능에 빠르게 접근할 수 있도록 돕습니다.",
+    "anatomy": "Page title, Trailing button, Avatar, Leading button, Toolbar",
+    "states": "Default, Scrolled, Floating",
+    "do": "페이지 상단에 고정 배치한다\n컨텍스트에 맞는 variant를 선택한다 (normal=일반, floating=투명, display=대제목, search=검색)\nleadingContent에 뒤로가기/닫기 버튼을 배치한다\ntrailingContent에 액션 버튼(TopNavigationButton)을 배치한다",
+    "donts": "3개 이상의 trailing 버튼을 배치하지 않는다\n복잡한 콘텐츠를 직접 넣지 않는다\n스크롤 시 사라지게 하지 않는다 (sticky 권장)\n하단 네비게이션과 역할을 중복하지 않는다",
+    "rules": "[맵핑 트리거]\n상단네비게이션, 헤더바, 앱바, 타이틀바, 네비게이션바, 백버튼영역, 상단메뉴바\n\n[사용 시점]\n정책서에서 \"화면 상단에 뒤로가기+타이틀+액션 버튼\", \"앱 상단 헤더\", \"페이지 제목 영역\" 등 페이지 최상단 네비게이션 바가 기술된 경우.\n\n[구분]\ntop-navigation vs bottom-navigation: 상단 네비게이션 바 → top-navigation. 하단 고정 메뉴 → bottom-navigation\ntop-navigation vs section-header: 페이지 전체 네비게이션(뒤로가기, 타이틀, 액션 버튼) → top-navigation. 섹션별 제목+더보기 → section-header\n\n[variant]\nnormal, floating, display, search\n\n[TopNavigationButton]\nvariant: text | icon\ncolor: primary | assistive"
+  },
+  "autocomplete": {
+    "group": "presentation",
+    "description": "사용자가 텍스트를 입력할 때 실시간으로 관련된 옵션을 제안하여 빠르고 정확한 입력을 돕는 요소입니다. 텍스트 입력 필드와 Menu가 결합된 형태로, 입력 오류를 방지하며 사용자가 가능한 옵션을 탐색할 수 있도록 지원합니다.",
+    "anatomy": "Container, Direct input, Heading, Cell",
+    "states": "Enabled, Hovered, Focused, Pressed, Selected, Disabled",
+    "do": "사용자 입력에 따라 실시간 필터링된 결과를 표시한다\n검색 결과가 없을 때 안내 메시지를 제공한다\n키보드 탐색(화살표, Enter)을 지원한다\n그룹별로 옵션을 분류할 수 있다 (AutocompleteGroup)",
+    "donts": "옵션이 5개 미만인 경우 사용하지 않는다 (→ select 사용)\n자유 입력이 필요한 경우에 asSelect 모드를 사용하지 않는다\n대량 데이터를 한 번에 로드하지 않는다 (검색 API 연동)\n드롭다운이 화면을 벗어나지 않게 한다",
+    "rules": "[맵핑 트리거]\n자동완성, 검색자동완성, 검색선택, 필터링입력, 추천검색어, 자동제안\n\n[사용 시점]\n정책서에서 \"입력 시 실시간으로 추천 결과를 드롭다운으로 표시\", \"검색어 입력 시 자동완성\", \"타이핑하면서 후보 선택\" 등 입력+실시간 필터링+선택이 결합된 UI가 기술된 경우.\n\n[구분]\nautocomplete vs select: 사용자가 직접 타이핑으로 검색/필터링 → autocomplete. 고정된 드롭다운 리스트에서 선택 → select\nautocomplete vs search-field: 검색 입력 + 드롭다운에서 항목 선택 → autocomplete. 검색 입력만(선택 없이 엔터로 검색 실행) → search-field\nautocomplete vs text-field: 실시간 후보 드롭다운이 있음 → autocomplete. 단순 텍스트 입력 → text-field\n\n[mode]\ndefault (자유입력+선택), asSelect (선택 전용)"
+  },
+  "bottom-sheet": {
+    "group": "presentation",
+    "description": "사용자가 현재 맥락과 밀접한 관련이 있는 범위가 정해진 작업을 수행할 수 있도록 돕는 요소입니다. 모바일 화면 하단에 오버레이되어 추가적인 사항이나 액션을 표시합니다.",
+    "anatomy": "Handle, Content area, Action area, Scrim, Container",
+    "states": "N/A",
+    "do": "Bottom sheet에서 높이의 변화가 없는 간단한 편집을 수행할 수 있습니다.\nPicker, Menu, Action sheet 등 모바일에서 하단 오버레이 형태로 활용합니다.",
+    "donts": "Bottom sheet에서 이중으로 모달을 띄우는 것을 지양합니다.",
+    "rules": "[맵핑 트리거]\n바텀시트, 하단시트, 하단오버레이, 액션시트, 피커모달, 하단슬라이드업\n\n[사용 시점]\n정책서에서 \"화면 하단에서 올라오는 패널\", \"하단 시트로 옵션 선택\", \"모바일에서 하단 오버레이로 상세 표시\" 등 화면 아래에서 위로 슬라이드되는 오버레이가 기술된 경우.\n\n[구분]\nbottom-sheet vs popup: 화면 하단에서 위로 올라오는 오버레이 → bottom-sheet. 화면 중앙에 표시되는 모달 → popup\nbottom-sheet vs alert: 콘텐츠/옵션을 담는 하단 패널 → bottom-sheet. 간결한 확인/취소 다이얼로그 → alert\nbottom-sheet vs action-area: 하단에서 올라오는 오버레이 패널(열기/닫기) → bottom-sheet. 화면에 항상 고정된 버튼 바 → action-area\nbottom-sheet vs menu: 모바일 하단 오버레이 선택 UI → bottom-sheet. 특정 요소 옆 팝업 메뉴 → menu\n\nHandle=True일 때 드래그로 열고 닫을 수 있으며, Handle=False일 때 버튼으로만 닫을 수 있습니다.\nResize 옵션: Hug(콘텐츠 높이만큼), Flexible(50%에서 시작, 스크롤로 확장), Fill(화면 전체), Fixed(사용자 지정 높이)\nAction Area: Strong(상하 배치, Main 강조), Neutral(좌우 배치, 대등), Cancel(단순 종료)\nvariant: popup | bottom | full\nsize: small | medium | large | xlarge"
+  },
+  "menu": {
+    "group": "presentation",
+    "description": "사용자가 옵션을 선택할 수 있는 요소로 버튼, 셀렉트, 필터 칩 등 다양한 트리거 요소에서 호출됩니다. 단일 선택과 복수 선택을 모두 지원하며, 추가 액션을 위한 Action area를 포함할 수 있습니다.",
+    "anatomy": "Section header, List cell, Container, Action area",
+    "states": "Enabled, Hovered, Focused, Pressed, Selected",
+    "do": "컨텍스트 메뉴, 더보기 메뉴 등에 사용한다\nMenuItem variant를 적절히 선택한다 (normal/radio/checkbox)\nMenuGroup으로 항목을 논리적으로 그룹화한다\nMenuActionArea로 하단 액션 버튼을 제공한다",
+    "donts": "복잡한 폼/콘텐츠를 넣지 않는다 (→ modal/popover 사용)\n7개 이상의 항목을 나열하지 않는다\n주요 네비게이션 대체로 사용하지 않는다\n여러 menu를 동시에 열지 않는다",
+    "rules": "[맵핑 트리거]\n드롭다운메뉴, 컨텍스트메뉴, 더보기메뉴, 선택메뉴, 옵션메뉴, 액션메뉴\n\n[사용 시점]\n정책서에서 \"⋯ 클릭 시 메뉴 표시\", \"우클릭 메뉴\", \"옵션 목록에서 선택\" 등 트리거 클릭 시 열리는 메뉴 항목 리스트가 기술된 경우. 단일/복수 선택 지원.\n\n[구분]\nmenu vs popover: 메뉴 항목 리스트 선택 → menu. 다양한 콘텐츠(텍스트+버튼+이미지 혼합) → popover\nmenu vs select: 액션 실행 메뉴(수정, 삭제, 공유 등) → menu. 폼 값 선택(드롭다운) → select\nmenu vs bottom-sheet: 데스크톱 트리거 옆 팝업 메뉴 → menu. 모바일 하단 올라오는 시트 → bottom-sheet\nmenu vs list-cell: 버튼 클릭 시 열리는 팝업 메뉴 → menu. 화면에 고정 표시된 목록 → list-cell\n\n[MenuItem variant]\nnormal, radio, checkbox\n\n[MenuActionAreaContent variant]\nicon, button, icon-button, text-button, chip-filter, badge, custom"
+  },
+  "popover": {
+    "group": "presentation",
+    "description": "특정 UI 요소 위에서 해당 요소에 대한 추가적인 정보나 액션을 제공합니다. 단순히 정보를 보여주는 Tooltip과 달리, 내부에 버튼과 같이 사용자가 상호작용할 수 있는 콘텐츠를 포함할 수 있습니다.",
+    "anatomy": "Container, Heading, Description, Close button, Sub action, Action",
+    "states": "N/A",
+    "do": "트리거 요소 근처에 표시한다\n화면 바운더리를 넘지 않게 위치를 자동 조정한다\n외부 클릭 시 닫히게 한다\n간결한 콘텐츠만 포함한다 (메뉴, 짧은 정보)",
+    "donts": "복잡한 폼이나 긴 콘텐츠를 넣지 않는다 (→ modal 사용)\nhover로만 열리는 popover를 모바일에서 사용하지 않는다\n여러 popover를 동시에 열지 않는다\n중요한 정보를 popover 안에만 두지 않는다",
+    "rules": "[맵핑 트리거]\n팝오버, 인라인팝업, 툴팁메뉴, 추가옵션팝업, 컨텍스트팝업\n\n[사용 시점]\n정책서에서 \"아이콘 클릭 시 옆에 추가 정보 + 액션 버튼 표시\", \"요소 옆에 작은 팝업으로 상세 표시\" 등 특정 UI 요소 옆에 인터랙티브 콘텐츠가 표시되는 소형 팝업이 기술된 경우.\n\n[구분]\npopover vs tooltip: 클릭으로 열리고 버튼/링크 등 인터랙티브 콘텐츠 포함 → popover. hover로 열리고 읽기 전용 텍스트만 → tooltip\npopover vs menu: 다양한 콘텐츠(텍스트+버튼+이미지) → popover. 메뉴 항목 리스트 선택 → menu\npopover vs popup: 트리거 요소 옆에 소형으로 표시 → popover. 화면 중앙/하단 독립 레이어 모달 → popup\n\n[placement]\ntop, bottom, left, right (auto-flip)"
+  },
+  "popup": {
+    "group": "presentation",
+    "description": "사용자의 즉각적인 주의와 응답이 필요한 상황에서 사용하는 모달 요소입니다. 사용자의 현재 작업을 중단 시키고 팝업 내용에 집중하도록 하며, 필수적인 결정이나 확인이 필요한 경우에 사용합니다.",
+    "anatomy": "Navigation, Contents area, Scrim, Action area",
+    "states": "N/A",
+    "do": "명확한 제목과 닫기 버튼을 포함한다\n컨텍스트에 맞는 variant를 선택한다 (popup=중앙, bottom=하단시트, full=전체화면)\n배경 dimming을 적용하고 배경 클릭 시 닫히게 한다\n모바일에서는 bottom sheet를 우선 사용한다",
+    "donts": "모달 위에 모달을 띄우지 않는다\n단순 확인/취소에 사용하지 않는다 (→ alert 사용)\n전체 페이지 대체 용도로 사용하지 않는다 (→ 새 페이지 이동)\n필수 정보를 모달 안에만 두지 않는다",
+    "rules": "[맵핑 트리거]\n모달, 팝업, 레이어팝업, 오버레이폼, 상세팝업, 선택팝업, 전체화면모달\n\n[사용 시점]\n정책서에서 \"팝업으로 상세 정보 표시\", \"모달에서 폼 입력\", \"레이어 팝업으로 약관 표시\" 등 화면 중앙에 독립적으로 표시되는 큰 모달이 기술된 경우. 복잡한 콘텐츠/폼/리스트 포함 가능.\n\n[구분]\npopup vs alert: 복잡한 콘텐츠/폼을 담는 모달 → popup. 간결한 확인/취소 다이얼로그 → alert\npopup vs bottom-sheet: 화면 중앙 모달(데스크톱) → popup. 화면 하단에서 올라오는 오버레이(모바일) → bottom-sheet\npopup vs popover: 독립적 레이어 모달 → popup. 특정 요소 옆 소형 팝업 → popover\n\n[variant]\npopup, bottom, full\n\n[size]\nsmall, medium, large, xlarge"
+  },
+  "tooltip": {
+    "group": "presentation",
+    "description": "특정 UI 요소 위에서 해당 요소에 대한 간략한 라벨이나 추가적인 정보를 제공합니다.",
+    "anatomy": "Container, Arrow, Label, Shortcut",
+    "states": "N/A",
+    "do": "짧은 보조 설명(1~2줄)에 사용한다\n대상 요소 근처에 표시한다\n디레이 없이 즉시 표시한다\n모바일에서는 탭/롱프레스 트리거로 대응한다",
+    "donts": "긴 텍스트를 넣지 않는다\n인터랙티브 콘텐츠(버튼, 링크 등)를 넣지 않는다 (→ popover 사용)\n필수 정보를 tooltip에만 두지 않는다\n화면 경계를 넘어서 표시하지 않는다",
+    "rules": "[맵핑 트리거]\n툴팁, 보조설명, 도움말풍선, 마우스오버안내, 용어설명, 힌트메시지, info아이콘설명\n\n[사용 시점]\n정책서에서 \"마우스 오버 시 설명 표시\", \"i 아이콘 클릭 시 용어 설명\", \"요소에 hover하면 도움말\" 등 짧은 읽기 전용 보조 설명이 기술된 경우.\n\n[구분]\ntooltip vs popover: 읽기 전용 짧은 설명(1~2줄) → tooltip. 인터랙티브 콘텐츠(버튼, 링크) 포함 → popover\ntooltip vs section-message: 특정 요소의 hover/클릭 보조 설명 → tooltip. 영역 전체에 인라인 고정 안내 → section-message\n\n[placement]\ntop, bottom, left, right (auto-flip)"
+  },
+  "check-mark": {
+    "group": "selection-and-input",
+    "description": "약관 혹은 동의 내용에 관하여 사용자의 읽음, 확인 등의 상태 여부를 표현하는 요소입니다.",
+    "anatomy": "Control, Label",
+    "states": "Enabled, Disabled, Hovered, Focused, Pressed, Checked, Unchecked",
+    "do": "단순 선택/해제 표시에 사용한다\n카드나 리스트 내 선택 표시에 활용한다\n시각적으로 명확한 체크 상태를 제공한다\n라벨 없이 단독 사용 가능하다",
+    "donts": "폼 내 체크박스로 사용하지 않는다 (→ checkbox 사용)\nindeterminate 상태가 필요한 경우 사용하지 않는다 (→ checkbox 사용)\n복잡한 폼 로직과 연결하지 않는다\n라디오 선택과 혼용하지 않는다",
+    "rules": "[맵핑 트리거]\n체크마크, 선택표시아이콘, 단독체크표시, 확인표시아이콘\n\n[사용 시점]\n정책서에서 \"카드/리스트 내 선택 상태를 체크 아이콘으로 표시\", \"폼이 아닌 곳에서 단독 체크 표시\" 등 폼 바깥에서 선택 상태를 시각적으로 표현하는 경우.\n\n[구분]\ncheck-mark vs checkbox: 폼 없이 단독 체크 표시(카드 선택 등) → check-mark. 폼 내 체크박스 입력(약관 동의, 복수 선택) → checkbox\ncheck-mark vs radio: 선택/해제 토글 → check-mark. 그룹 내 단일 선택 → radio"
+  },
+  "checkbox": {
+    "group": "selection-and-input",
+    "description": "Input의 checkbox는 Label을 포함한 Checkbox로, 하나 이상의 선택지를 선택하거나 해제할 수 있습니다. 복수 선택이 가능하며, 항목의 '선택됨' 또는 '선택되지 않음' 상태를 명확하게 표현합니다.",
+    "anatomy": "Control, Label",
+    "states": "Enabled, Disabled, Hovered, Focused, Pressed, Checked, Unchecked, Indeterminate, Invalid",
+    "do": "약관 동의, 복수 선택 등 독립적인 선택이 필요한 경우 사용합니다.\n전체 선택/해제 시 indeterminate 상태를 활용합니다.",
+    "donts": "상호 배타적인 단일 선택에 사용하지 않습니다(radio-group 사용).",
+    "rules": "[맵핑 트리거]\n체크박스, 약관동의, 복수선택, 전체선택, 동의체크, 다중선택\n\n[사용 시점]\n정책서에서 \"약관에 동의합니다 체크\", \"여러 항목 중 복수 선택\", \"전체 선택/해제\" 등 폼 내에서 하나 이상의 항목을 선택/해제하는 UI가 기술된 경우.\n\n[구분]\ncheckbox vs radio: 복수 선택 가능(여러 개 동시 체크) → checkbox. 그룹 내 단 하나만 선택 → radio\ncheckbox vs switch: 폼 제출 후 적용되는 선택 → checkbox. 즉시 반영되는 ON/OFF 토글 → switch\ncheckbox vs check-mark: 폼 내 입력(약관 동의, 다중 선택) → checkbox. 폼 바깥 단독 시각 표시 → check-mark\ncheckbox vs chip: 폼 내 체크 입력 → checkbox. 시각적 태그형 선택/해제 → chip\n\nsize: small | medium (반응형)\nstates: checked | disabled | indeterminate | invalid | required\nbold, tight 옵션"
+  },
+  "date-picker": {
+    "group": "selection-and-input",
+    "description": "캘린더를 통해 특정 날짜를 선택할 수 있게 해주는 요소로 월 단위 탐색, 연도 선택, 오늘 날짜 표시 등의 기능을 제공하며, 날짜 형식 오류를 방지하고 일관된 데이터 입력을 보장합니다.",
+    "anatomy": "Year and month control, Navigation, Current date, Start day, Range of selected days, End day, Picker action area",
+    "states": "Enabled, Hovered, Focused, Selected, Disabled, Error, Today",
+    "do": "날짜 입력이 필요한 폼에 사용한다\n적절한 format을 설정한다 (YYYY-MM-DD 등)\nmin/max로 선택 가능 범위를 제한한다\nactionArea(PickerActionArea)로 확인/취소를 제공한다",
+    "donts": "기간 선택에 사용하지 않는다 (→ date-range-picker 사용)\n시간 입력에 사용하지 않는다 (→ time-picker 사용)\n직접 타이핑만으로 입력하게 하지 않는다 (달력 제공 필수)\n달력이 화면을 벗어나지 않게 한다",
+    "rules": "[맵핑 트리거]\n날짜선택, 날짜입력, 달력선택, 생년월일입력, 예약일선택, 날짜지정\n\n[사용 시점]\n정책서에서 \"날짜를 달력에서 선택\", \"생년월일 입력\", \"예약일 지정\" 등 캘린더 UI를 통한 단일 날짜 선택이 기술된 경우.\n\n[구분]\ndate-picker vs time-picker: 날짜(년/월/일) 선택 → date-picker. 시간(시/분) 선택 → time-picker\ndate-picker vs text-field: 달력 UI로 날짜 선택 → date-picker. 자유 텍스트 입력 → text-field\ndate-picker vs select: 날짜 전용 캘린더 UI → date-picker. 일반 드롭다운 선택 → select\n\n[format]\nYY, YYYY, M, MM, MMM, MMMM, D, DD 등 조합"
+  },
+  "filter-button": {
+    "group": "selection-and-input",
+    "description": "콘텐츠 필터링을 위한 컴팩트한 선택 컨트롤로, Icon과 Label을 포함하며, 선택 상태에 따라 배경색과 테두리가 변경되어 사용자에게 명확한 시각적 피드백을 제공합니다.",
+    "anatomy": "Label, Container, Trailing icon",
+    "states": "Enabled, Disabled, Hovered, Focused, Pressed, Active, Expanded",
+    "do": "필터 UI에서 조건 선택/해제에 사용합니다.\nactive 시 activeLabel로 선택된 값을 표시합니다.",
+    "donts": "일반 행동 유도에는 button을 사용합니다.",
+    "rules": "[맵핑 트리거]\n필터버튼, 정렬버튼, 조건선택버튼, 필터트리거, 정렬기준선택\n\n[사용 시점]\n정책서에서 \"필터 선택 버튼 클릭 시 조건 변경\", \"정렬 기준 선택\", \"필터 조건을 선택하는 버튼\" 등 필터/정렬 조건을 트리거하는 컴팩트한 버튼이 기술된 경우. 선택 상태에 따라 시각 변화.\n\n[구분]\nfilter-button vs chip: 필터 조건을 선택하는 드롭다운 트리거(클릭 → 옵션 열림) → filter-button. 이미 선택된 항목을 태그로 표시 → chip\nfilter-button vs button: 필터/정렬 전용 컴팩트 버튼 → filter-button. 일반 액션 버튼 → button\nfilter-button vs select: 필터 전용 시각 버튼(active 상태 변화) → filter-button. 폼 값 선택 드롭다운 → select\n\nvariant: solid | outlined\nsize: xsmall | small | medium | large (반응형)\nstates: active | expanded | disabled"
+  },
+  "framed-style": {
+    "group": "selection-and-input",
+    "description": "여러 요소를 하나의 프레임으로 감싸 정보의 그룹화를 명확히 하기 위한 컴포넌트입니다. 그룹 단위의 선택된 상태를 시각적으로 강조하기 위해 사용합니다.",
+    "anatomy": "Container, Contents",
+    "states": "Enabled, Hovered, Focused, Pressed, Selected, Negative, Disabled",
+    "do": "선택된 항목이 명확히 구분될 수 있도록 사용합니다.\n내부에 Cell 컴포넌트를 배치하여 정보를 명확한 그룹으로 묶을 수 있습니다.",
+    "donts": "Control 요소의 선택 상태와 Selected 상태를 다르게 사용하지 않습니다.",
+    "rules": "[맵핑 트리거]\n프레임선택, 그룹선택강조, 카드선택강조, 테두리선택, 선택프레임\n\n[사용 시점]\n정책서에서 \"선택된 카드/항목에 테두리 강조\", \"그룹 단위로 선택 상태 표시\", \"요금제 카드 선택 시 프레임 강조\" 등 그룹 단위의 선택 상태를 시각적으로 강조하는 UI가 기술된 경우.\n\n[구분]\nframed-style vs checkbox: 그룹(카드/영역) 단위 선택 강조 → framed-style. 개별 항목 체크 → checkbox\nframed-style vs radio: 카드형 선택 UI(테두리 강조) → framed-style. 라디오 컨트롤 → radio\nframed-style vs card: 선택 상태 강조가 핵심 → framed-style. 정보 표시가 핵심 → card\n\nStatus: Normal(기본), Negative(오류/경고), Selected(선택됨)\nSize: small(12px radius), medium(14px, 기본), large(16px), xlarge(20px)\nProps: selected, invalid, disabled\nShadow 커스터마이징 가능 (xsmall~xlarge)"
+  },
+  "radio": {
+    "group": "selection-and-input",
+    "description": "Radio는 Label을 포함한 Radio로 여러 선택지 중 단 하나만 선택할 수 있도록 하는 요소입니다. 사용자는 동일한 그룹 내에서 오직 하나의 항목만 선택 가능하며, 선택 시 다른 항목은 자동으로 해제됩니다.",
+    "anatomy": "Control, Label",
+    "states": "Enabled, Disabled, Hovered, Focused, Pressed, Checked, Unchecked, Invalid",
+    "do": "단일 라디오 버튼이 필요한 경우 사용한다\n라벨과 함께 사용한다\ntight 모드로 좌우 여백을 제거할 수 있다\ninvalid 상태로 유효성 오류를 표시한다",
+    "donts": "여러 라디오를 그룹으로 사용할 때는 radio-group을 사용한다\n다중 선택에 사용하지 않는다 (→ checkbox 사용)\n라벨 없이 사용하지 않는다\n토글 동작에 사용하지 않는다 (→ switch 사용)",
+    "rules": "[맵핑 트리거]\n라디오버튼, 단일선택, 라디오선택\n\n[사용 시점]\n정책서에서 \"여러 옵션 중 하나만 선택\", \"성별 선택(남/여)\", \"결제 수단 선택\" 등 그룹 내 단 하나의 항목만 선택 가능한 UI가 기술된 경우.\n\n[구분]\nradio vs checkbox: 그룹 내 하나만 선택 → radio. 여러 개 동시 선택 가능 → checkbox\nradio vs select: 선택지가 화면에 모두 표시(2~4개) → radio. 선택지가 드롭다운에 숨겨짐(5개 이상) → select\nradio vs segmented-control: 라디오 컨트롤 UI → radio. 버튼 그룹 UI → segmented-control\nradio vs switch: 여러 옵션 중 하나 선택 → radio. ON/OFF 토글 → switch\n\n[size]\nmedium, small (responsive)\n\n[props]\nchecked, disabled, invalid, required, tight"
+  },
+  "search-field": {
+    "group": "selection-and-input",
+    "description": "사용자가 키워드나 문장을 입력하여 데이터, 콘텐츠, 또는 기능을 검색할 수 있도록 도와주는 요소를 제공합니다. 자동완성, 추천 검색어, 최근 검색어 등의 기능을 함께 제공할 수 있습니다.",
+    "anatomy": "Search icon, Placeholder, Value, Field, Clear button",
+    "states": "Enabled, Hovered, Focused, Filled, Disabled",
+    "do": "검색 기능이 필요한 곳에 사용한다\n검색 아이콘을 포함한다\n입력값이 있을 때 리셋(X) 버튼을 표시한다\nplaceholder로 검색 힌트를 제공한다",
+    "donts": "검색+선택이 필요한 경우 단독 사용하지 않는다 (→ autocomplete 사용)\n일반 텍스트 입력에 사용하지 않는다 (→ text-field 사용)\n검색 아이콘을 생략하지 않는다\n너무 좁은 width로 사용하지 않는다",
+    "rules": "[맵핑 트리거]\n검색창, 검색입력필드, 검색바, 키워드검색입력\n\n[사용 시점]\n정책서에서 \"검색어를 입력하고 엔터/돋보기로 검색 실행\", \"검색 바\", \"키워드 검색\" 등 검색 전용 입력 필드가 기술된 경우. 돋보기 아이콘 + 클리어(X) 버튼 포함.\n\n[구분]\nsearch-field vs autocomplete: 검색 입력만(엔터로 검색 실행) → search-field. 입력 시 실시간 드롭다운 후보 + 선택 → autocomplete\nsearch-field vs text-field: 검색 전용(돋보기 아이콘, 검색 실행) → search-field. 일반 텍스트 입력 → text-field\n\n[size]\nmedium, small (responsive)"
+  },
+  "segmented-control": {
+    "group": "selection-and-input",
+    "description": "옵션들을 수평으로 나열한 버튼 그룹으로 한 번에 하나의 옵션만 선택합니다. 선택된 항목은 시각적으로 강조 되는 형태의 구조로 같은 콘텐츠 영역 내에서 보기 방식이나 필터를 변경할 때 사용됩니다.",
+    "anatomy": "Segment, Label, Container",
+    "states": "Active, Inactive, Hovered, Focused, Pressed, Disabled",
+    "do": "2~5개의 옵션 중 하나를 선택할 때 사용한다\n동일한 유형의 옵션을 나열한다\n선택 상태를 시각적으로 명확히 표시한다\n짧은 라벨을 사용한다",
+    "donts": "6개 이상의 옵션에 사용하지 않는다 (→ tab/category 사용)\n콘텐츠 패널 전환에 사용하지 않는다 (→ tab 사용)\n긴 라벨을 사용하지 않는다\n다중 선택에 사용하지 않는다",
+    "rules": "[맵핑 트리거]\n세그먼티드컨트롤, 버튼그룹선택, 뷰모드전환, 토글버튼그룹\n\n[사용 시점]\n정책서에서 \"리스트뷰/그리드뷰 전환\", \"일간/주간/월간 전환\", \"2~5개 옵션 중 하나 선택(버튼 그룹)\" 등 고정 폭 버튼 그룹으로 값/뷰를 전환하는 UI가 기술된 경우.\n\n[구분]\nsegmented-control vs tab: 값 선택/뷰 모드 전환(패널 교체 아님) → segmented-control. 콘텐츠 패널 전환 → tab\nsegmented-control vs category: 고정 폭 버튼 그룹(2~5개) → segmented-control. 스크롤 가능한 Chip 나열 → category\nsegmented-control vs radio: 버튼 그룹 UI → segmented-control. 라디오 컨트롤 UI → radio\n\n[variant]\nsolid, outlined\n\n[size]\nlarge, medium, small (responsive)"
+  },
+  "select": {
+    "group": "selection-and-input",
+    "description": "사용자가 미리 정의된 옵션 목록 중 하나 혹은 하나 이상의 항목을 선택할 수 있는 입력 요소입니다.",
+    "anatomy": "Heading, Required badge, Leading icon, Dropdown icon, Placeholder, Description, Field",
+    "states": "Enabled, Hovered, Focused, Filled, Open, Invalid, Disabled, Read-only",
+    "do": "선택지가 5개 이상이거나 공간이 제한된 경우 사용합니다.\nOptionGroup으로 옵션을 그룹핑할 수 있습니다.",
+    "donts": "선택지가 2~3개인 경우 radio-group을 사용합니다.",
+    "rules": "[맵핑 트리거]\n셀렉트, 드롭다운선택, 목록선택, 콤보박스\n\n[사용 시점]\n정책서에서 \"드롭다운에서 선택\", \"5개 이상 옵션 중 선택\", \"~을(를) 선택하세요\" 등 미리 정의된 고정 옵션 리스트에서 선택하는 폼 요소가 기술된 경우.\n\n[구분]\nselect vs radio: 선택지 5개 이상(드롭다운에 숨겨짐) → select. 선택지 2~4개(화면에 모두 표시) → radio\nselect vs autocomplete: 고정 리스트에서 선택 → select. 타이핑으로 검색/필터링+선택 → autocomplete\nselect vs menu: 폼 값 선택(제출용) → select. 액션 실행 메뉴(수정, 삭제 등) → menu\nselect vs filter-button: 폼 내 드롭다운 선택 → select. 필터 전용 시각 버튼 → filter-button\n\nstates: invalid | disabled | open\n단일 선택(Select) 또는 다중 선택(SelectMultiple)\nOption에 leadingContent, trailingContent 조합 가능\nwidth, height 반응형 지원"
+  },
+  "slider": {
+    "group": "selection-and-input",
+    "description": "사용자가 특정 범위 내에서 값을 선택할 수 있게 해주는 입력 요소입니다. 드래그나 클릭을 통해 연속적인 값이나 단계별 값을 직관적으로 조정할 수 있습니다.",
+    "anatomy": "Thumb, Heading, Track, Value",
+    "states": "Enabled, Disabled, Hovered, Focused, Pressed",
+    "do": "값의 범위가 연속적이고 정확한 수치보다 대략적인 조절이 중요할 때 사용합니다.",
+    "donts": "정확한 숫자 입력이 필요하면 text-field를 사용합니다.",
+    "rules": "[맵핑 트리거]\n슬라이더, 범위조절, 값조절바, 금액범위조절\n\n[사용 시점]\n정책서에서 \"가격 범위를 슬라이더로 조절\", \"볼륨/밝기 조절\", \"최소~최대 범위 설정\" 등 드래그로 연속적인 값을 조절하는 UI가 기술된 경우.\n\n[구분]\nslider vs text-field: 대략적 범위 조절(드래그) → slider. 정확한 숫자 직접 입력 → text-field\nslider vs progress-indicator: 사용자가 직접 값을 조절 → slider. 시스템이 진행률을 표시(읽기 전용) → progress-indicator\n\nstates: disabled\n멀티 썸 지원 (범위 선택)"
+  },
+  "switch": {
+    "group": "selection-and-input",
+    "description": "선택된 항목을 시각적으로 강조 되는 형태의 구조로 같은 콘텐츠 영역 내에서 보기 방식이나 필터를 변경할 때 사용될 수 있습니다.",
+    "anatomy": "Thumb, Container",
+    "states": "Enabled, Disabled, Hovered, Focused, Pressed, On, Off",
+    "do": "변경이 즉시 적용되는 설정에 사용합니다.",
+    "donts": "폼 제출 후 적용되는 선택에는 checkbox를 사용합니다.",
+    "rules": "[맵핑 트리거]\n스위치, 토글, 켜기끄기, ON/OFF, 알림설정토글, 활성비활성\n\n[사용 시점]\n정책서에서 \"알림 ON/OFF\", \"기능 활성화/비활성화\", \"설정을 즉시 켜기/끄기\" 등 토글 시 즉시 적용되는 ON/OFF 스위치가 기술된 경우.\n\n[구분]\nswitch vs checkbox: 변경 즉시 적용(토글 ON/OFF) → switch. 폼 제출 후 적용 → checkbox\nswitch vs radio: ON/OFF 두 상태 토글 → switch. 여러 옵션 중 하나 선택 → radio\nswitch vs segmented-control: 단일 ON/OFF → switch. 2개 이상 옵션 전환 → segmented-control\n\nsize: small | medium (반응형)\nstates: checked | disabled | required"
+  },
+  "text-area": {
+    "group": "selection-and-input",
+    "description": "필드 내부에 2줄 이상의 텍스트를 입력할 때 사용하며 Heading, Placeholder, Description등의 요소를 활용하여 사용자가 입력할 내용의 형식을 보다 명확하게 안내합니다.",
+    "anatomy": "Heading, Placeholder, Leading content, Description, Required badge, Field, Trailing content",
+    "states": "Enabled, Hovered, Focused, Filled, Invalid, Disabled, Read-only",
+    "do": "예상 입력 길이에 맞는 초기 높이를 설정합니다.\n글자 수 제한이 있으면 카운터를 표시합니다.",
+    "donts": "짧은 단일 값 입력에 사용하지 않습니다(text-field 사용).",
+    "rules": "[맵핑 트리거]\n텍스트영역, 의견입력란, 메모입력, 상세내용작성란, 사유입력란, 긴텍스트입력\n\n[사용 시점]\n정책서에서 \"의견을 입력하세요\", \"메모/사유를 작성\", \"상세 내용 기술\" 등 2줄 이상의 긴 텍스트 입력이 필요한 UI가 기술된 경우.\n\n[구분]\ntext-area vs text-field: 여러 줄 텍스트 입력(의견, 메모, 상세 설명) → text-area. 단일 줄 입력(이름, 번호, 이메일) → text-field\ntext-area vs select: 자유 텍스트 작성 → text-area. 미리 정의된 옵션 선택 → select\n\nstates: invalid | disabled\nmaxLength, maxRows, minRows 설정 가능\nContent variant: button | characterCounter | badge | chip | icon | icon-button"
+  },
+  "text-field": {
+    "group": "selection-and-input",
+    "description": "일정 높이의 필드 안에 한 줄 이하의 값을 입력할 수 있는 컴포넌트로 Heading, Placeholder, Description 등의 요소를 활용하여 사용자가 입력할 내용의 형식을 보다 명확하게 안내합니다.",
+    "anatomy": "Heading, Placeholder, Description, Leading icon, Field, Required badge, Trailing contents, Trailing button",
+    "states": "Enabled, Hovered, Focused, Filled, Invalid, Positive, Disabled, Read-only",
+    "do": "입력 목적을 명확히 알 수 있는 placeholder를 사용합니다.\n유효성 검사 결과를 즉시 피드백합니다.",
+    "donts": "여러 행의 텍스트 입력에 사용하지 않습니다(text-area 사용).",
+    "rules": "[맵핑 트리거]\n입력필드, 이름입력, 번호입력, 이메일입력, 텍스트입력, 비밀번호입력\n\n[사용 시점]\n정책서에서 \"이름을 입력하세요\", \"전화번호 입력\", \"이메일 입력\" 등 한 줄의 짧은 텍스트/숫자 입력이 필요한 UI가 기술된 경우.\n\n[구분]\ntext-field vs text-area: 단일 줄 입력(이름, 번호, 이메일) → text-field. 여러 줄 입력(의견, 메모) → text-area\ntext-field vs search-field: 일반 텍스트 입력 → text-field. 검색 전용(돋보기 아이콘, 검색 실행) → search-field\ntext-field vs select: 자유 텍스트 직접 입력 → text-field. 미리 정의된 목록에서 선택 → select\ntext-field vs date-picker: 자유 텍스트 입력 → text-field. 달력 UI로 날짜 선택 → date-picker\n\nstates: invalid | positive | disabled\nContent variant: text | timer | badge | icon | icon-button | text-button\nButton variant: normal | assistive\nwidth, height 반응형 지원"
+  },
+  "time-picker": {
+    "group": "selection-and-input",
+    "description": "사용자가 특정 시간 및 시간의 범위를 지정 및 선택할 수 있도록 도움을 주는 요소입니다.",
+    "anatomy": "AM/PM, Hours, Minutes, Seconds, Current time, Button to confirm time",
+    "states": "Enabled, Hovered, Focused, Open, Selected, Invalid, Disabled",
+    "do": "시간 입력이 필요한 폼에 사용한다\n적절한 format을 설정한다 (HH:mm, hh:mm a 등)\nminTime/maxTime로 선택 범위를 제한한다\nactionArea로 확인/취소를 제공한다",
+    "donts": "날짜 선택에 사용하지 않는다 (→ date-picker 사용)\n직접 타이핑만으로 입력하게 하지 않는다\n드롭다운이 화면을 벗어나지 않게 한다\n초(외) 선택이 필요없는 경우 views에서 제외한다",
+    "rules": "[맵핑 트리거]\n시간선택, 시간입력, 시간피커, 예약시간선택, 시간지정\n\n[사용 시점]\n정책서에서 \"예약 시간 선택\", \"시간을 입력하세요\", \"시/분 선택\" 등 시간 전용 UI를 통한 시간 선택이 기술된 경우.\n\n[구분]\ntime-picker vs date-picker: 시간(시/분) 선택 → time-picker. 날짜(년/월/일) 선택 → date-picker\ntime-picker vs select: 시간 전용 UI(AM/PM, 시, 분 휠) → time-picker. 일반 드롭다운 선택 → select\ntime-picker vs text-field: 시간 전용 피커 UI → time-picker. 자유 텍스트 입력 → text-field"
+  }
+}

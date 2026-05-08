@@ -1,0 +1,19 @@
+# Environment variables
+.env
+
+# Dependencies
+node_modules/
+
+# System files
+.DS_Store
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code local settings (contains machine-specific absolute paths)
+.claude/settings.local.json
+
+# Policy documents (internal company docs)
+policy/

@@ -25,6 +25,7 @@ const MBR_DIR = path.join(ROOT, 'storyboard', 'MBR');
 const ORGANISM_DIR = path.join(MBR_DIR, 'organism');
 const SPECS_DIR = path.join(MBR_DIR, 'specs-input');
 const HTML_FILE = path.join(MBR_DIR, 'MBR-storyboard-mockup.html');
+const POLICY_FILE = path.join(ROOT, '정책서-US-MBR-CS-001-회원 가입.md');
 const PORT = process.env.PORT || 3001;
 
 // ── SSE clients ──────────────────────────────────────────────────────────────
@@ -51,6 +52,29 @@ function watchFiles() {
     });
   }
   console.log(`[watch] Watching: ${watchDirs.map(d => path.relative(ROOT, d)).join(', ')}`);
+}
+
+// ── Policy items parser ───────────────────────────────────────────────────────
+function parsePolicyItems() {
+  if (!fs.existsSync(POLICY_FILE)) return {};
+  const text = fs.readFileSync(POLICY_FILE, 'utf8');
+  const items = {};
+  let currentPG = null;
+
+  for (const line of text.split('\n')) {
+    const pgMatch = line.match(/정책_ID:\s*(PG-\S+)/);
+    if (pgMatch) { currentPG = pgMatch[1].trim(); continue; }
+
+    const pgHeaderMatch = line.match(/####\s*Policy Group:\s*(PG-\S+)/);
+    if (pgHeaderMatch) { currentPG = pgHeaderMatch[1].trim(); continue; }
+
+    const polMatch = line.match(/\|\s*(POL-[A-Z0-9-]+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/);
+    if (polMatch) {
+      const id = polMatch[1].trim();
+      items[id] = { id, title: polMatch[2].trim(), content: polMatch[3].trim(), policyGroup: currentPG };
+    }
+  }
+  return items;
 }
 
 // ── Data loading ──────────────────────────────────────────────────────────────
@@ -114,6 +138,20 @@ const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.writeHead(200);
     res.end(html);
+    return;
+  }
+
+  // GET /api/policy-items → parsed policy items from source MD
+  if (req.method === 'GET' && url.pathname === '/api/policy-items') {
+    try {
+      const items = parsePolicyItems();
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.writeHead(200);
+      res.end(JSON.stringify(items));
+    } catch (err) {
+      console.error('[api/policy-items]', err);
+      res.writeHead(500); res.end(JSON.stringify({ error: err.message }));
+    }
     return;
   }
 

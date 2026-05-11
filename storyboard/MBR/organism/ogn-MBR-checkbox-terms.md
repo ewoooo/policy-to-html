@@ -5,6 +5,9 @@
 컴포넌트_설명: 필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역
 관련_정책서: PG-MBR-TERM-001, PG-MBR-TERM-003, PG-MBR-TERM-002
 연관_설계서: NOVA-MBR-PG-001-0, NOVA-DORM-PG-003-0
+사용된_화면: NOVA-MBR-PG-001-0, NOVA-DORM-PG-003-0
+관련_정책_그룹: PG-MBR-TERM (약관 동의)
+관련_기능: FN-MBR-COM-003
 배포일: 2026-05-11
 배포자: hkylee
 현재_버전: 1.0.0
@@ -20,6 +23,9 @@
 | 영역 레이아웃 | vertical |
 | 노출 조건 | 항상 |
 | 노출 케이스 | 기본: 약관 목록 표시, 전체동의 체크박스 미선택 상태<br>error: 약관 버전 불일치 / 동의 저장 실패 시 오류 안내 노출<br>blocked: 필수 약관 미동의 시 다음 버튼 disabled 유지 |
+| 사용된 화면 | NOVA-MBR-PG-001-0 약관 동의, NOVA-DORM-PG-003-0 약관 재동의 |
+| 관련 정책 그룹 | PG-MBR-TERM 약관 동의 — PG-MBR-TERM-001, PG-MBR-TERM-002, PG-MBR-TERM-003 |
+| 관련 기능 | FN-MBR-COM-003 약관 동의 오류 |
 
 ## 상태 시나리오
 

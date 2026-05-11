@@ -5,6 +5,9 @@
 컴포넌트_설명: 가입 완료 메시지, 일러스트, 홈 이동 CTA로 구성된 완료 화면 영역
 관련_정책서: PG-MBR-SESS-001, PG-MBR-PROF-001
 연관_설계서: NOVA-MBR-PG-005-0
+사용된_화면: NOVA-MBR-PG-005-0
+관련_정책_그룹: PG-MBR-SESS (세션 관리), PG-MBR-PROF (프로필)
+관련_기능: FN-MBR-JOIN-005, FN-MBR-COM-006
 배포일: 2026-05-11
 배포자: hkylee
 현재_버전: 1.0.0
@@ -20,6 +23,9 @@
 | 영역 레이아웃 | vertical |
 | 노출 조건 | 항상 |
 | 노출 케이스 | 기본: 가입 완료 일러스트 및 환영 메시지 표시, 홈 이동 CTA 활성<br>error: 세션 전환 실패 시 재로그인 안내 메시지 노출 |
+| 사용된 화면 | NOVA-MBR-PG-005-0 가입 완료 |
+| 관련 정책 그룹 | PG-MBR-SESS 세션 관리 — PG-MBR-SESS-001 / PG-MBR-PROF 프로필 — PG-MBR-PROF-001 |
+| 관련 기능 | FN-MBR-JOIN-005 가입 알림 실패 / FN-MBR-COM-006 세션 오류 |
 
 ## 상태 시나리오
 

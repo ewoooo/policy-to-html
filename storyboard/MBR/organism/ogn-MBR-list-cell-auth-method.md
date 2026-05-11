@@ -5,6 +5,9 @@
 컴포넌트_설명: 휴대폰/PASS/공동인증서 중 인증수단을 선택하고 인증번호를 입력·검증하는 영역
 관련_정책서: PG-MBR-AUTH-001, PG-MBR-AUTH-002, PG-MBR-AUTH-003, PG-MBR-AUTH-004, PG-MBR-AUTH-005, PG-MBR-AUTH-006
 연관_설계서: NOVA-MBR-PG-003-0, NOVA-DORM-PG-002-0
+사용된_화면: NOVA-MBR-PG-003-0, NOVA-DORM-PG-002-0
+관련_정책_그룹: PG-MBR-AUTH (본인인증)
+관련_기능: FN-MBR-COM-002
 배포일: 2026-05-11
 배포자: hkylee
 현재_버전: 1.0.0
@@ -20,6 +23,9 @@
 | 영역 레이아웃 | vertical |
 | 노출 조건 | 항상 |
 | 노출 케이스 | 기본: 인증수단 선택 목록 표시, 인증번호 입력 영역 비활성<br>error: 인증번호 불일치 / 시간 초과 시 오류 안내 및 잔여 횟수 표시<br>blocked: 최대 실패 5회 초과 시 인증 제한 안내, 버튼 disabled, 10분 타이머 시작 |
+| 사용된 화면 | NOVA-MBR-PG-003-0 본인인증, NOVA-DORM-PG-002-0 본인인증 (휴면 해제) |
+| 관련 정책 그룹 | PG-MBR-AUTH 본인인증 — PG-MBR-AUTH-001~006 |
+| 관련 기능 | FN-MBR-COM-002 인증번호 발급·검증 오류 |
 
 ## 상태 시나리오
 

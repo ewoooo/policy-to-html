@@ -209,6 +209,19 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Serve static assets from MDS/ (css, js)
+  const MIME = { '.css': 'text/css', '.js': 'application/javascript' };
+  const ext = path.extname(url.pathname);
+  if (req.method === 'GET' && MIME[ext]) {
+    const filePath = path.join(ROOT, 'MDS', path.basename(url.pathname));
+    if (fs.existsSync(filePath)) {
+      res.setHeader('Content-Type', MIME[ext] + '; charset=utf-8');
+      res.writeHead(200);
+      res.end(fs.readFileSync(filePath, 'utf8'));
+      return;
+    }
+  }
+
   // GET /api/tree → file listing + frontmatter
   if (req.method === 'GET' && url.pathname === '/api/tree') {
     try {

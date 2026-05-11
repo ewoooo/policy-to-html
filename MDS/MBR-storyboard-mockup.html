@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOVA MBR — 회원가입 스토리보드</title>
+<title>NOVA MBR — 회원가입 + 휴면해제 스토리보드</title>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <style>
 :root {
@@ -248,6 +248,9 @@ body {
   white-space: nowrap;
 }
 .server-chip.none { color: var(--text-muted); font-style: italic; }
+.server-chip.type  { background: rgba(91,124,246,0.15); color: #7b9cf8; border-color: rgba(91,124,246,0.3); }
+.server-chip.order { background: rgba(34,197,94,0.12);  color: #4ade80; border-color: rgba(34,197,94,0.25); }
+.server-chip.count { background: rgba(245,158,11,0.12); color: #fbbf24; border-color: rgba(245,158,11,0.25); }
 
 .count-badge {
   font-size: 11px;
@@ -259,31 +262,6 @@ body {
 .count-badge.cond { background: rgba(245,158,11,0.15); color: #fbbf24; }
 .count-badge.fixed { background: rgba(148,163,184,0.1); color: var(--text-sub); }
 
-/* ASCII Sketch */
-.sketch-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-size: 11px;
-  color: var(--text-muted);
-  margin-bottom: 8px;
-  user-select: none;
-}
-.sketch-toggle:hover { color: var(--text-sub); }
-.sketch-box {
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 16px;
-  font-family: monospace;
-  font-size: 12px;
-  color: #7b9cf8;
-  line-height: 1.5;
-  overflow-x: auto;
-  display: none;
-}
-.sketch-box.open { display: block; }
 
 /* ── View 3: Organism SB ── */
 .ogn-header-card {
@@ -355,10 +333,10 @@ body {
   font-size: 12px;
 }
 .state-table tr:last-child td { border-bottom: none; }
-.state-table tr.s-default td:first-child { border-left: 3px solid #475569; }
-.state-table tr.s-loading td:first-child { border-left: 3px solid #38bdf8; }
-.state-table tr.s-error td:first-child { border-left: 3px solid #ef4444; }
-.state-table tr.s-blocked td:first-child { border-left: 3px solid #f59e0b; }
+.state-table tr.s-default td:first-child { border-left: 3px solid var(--text-muted); }
+.state-table tr.s-loading td:first-child { border-left: 3px solid var(--info); }
+.state-table tr.s-error td:first-child { border-left: 3px solid var(--error); }
+.state-table tr.s-blocked td:first-child { border-left: 3px solid var(--warning); }
 .state-table td.state-name { font-weight: 700; color: var(--text); white-space: nowrap; }
 .state-table td.action-cell { font-family: monospace; font-size: 11px; color: var(--accent); }
 
@@ -603,24 +581,19 @@ body {
 .ui-cond { display: none; }
 .ui-cond.show { display: block; }
 
-/* Toggle row */
-.toggle-row {
-  display: flex; align-items: center; gap: 9px; margin-bottom: 8px;
-  padding: 8px 12px; background: var(--surface); border-radius: 8px; border: 1px solid var(--border);
-  width: 320px;
+/* Screen case tabs */
+.sc-case-tabs {
+  display: flex; gap: 5px; flex-wrap: wrap;
+  width: 320px; margin-bottom: 8px;
 }
-.toggle-lbl { font-size: 11px; color: var(--text-sub); flex: 1; }
-.toggle-sw {
-  width: 34px; height: 19px; background: var(--border2); border-radius: 10px;
-  position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+.sc-case-tab {
+  font-size: 10px; font-weight: 600; padding: 4px 10px;
+  border-radius: 6px; border: 1.5px solid var(--border);
+  cursor: pointer; transition: all 0.12s; white-space: nowrap;
+  color: var(--text-sub); background: var(--surface);
 }
-.toggle-sw.on { background: var(--accent); }
-.toggle-sw::after {
-  content: ''; position: absolute; width: 13px; height: 13px;
-  background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: left 0.2s;
-}
-.toggle-sw.on::after { left: 18px; }
-.toggle-val { font-size: 10px; font-weight: 700; color: var(--text-muted); min-width: 22px; }
+.sc-case-tab:hover { background: var(--surface2); }
+.sc-case-tab.active { color: #fff; }
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -774,6 +747,43 @@ body {
 }
 .server-badge.live { background: rgba(34,197,94,0.12); color: #4ade80; }
 .server-badge.offline { background: rgba(148,163,184,0.12); color: var(--text-muted); }
+
+/* ── Screen States Bar ── */
+.screen-states-bar {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  padding: 10px 14px; background: var(--surface2);
+  border-radius: 10px; margin-bottom: 0; border: 1px solid var(--border);
+}
+.screen-state-tab {
+  font-size: 11px; font-weight: 600; padding: 5px 12px;
+  border-radius: 20px; border: 1.5px solid var(--border);
+  cursor: pointer; transition: all 0.15s;
+  color: var(--text-sub); background: var(--surface);
+  white-space: nowrap;
+}
+.screen-state-tab:hover { background: var(--surface3); }
+.screen-state-tab.active.s-default { background:rgba(148,163,184,0.2); color:#e2e8f0; border-color:#94a3b8; }
+.screen-state-tab.active.s-error   { background:rgba(239,68,68,0.2);   color:#f87171; border-color:#ef4444; }
+.screen-state-tab.active.s-blocked { background:rgba(245,158,11,0.2);  color:#fbbf24; border-color:#f59e0b; }
+.screen-state-tab.active.s-warning { background:rgba(251,146,60,0.2);  color:#fb923c; border-color:#f97316; }
+.state-action-hint { font-size:10px; color:var(--text-muted); font-style:italic; margin-left:3px; }
+.fn-state-ref {
+  font-family:monospace; font-size:10px; color:#fbbf24;
+  background:rgba(245,158,11,0.1); padding:2px 7px; border-radius:4px;
+  border:1px solid rgba(245,158,11,0.2); margin-left:6px;
+}
+
+/* ── Dynamic Toggle ── */
+.dynamic-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; padding: 4px 10px;
+  border-radius: 6px; cursor: pointer; border: 1.5px solid var(--border);
+  background: var(--surface2); color: var(--text-muted);
+  transition: all 0.15s; user-select: none; margin-left: 8px;
+}
+.dynamic-toggle.on { border-color: var(--accent); background:rgba(91,124,246,0.12); color:var(--accent); }
+.dynamic-toggle-dot { width:6px; height:6px; border-radius:50%; background:currentColor; flex-shrink:0; }
+#screen-sections-body.dynamic-dim tr.dyn-row { opacity:0.5; transition:opacity 0.2s; }
 </style>
 </head>
 <body>
@@ -792,28 +802,46 @@ body {
 <!-- ═══ VIEW 1: FLOW ═══ -->
 <div class="view active" id="view-flow">
   <div class="flow-header">
-    <div class="view-title">회원가입 화면 흐름</div>
-    <div class="view-sub">NOVA-MBR 모듈 · PG 화면 4개 · Organism 21개 · v1.0.0</div>
+    <div class="view-title">회원가입 + 휴면 해제 화면 흐름</div>
+    <div class="view-sub">NOVA-MBR 모듈 · PG 화면 8개 · Organism 10개 · v1.0.0</div>
   </div>
 
   <div class="mermaid-wrap">
     <div class="mermaid">
 flowchart LR
-  PG001["📋 PG-001\n약관 동의"]:::screen
-  PG002["👤 PG-002\n개인정보 입력"]:::screen
-  PG003["🔐 PG-003\n본인인증"]:::screen
-  PG005["✅ PG-005\n가입 완료"]:::screen
-  GUARD(["⚖️ 법정대리인\n동의 요청"]):::cond
-  BLOCK(["⚠️ 가입 진입\n분기 안내"]):::cond
+  subgraph CS001["US-MBR-CS-001 회원가입"]
+    PG001["📋 PG-001\n약관 동의"]:::screen
+    PG002["👤 PG-002\n개인정보 입력"]:::screen
+    PG003["🔐 PG-003\n본인인증"]:::screen
+    PG005["✅ PG-005\n가입 완료"]:::screen
+    GUARD(["⚖️ 법정대리인\n동의 요청"]):::cond
+    BLOCK(["⚠️ 가입 진입\n분기 안내"]):::cond
 
-  PG001 -->|"필수 약관 동의"| PG002
-  PG001 -.->|"만 14세 미만"| GUARD
-  GUARD -.->|"동의 완료"| PG002
-  PG002 -->|"정보 입력 완료"| PG003
-  PG002 -.->|"진입 제한 사유"| BLOCK
-  PG003 -->|"인증 완료"| PG005
+    PG001 -->|"필수 약관 동의"| PG002
+    PG001 -.->|"만 14세 미만"| GUARD
+    GUARD -.->|"동의 완료"| PG002
+    PG002 -->|"정보 입력 완료"| PG003
+    PG002 -.->|"진입 제한 사유"| BLOCK
+    PG003 -->|"인증 완료"| PG005
+  end
+
+  subgraph CS002["US-MBR-CS-002 휴면 해제"]
+    DORM001["🔒 DORM-001\n로그인+휴면 감지"]:::dormscreen
+    DORM002["🔐 DORM-002\n본인인증"]:::dormscreen
+    DORM003["📋 DORM-003\n약관 재동의"]:::dormscreen
+    DORM004["✅ DORM-004\n휴면 해제 완료"]:::dormscreen
+    DORMBLOCK(["🚫 해제 불가\n안내"]):::cond
+
+    DORM001 -->|"휴면 해제 시작"| DORM002
+    DORM001 -.->|"해제 불가 상태"| DORMBLOCK
+    DORM002 -->|"본인인증 완료"| DORM003
+    DORM003 -->|"약관 재동의 완료"| DORM004
+  end
+
+  PG002 -.->|"휴면 회원 감지"| DORM001
 
   classDef screen fill:#1c1f30,stroke:#5b7cf6,stroke-width:2px,color:#e2e8f0
+  classDef dormscreen fill:#1c1f30,stroke:#f59e0b,stroke-width:2px,color:#e2e8f0
   classDef cond fill:#1c1f30,stroke:#f59e0b,stroke-width:1.5px,color:#fbbf24,stroke-dasharray:4
     </div>
   </div>
@@ -991,8 +1019,143 @@ flowchart LR
       </div>
     </div>
 
-  </div><!-- /mini phones -->
+  </div><!-- /mini phones MBR -->
 
+  <div style="font-size:11px;color:var(--text-muted);margin:24px 0 8px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">US-MBR-CS-002 · 휴면 해제 화면</div>
+  <div style="display:flex; gap:24px; flex-wrap:wrap; justify-content:center; margin-bottom:32px;">
+
+    <!-- DORM-001 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('dorm001')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-DORM-PG-001-0 · 로그인+휴면 감지</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s; border:1px solid #f59e0b;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">휴면 해제</span>
+          </div>
+          <div style="padding:8px;">
+            <div style="background:#fffbeb;border-radius:7px;border:1px solid #fde68a;padding:8px 10px;margin-bottom:8px;">
+              <div style="font-size:8px;font-weight:700;color:#92400e;margin-bottom:3px;">⚠ 휴면 상태입니다.</div>
+              <div style="font-size:7px;color:#78350f;line-height:1.4;">본인인증 후 이용 가능합니다.<br>휴면 전환일: YYYY.MM.DD</div>
+            </div>
+            <div style="font-size:7px;color:#64748b;line-height:1.5;padding:0 2px;margin-bottom:10px;">복원 가능 데이터: 회원정보, 설정 등</div>
+          </div>
+          <div style="padding:6px 8px;">
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:#fff;font-weight:700;">휴면 해제 시작</div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+    <!-- DORM-002 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('dorm002')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-DORM-PG-002-0 · 본인인증</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s; border:1px solid #f59e0b;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">본인인증</span>
+          </div>
+          <div style="padding:8px;">
+            <div style="background:#fff;border-radius:7px;border:1px solid #e8eaf6;overflow:hidden;margin-bottom:8px;">
+              <div style="padding:7px 8px;background:#f0f4ff;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:50%;border:2px solid #5b7cf6;display:flex;align-items:center;justify-content:center;"><div style="width:5px;height:5px;background:#5b7cf6;border-radius:50%;"></div></div>
+                <span style="font-size:8px;font-weight:600;color:#1a1a2e;">📱 휴대폰 인증</span>
+              </div>
+              <div style="padding:7px 8px;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:50%;border:1.5px solid #cbd5e1;"></div>
+                <span style="font-size:8px;color:#64748b;">🔑 PASS 인증</span>
+              </div>
+              <div style="padding:7px 8px;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:50%;border:1.5px solid #cbd5e1;"></div>
+                <span style="font-size:8px;color:#64748b;">📄 공동인증서</span>
+              </div>
+            </div>
+            <div style="background:#fff;border-radius:6px;border:1px solid #e8eaf6;padding:6px 8px;">
+              <div style="font-size:7px;color:#64748b;margin-bottom:4px;">인증번호 6자리</div>
+              <div style="display:flex;gap:4px;align-items:center;margin-bottom:5px;">
+                <div style="background:#f0f4ff;border:1px solid #5b7cf6;border-radius:5px;padding:5px 6px;flex:1;font-size:7px;color:#94a3b8;">——————</div>
+                <span style="font-size:7px;color:#ef4444;font-weight:700;">02:47</span>
+              </div>
+              <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:5px;padding:5px;text-align:center;font-size:7px;color:#fff;font-weight:700;">인증 완료</div>
+            </div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+    <!-- DORM-003 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('dorm003')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-DORM-PG-003-0 · 약관 재동의</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s; border:1px solid #f59e0b;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">약관 재동의</span>
+          </div>
+          <div style="padding:8px;">
+            <div style="background:#fff;border-radius:7px;border:1px solid #e8eaf6;overflow:hidden;">
+              <div style="padding:7px 8px;background:#f0f4ff;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:12px;height:12px;border-radius:3px;background:#5b7cf6;display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;">—</div>
+                <span style="font-size:8px;font-weight:700;color:#1a1a2e;">전체 동의</span>
+              </div>
+              <div style="padding:6px 8px;border-bottom:1px solid #f0f0f8;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:3px;background:#5b7cf6;font-size:6px;color:#fff;display:flex;align-items:center;justify-content:center;">✓</div>
+                <span style="font-size:8px;color:#1a1a2e;flex:1;">개인정보 수집·이용</span>
+                <span style="font-size:6px;background:#fee2e2;color:#dc2626;padding:1px 3px;border-radius:2px;font-weight:600;">필수</span>
+                <span style="color:#94a3b8;font-size:9px;">›</span>
+              </div>
+              <div style="padding:6px 8px;display:flex;gap:5px;align-items:center;">
+                <div style="width:10px;height:10px;border-radius:3px;border:1.5px solid #cbd5e1;"></div>
+                <span style="font-size:8px;color:#1a1a2e;flex:1;">맞춤형 혜택 제공</span>
+                <span style="font-size:6px;background:#f0f9ff;color:#0284c7;padding:1px 3px;border-radius:2px;font-weight:600;">선택</span>
+                <span style="color:#94a3b8;font-size:9px;">›</span>
+              </div>
+            </div>
+          </div>
+          <div style="padding:6px 8px;">
+            <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:#fff;font-weight:700;">동의 완료</div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+    <!-- DORM-004 -->
+    <div style="text-align:center; cursor:pointer;" onclick="goScreen('dorm004')">
+      <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px; font-family:monospace;">NOVA-DORM-PG-004-0 · 휴면 해제 완료</div>
+      <div style="width:180px; background:#fff; border-radius:28px; box-shadow:0 0 0 7px #1a1d2e,0 0 0 9px #252940,0 20px 40px rgba(0,0,0,0.5); overflow:hidden; transition:transform 0.2s; border:1px solid #f59e0b;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:60px;height:11px;background:#0d0f1a;border-radius:0 0 9px 9px;"></div></div>
+        <div style="background:#f8f9ff; min-height:330px; display:flex; flex-direction:column;">
+          <div style="background:#fff;display:flex;justify-content:space-between;padding:4px 12px;font-size:7px;color:#1a1a2e;font-weight:600;">9:41<span>●●●</span></div>
+          <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:6px 10px;gap:7px;">
+            <span style="font-size:16px;color:#5b7cf6;line-height:1;">‹</span>
+            <span style="font-size:11px;font-weight:700;color:#1a1a2e;">휴면 해제 완료</span>
+          </div>
+          <div style="padding:16px 8px 8px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; flex:1;">
+            <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#fef9c3,#fde68a);display:flex;align-items:center;justify-content:center;font-size:26px;">🔓</div>
+            <div style="font-size:10px;font-weight:800;color:#1a1a2e;">휴면 해제가 완료되었습니다!</div>
+            <div style="font-size:8px;color:#64748b;line-height:1.5;">지금부터 서비스를 이용할 수 있습니다.<br>해제 일시: YYYY.MM.DD HH:MM</div>
+          </div>
+          <div style="padding:6px 8px;">
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:#fff;font-weight:700;">홈으로 이동</div>
+          </div>
+        </div>
+        <div style="background:#1a1d2e;height:18px;display:flex;justify-content:center;align-items:center;"><div style="width:50px;height:3px;background:#353b5e;border-radius:2px;"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /mini phones DORM -->
+
+  <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">US-MBR-CS-001 · 회원가입</div>
   <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">화면 목록</div>
   <div class="screen-cards">
     <div class="screen-card" onclick="goScreen('pg001')">
@@ -1040,6 +1203,54 @@ flowchart LR
       <div class="sc-arrow">›</div>
     </div>
   </div>
+
+  <div style="font-size:11px;color:var(--text-muted);margin:24px 0 12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">US-MBR-CS-002 · 휴면 해제</div>
+  <div class="screen-cards">
+    <div class="screen-card" onclick="goScreen('dorm001')" style="border-color:rgba(245,158,11,0.3);">
+      <div class="sc-id">NOVA-DORM-PG-001-0</div>
+      <div class="sc-name">로그인 + 휴면 감지</div>
+      <div class="sc-path">휴면 해제 > 로그인 + 휴면 감지</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">2 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+    <div class="screen-card" onclick="goScreen('dorm002')" style="border-color:rgba(245,158,11,0.3);">
+      <div class="sc-id">NOVA-DORM-PG-002-0</div>
+      <div class="sc-name">본인인증 (휴면 해제)</div>
+      <div class="sc-path">휴면 해제 > … > 본인인증</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">2 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+    <div class="screen-card" onclick="goScreen('dorm003')" style="border-color:rgba(245,158,11,0.3);">
+      <div class="sc-id">NOVA-DORM-PG-003-0</div>
+      <div class="sc-name">약관 재동의 (휴면 해제)</div>
+      <div class="sc-path">휴면 해제 > … > 약관 재동의</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">3 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+    <div class="screen-card" onclick="goScreen('dorm004')" style="border-color:rgba(245,158,11,0.3);">
+      <div class="sc-id">NOVA-DORM-PG-004-0</div>
+      <div class="sc-name">휴면 해제 완료</div>
+      <div class="sc-path">휴면 해제 > … > 휴면 해제 완료</div>
+      <div class="sc-meta">
+        <span class="sc-chip">PG</span>
+        <span class="sc-chip">v1.0.0</span>
+        <span class="sc-ogn-count">2 organisms</span>
+      </div>
+      <div class="sc-arrow">›</div>
+    </div>
+  </div>
 </div>
 
 <!-- ═══ VIEW 2: SCREEN SB ═══ -->
@@ -1077,201 +1288,490 @@ const POLICIES = {
     category: '약관',
     title: '필수 약관 목록',
     rule: '서비스 이용약관, 개인정보 처리방침은 필수 동의 항목. 미동의 시 가입 불가.',
-    refs: ['ogn-MBR-terms-agree'],
-    impl: [{ organism: 'ogn-MBR-terms-agree', component: 'checkbox-required-term', how: 'required 표시, 미동의 시 다음 비활성' }],
+    refs: ['ogn-MBR-checkbox-terms'],
+    impl: [{ organism: 'ogn-MBR-checkbox-terms', component: 'checkbox-required-term', how: 'required 표시, 미동의 시 다음 비활성' }],
     status: 'covered'
   },
   'POL-MBR-TERM-001-02': {
     category: '약관',
     title: '선택 약관 목록',
     rule: '마케팅 정보 수신 등 선택 동의 항목. 미동의 시에도 가입 가능.',
-    refs: ['ogn-MBR-terms-agree'],
-    impl: [{ organism: 'ogn-MBR-terms-agree', component: 'checkbox-optional-term', how: '선택 badge 표시, 미동의 가능' }],
+    refs: ['ogn-MBR-checkbox-terms'],
+    impl: [{ organism: 'ogn-MBR-checkbox-terms', component: 'checkbox-optional-term', how: '선택 badge 표시, 미동의 가능' }],
     status: 'covered'
   },
   'POL-MBR-TERM-001-06': {
     category: '약관',
     title: '필수 약관 미동의 시 진행 불가',
     rule: '필수 약관에 하나라도 미동의 상태면 다음 버튼 disabled 처리.',
-    refs: ['ogn-MBR-terms-agree', 'ogn-MBR-terms-cta'],
-    impl: [{ organism: 'ogn-MBR-terms-cta', component: 'action-area-next', how: 'disabled 상태 · blocked 시나리오 진입' }],
+    refs: ['ogn-MBR-checkbox-terms', 'ogn-MBR-action-area-terms'],
+    impl: [{ organism: 'ogn-MBR-action-area-terms', component: 'action-area-next', how: 'disabled 상태 · blocked 시나리오 진입' }],
     status: 'covered'
   },
   'POL-MBR-TERM-001-08': {
     category: '약관',
     title: '전체 동의 범위',
     rule: '전체 동의 체크박스는 필수+선택 약관 모두 포함.',
-    refs: ['ogn-MBR-terms-agree'],
-    impl: [{ organism: 'ogn-MBR-terms-agree', component: 'checkbox-all-terms', how: 'allTermsChecked: 필수+선택 모두 setState' }],
+    refs: ['ogn-MBR-checkbox-terms'],
+    impl: [{ organism: 'ogn-MBR-checkbox-terms', component: 'checkbox-all-terms', how: 'allTermsChecked: 필수+선택 모두 setState' }],
     status: 'covered'
   },
   'POL-MBR-TERM-002-01': {
     category: '법정대리인',
     title: '법정대리인 동의 대상',
     rule: '만 14세 미만 고객은 법정대리인 동의 필수.',
-    refs: ['ogn-MBR-legal-guardian-request'],
-    impl: [{ organism: 'ogn-MBR-legal-guardian-request', component: 'section-message-guardian-info', how: '만 14세 미만 조건부 섹션 노출' }],
+    refs: ['ogn-MBR-text-field-guardian-request'],
+    impl: [{ organism: 'ogn-MBR-text-field-guardian-request', component: 'section-message-guardian-info', how: '만 14세 미만 조건부 섹션 노출' }],
     status: 'covered'
   },
   'POL-MBR-TERM-002-05': {
     category: '법정대리인',
     title: '법정대리인 동의 유효시간',
     rule: '동의 요청 발송 후 24시간(86400초) 내 수락 필요. 만료 시 재요청.',
-    refs: ['ogn-MBR-legal-guardian-request'],
-    impl: [{ organism: 'ogn-MBR-legal-guardian-request', component: 'button-guardian-consent-request', how: 'timerDuration: 86400 파라미터' }],
+    refs: ['ogn-MBR-text-field-guardian-request'],
+    impl: [{ organism: 'ogn-MBR-text-field-guardian-request', component: 'button-guardian-consent-request', how: 'timerDuration: 86400 파라미터' }],
     status: 'covered'
   },
   'POL-MBR-INFO-002-03': {
     category: '회원정보',
     title: '아이디 형식',
     rule: '영문 + 숫자 조합만 허용.',
-    refs: ['ogn-MBR-member-info-form'],
-    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-user-id', how: '영숫자 regex 검증, 오류 시 section-message 노출' }],
+    refs: ['ogn-MBR-text-field-member-info'],
+    impl: [{ organism: 'ogn-MBR-text-field-member-info', component: 'text-field-user-id', how: '영숫자 regex 검증, 오류 시 section-message 노출' }],
     status: 'covered'
   },
   'POL-MBR-INFO-002-04': {
     category: '회원정보',
     title: '아이디 길이',
     rule: '최소 6자 ~ 최대 20자.',
-    refs: ['ogn-MBR-member-info-form'],
-    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-user-id', how: 'minLength:6, maxLength:20 검증' }],
+    refs: ['ogn-MBR-text-field-member-info'],
+    impl: [{ organism: 'ogn-MBR-text-field-member-info', component: 'text-field-user-id', how: 'minLength:6, maxLength:20 검증' }],
     status: 'covered'
   },
   'POL-MBR-INFO-002-05': {
     category: '회원정보',
     title: '비밀번호 길이',
     rule: '최소 10자 ~ 최대 20자.',
-    refs: ['ogn-MBR-member-info-form'],
-    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-password', how: 'minLength:10, maxLength:20 검증' }],
+    refs: ['ogn-MBR-text-field-member-info'],
+    impl: [{ organism: 'ogn-MBR-text-field-member-info', component: 'text-field-password', how: 'minLength:10, maxLength:20 검증' }],
     status: 'covered'
   },
   'POL-MBR-INFO-002-06': {
     category: '회원정보',
     title: '이메일 형식',
     rule: 'RFC 5322 이메일 형식 검증.',
-    refs: ['ogn-MBR-member-info-form'],
-    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-email', how: 'email 형식 regex 검증' }],
+    refs: ['ogn-MBR-text-field-member-info'],
+    impl: [{ organism: 'ogn-MBR-text-field-member-info', component: 'text-field-email', how: 'email 형식 regex 검증' }],
     status: 'covered'
   },
   'POL-MBR-INFO-002-08': {
     category: '회원정보',
     title: '휴대폰 형식',
     rule: '010-XXXX-XXXX 형식. 국내 번호만 허용.',
-    refs: ['ogn-MBR-member-info-form'],
-    impl: [{ organism: 'ogn-MBR-member-info-form', component: 'text-field-phone', how: '010 시작 휴대폰 번호 형식 검증' }],
+    refs: ['ogn-MBR-text-field-member-info'],
+    impl: [{ organism: 'ogn-MBR-text-field-member-info', component: 'text-field-phone', how: '010 시작 휴대폰 번호 형식 검증' }],
     status: 'covered'
   },
   'POL-MBR-ROUTE-001-02': {
     category: '가입 분기',
     title: '이미 가입된 회원 분기',
     rule: '동일 정보로 가입 시도 시 로그인 화면으로 안내.',
-    refs: ['ogn-MBR-join-entry-guide'],
-    impl: [{ organism: 'ogn-MBR-join-entry-guide', component: 'button-entry-action', how: '이미 가입 케이스: 로그인 화면 navigate' }],
+    refs: ['ogn-MBR-section-message-entry-branch'],
+    impl: [{ organism: 'ogn-MBR-section-message-entry-branch', component: 'button-entry-action', how: '이미 가입 케이스: 로그인 화면 navigate' }],
     status: 'covered'
   },
   'POL-MBR-ROUTE-001-03': {
     category: '가입 분기',
     title: '휴면 회원 분기',
     rule: '휴면 상태 회원 진입 시 휴면 해제 화면으로 안내.',
-    refs: ['ogn-MBR-join-entry-guide'],
-    impl: [{ organism: 'ogn-MBR-join-entry-guide', component: 'button-entry-action', how: '휴면 케이스: 휴면해제 화면 navigate' }],
+    refs: ['ogn-MBR-section-message-entry-branch'],
+    impl: [{ organism: 'ogn-MBR-section-message-entry-branch', component: 'button-entry-action', how: '휴면 케이스: 휴면해제 화면 navigate' }],
     status: 'covered'
   },
   'POL-MBR-AUTH-002-01': {
     category: '본인인증',
     title: '허용 인증수단',
     rule: '휴대폰 인증, PASS, 공동인증서 3종 허용.',
-    refs: ['ogn-MBR-auth-method-select'],
-    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'list-cell-auth-method', how: 'options: 휴대폰|PASS|공동인증서 3종 표시' }],
+    refs: ['ogn-MBR-list-cell-auth-method'],
+    impl: [{ organism: 'ogn-MBR-list-cell-auth-method', component: 'list-cell-auth-method', how: 'options: 휴대폰|PASS|공동인증서 3종 표시' }],
     status: 'covered'
   },
   'POL-MBR-AUTH-003-03': {
     category: '본인인증',
     title: '인증번호 유효시간',
     rule: '발송 후 3분(180초) 이내 입력 필요.',
-    refs: ['ogn-MBR-auth-method-select'],
-    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'text-timer', how: 'timerDuration:180, 만료 시 error 상태 진입' }],
+    refs: ['ogn-MBR-list-cell-auth-method'],
+    impl: [{ organism: 'ogn-MBR-list-cell-auth-method', component: 'text-timer', how: 'timerDuration:180, 만료 시 error 상태 진입' }],
     status: 'covered'
   },
   'POL-MBR-AUTH-004-01': {
     category: '본인인증',
     title: '재요청 쿨다운',
     rule: '인증번호 재요청 간격 최소 60초.',
-    refs: ['ogn-MBR-auth-method-select'],
-    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'button-auth-resend', how: 'cooldown:60초 적용, 버튼 비활성' }],
+    refs: ['ogn-MBR-list-cell-auth-method'],
+    impl: [{ organism: 'ogn-MBR-list-cell-auth-method', component: 'button-auth-resend', how: 'cooldown:60초 적용, 버튼 비활성' }],
     status: 'covered'
   },
   'POL-MBR-AUTH-004-02': {
     category: '본인인증',
     title: '재요청 최대 횟수',
     rule: '최대 5회까지 재요청 가능.',
-    refs: ['ogn-MBR-auth-method-select'],
-    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'button-auth-resend', how: 'maxRetry:5, 초과 시 버튼 disabled' }],
+    refs: ['ogn-MBR-list-cell-auth-method'],
+    impl: [{ organism: 'ogn-MBR-list-cell-auth-method', component: 'button-auth-resend', how: 'maxRetry:5, 초과 시 버튼 disabled' }],
     status: 'covered'
   },
   'POL-MBR-AUTH-005-01': {
     category: '본인인증',
     title: '인증 실패 최대 횟수',
     rule: '5회 실패 시 인증 제한 발동.',
-    refs: ['ogn-MBR-auth-method-select'],
-    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'section-message-auth-error', how: 'max:5, blocked 상태 진입 조건' }],
+    refs: ['ogn-MBR-list-cell-auth-method'],
+    impl: [{ organism: 'ogn-MBR-list-cell-auth-method', component: 'section-message-auth-error', how: 'max:5, blocked 상태 진입 조건' }],
     status: 'covered'
   },
   'POL-MBR-AUTH-005-03': {
     category: '본인인증',
     title: '인증 제한 시간',
     rule: '5회 초과 실패 후 10분(600초) 잠금.',
-    refs: ['ogn-MBR-auth-method-select'],
-    impl: [{ organism: 'ogn-MBR-auth-method-select', component: 'section-message-auth-error', how: 'lockDuration:600, 버튼 disabled + 타이머 시작' }],
+    refs: ['ogn-MBR-list-cell-auth-method'],
+    impl: [{ organism: 'ogn-MBR-list-cell-auth-method', component: 'section-message-auth-error', how: 'lockDuration:600, 버튼 disabled + 타이머 시작' }],
     status: 'covered'
   },
   'POL-MBR-SESS-001-03': {
     category: '세션',
     title: '가입 완료 후 자동 로그인',
     rule: '가입 완료 시 세션 자동 발급. 실패 시 재로그인 안내.',
-    refs: ['ogn-MBR-join-complete-result'],
-    impl: [{ organism: 'ogn-MBR-join-complete-result', component: 'action-area-home', how: '완료 후 세션 자동 발급; 실패 시 section-message-session-error 노출' }],
+    refs: ['ogn-MBR-section-message-join-complete'],
+    impl: [{ organism: 'ogn-MBR-section-message-join-complete', component: 'action-area-home', how: '완료 후 세션 자동 발급; 실패 시 section-message-session-error 노출' }],
     status: 'covered'
   },
+  'POL-MBR-LOGIN-001-06': {
+    category: '로그인/휴면 감지',
+    title: '휴면 안내 노출 조건',
+    rule: '회원 상태가 휴면일 때 안내 노출.',
+    refs: ['ogn-DORM-dormancy-notice'],
+    impl: [{ organism: 'ogn-DORM-dormancy-notice', component: 'section-message-dorm-notice', how: '휴면 상태 코드 수신 시 안내 표시' }],
+    status: 'covered'
+  },
+  'POL-MBR-LOGIN-001-07': {
+    category: '로그인/휴면 감지',
+    title: '휴면 해제 이동 경로',
+    rule: '휴면 상태 감지 시 휴면 해제 프로세스로 안내.',
+    refs: ['ogn-DORM-dormancy-notice'],
+    impl: [{ organism: 'ogn-DORM-dormancy-notice', component: 'button-dorm-release-start', how: '휴면 해제하기 버튼 → DORM-002 navigate' }],
+    status: 'covered'
+  },
+  'POL-MBR-LOGIN-001-12': {
+    category: '로그인/휴면 감지',
+    title: '휴면 진입 안내 문구',
+    rule: '휴면 상태입니다. 본인인증 후 다시 이용할 수 있습니다.',
+    refs: ['ogn-DORM-dormancy-notice'],
+    impl: [{ organism: 'ogn-DORM-dormancy-notice', component: 'section-message-dorm-notice', how: '고정 안내 문구 노출' }],
+    status: 'covered'
+  },
+  'POL-MBR-DORM-001-05': {
+    category: '휴면 해제',
+    title: '휴면 해제 가능 채널',
+    rule: '앱, 모바일웹, PC웹.',
+    refs: ['ogn-DORM-dormancy-notice'],
+    impl: [{ organism: 'ogn-DORM-dormancy-notice', component: 'button-dorm-release-start', how: '전 채널 노출' }],
+    status: 'covered'
+  },
+  'POL-MBR-DORM-001-07': {
+    category: '휴면 해제',
+    title: '해제 불가 안내 항목',
+    rule: '해제 불가 사유 및 후속 문의 경로 안내.',
+    refs: ['ogn-DORM-dormancy-notice'],
+    impl: [{ organism: 'ogn-DORM-dormancy-notice', component: 'section-message-dorm-block', how: '사유 + 고객센터 연결 안내' }],
+    status: 'covered'
+  },
+  'POL-MBR-DORM-004-04': {
+    category: '휴면 해제',
+    title: '화면 안내 항목',
+    rule: '정상 회원 전환 완료, 서비스 이용 가능 상태, 후속 이동 경로.',
+    refs: ['ogn-DORM-release-complete-result'],
+    impl: [{ organism: 'ogn-DORM-release-complete-result', component: 'text-dorm-release-info', how: '완료 메시지 + 홈 이동 CTA' }],
+    status: 'covered'
+  },
+  'POL-MBR-DORM-004-07': {
+    category: '휴면 해제',
+    title: '완료 후 기본 이동 경로',
+    rule: '홈으로 이동.',
+    refs: ['ogn-DORM-release-complete-result'],
+    impl: [{ organism: 'ogn-DORM-release-complete-result', component: 'action-area-home', how: '홈으로 이동 CTA → 홈 navigate' }],
+    status: 'covered'
+  },
+  'POL-MBR-DORM-004-12': {
+    category: '휴면 해제',
+    title: '결과 안내 문구',
+    rule: '휴면 해제가 완료되었습니다. 지금부터 정상적으로 서비스를 이용할 수 있습니다.',
+    refs: ['ogn-DORM-release-complete-result'],
+    impl: [{ organism: 'ogn-DORM-release-complete-result', component: 'section-message-dorm-success', how: '고정 안내 문구' }],
+    status: 'covered'
+  },
+  'POL-MBR-ACCT-001-01': { category:'계정 관리', title:'계정 생성 조건', rule:'약관 동의 완료, 본인인증 완료, 신규가입 가능', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-02': { category:'계정 관리', title:'계정 식별자 생성 기준', rule:'BSS 발급 고객ID', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-03': { category:'계정 관리', title:'CI 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-04': { category:'계정 관리', title:'DI 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-05': { category:'계정 관리', title:'휴대폰번호 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-06': { category:'계정 관리', title:'가입 채널 저장 값', rule:'앱, 모바일웹, PC웹', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-07': { category:'계정 관리', title:'중복 생성 방지 기준', rule:'CI 기준 1인 1계정', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-08': { category:'계정 관리', title:'계정 생성 수행 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-09': { category:'계정 관리', title:'계정 생성 완료 상태 코드', rule:'정상', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-10': { category:'계정 관리', title:'계정 생성 실패 처리', rule:'생성 취소 및 오류 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-11': { category:'계정 관리', title:'생성 이력 저장 항목', rule:'고객ID, CI 해시, 가입 채널, 생성 일시, 처리 결과 코드', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ACCT-001-12': { category:'계정 관리', title:'롤백 기준', rule:'계정 생성 중 필수 저장 실패', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-01': { category:'본인인증', title:'회원 가입 본인인증 적용 여부', rule:'필수', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-02': { category:'본인인증', title:'휴면 해제 본인인증 적용 여부', rule:'필수', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-03': { category:'본인인증', title:'회원 탈퇴 본인인증 적용 여부', rule:'필수', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-04': { category:'본인인증', title:'재가입 본인인증 적용 여부', rule:'필수', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-05': { category:'본인인증', title:'본인인증 적용 시점', rule:'회원 검증 전, 휴면 해제 처리 전, 탈퇴 최종 동의 전, 재가입 가능 여부 확인 전', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-06': { category:'본인인증', title:'동일 세션 인증 재사용 여부', rule:'회원 가입: 허용, 휴면 해제: 허용, 재가입: 허용, 회원 탈퇴: 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-07': { category:'본인인증', title:'인증 재사용 유효시간', rule:'동일 세션 기준 10분', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-001-08': { category:'본인인증', title:'본인인증 생략 조건', rule:'동일 세션 내 유효한 본인인증 결과가 있고 고위험 업무가 아닌 경우', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-02': { category:'본인인증', title:'휴면 해제 허용 인증수단', rule:'휴대폰 본인인증, PASS 인증, 공동인증서', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-03': { category:'본인인증', title:'회원 탈퇴 허용 인증수단', rule:'휴대폰 본인인증, PASS 인증', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-04': { category:'본인인증', title:'재가입 허용 인증수단', rule:'휴대폰 본인인증, PASS 인증, 공동인증서', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-05': { category:'본인인증', title:'기본 노출 인증수단', rule:'휴대폰 본인인증', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-06': { category:'본인인증', title:'대체 인증수단', rule:'공동인증서', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-07': { category:'본인인증', title:'미성년자 인증수단', rule:'법정대리인 휴대폰 본인인증', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-08': { category:'본인인증', title:'외국인 인증수단', rule:'휴대폰 본인인증, 외국인등록번호 기반 인증', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-002-09': { category:'본인인증', title:'인증수단 노출 순서', rule:'휴대폰 본인인증 → PASS 인증 → 공동인증서', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-003-01': { category:'본인인증', title:'인증번호 자리수', rule:'6자리', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-003-02': { category:'본인인증', title:'인증번호 문자 구성', rule:'숫자', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-003-04': { category:'본인인증', title:'인증번호 발급 채널', rule:'SMS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-003-05': { category:'본인인증', title:'인증번호 재발급 시 기존 번호 처리', rule:'기존 인증번호 즉시 무효화', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-003-06': { category:'본인인증', title:'인증번호 원문 저장 여부', rule:'저장 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-003-07': { category:'본인인증', title:'인증번호 발송 문구 템플릿', rule:'[SKT] 본인확인 인증번호는 {인증번호}입니다. 3분 이내 입력해 주세요.', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-004-03': { category:'본인인증', title:'재요청 횟수 초기화 기준', rule:'인증 세션 종료 시 초기화', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-004-04': { category:'본인인증', title:'재요청 제한 시 처리', rule:'재요청 버튼 비활성화', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-004-05': { category:'본인인증', title:'재요청 후 기존 번호 처리', rule:'기존 인증번호 즉시 무효화', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-005-02': { category:'본인인증', title:'입력 실패 횟수 초기화 기준', rule:'신규 인증번호 발급 시 초기화', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-005-04': { category:'본인인증', title:'잠금 해제 조건', rule:'제한 시간 경과 후 자동 해제', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-005-05': { category:'본인인증', title:'실패 횟수 포함 대상', rule:'인증번호 불일치, 인증수단 검증 실패', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-005-06': { category:'본인인증', title:'실패 횟수 제외 대상', rule:'외부 인증기관 장애, 네트워크 오류, 시스템 오류', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-005-07': { category:'본인인증', title:'실패 안내 문구', rule:'인증에 실패했습니다. 입력 정보를 확인한 뒤 다시 시도해 주세요.', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-006-01': { category:'본인인증', title:'인증 성공 판정 기준', rule:'외부 인증기관 성공 응답, CI 수신, 이름·생년월일 일치', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-006-02': { category:'본인인증', title:'인증 실패 판정 기준', rule:'외부 인증기관 실패 응답, 인증번호 불일치, 필수 식별정보 불일치', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-006-03': { category:'본인인증', title:'인증 취소 판정 기준', rule:'고객 취소, 브라우저 종료, 인증 세션 종료', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-006-04': { category:'본인인증', title:'인증 오류 판정 기준', rule:'외부 인증기관 장애, 통신 오류, 시스템 오류', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-006-05': { category:'본인인증', title:'인증 시간초과 판정 기준', rule:'인증 세션 유지시간 초과, 인증번호 유효시간 초과', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-006-06': { category:'본인인증', title:'내부 인증 결과 코드', rule:'SUCCESS, FAIL, CANCEL, ERROR, TIMEOUT', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-006-07': { category:'본인인증', title:'외부 인증 결과 코드 매핑', rule:'외부 성공=SUCCESS, 외부 실패=FAIL, 고객 취소=CANCEL, 기관 오류=ERROR, 시간초과=TIMEOUT', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-007-01': { category:'본인인증', title:'인증 이력 저장 항목', rule:'업무구분, 인증수단, 인증결과, 결과코드, 요청일시, 완료일시, 채널, 세션ID, CI 해시, IP', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-007-02': { category:'본인인증', title:'인증 이력 보관 기간', rule:'5년', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-007-03': { category:'본인인증', title:'인증 이력 조회 권한', rule:'회원 정책 담당자, 인증 시스템 운영자, 감사 권한자', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-007-04': { category:'본인인증', title:'인증 이력 마스킹 대상', rule:'CI, DI, 휴대폰번호, 이름, 생년월일, IP', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-007-05': { category:'본인인증', title:'인증번호 원문 로그 저장 여부', rule:'저장 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-007-06': { category:'본인인증', title:'감사 추적 항목', rule:'조회자 ID, 조회일시, 조회사유, 변경 전 값, 변경 후 값', refs:[], impl:[], status:'missing' },
+  'POL-MBR-AUTH-007-07': { category:'본인인증', title:'인증 실패 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-01': { category:'휴면 처리', title:'휴면 해제 가능 상태', rule:'휴면', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-02': { category:'휴면 처리', title:'휴면 해제 불가 상태', rule:'탈퇴, 가입제한', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-03': { category:'휴면 처리', title:'본인확인 필요 여부', rule:'필수', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-04': { category:'휴면 처리', title:'약관 재동의 필요 여부', rule:'개정된 필수 약관 존재 시 필수', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-06': { category:'휴면 처리', title:'휴면 해제 제한 조건', rule:'본인인증 실패, 가입제한 상태, BSS 상태 조회 실패', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-08': { category:'휴면 처리', title:'휴면 해제 판정 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-09': { category:'휴면 처리', title:'판정 시점', rule:'로그인 후 휴면 상태 확인 시', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-10': { category:'휴면 처리', title:'판정 실패 처리', rule:'업무 중단 및 오류 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-11': { category:'휴면 처리', title:'해제 가능 여부 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-001-12': { category:'휴면 처리', title:'해제 가능 여부 이력 저장 항목', rule:'고객ID, 상태 코드, 판정 결과, 판정 일시', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-01': { category:'휴면 처리', title:'상태 전환 대상 상태', rule:'휴면', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-02': { category:'휴면 처리', title:'전환 후 상태', rule:'정상', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-03': { category:'휴면 처리', title:'상태 전환 조건', rule:'본인인증 성공, 필수 약관 재동의 완료, 휴면 해제 가능 판정 통과', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-04': { category:'휴면 처리', title:'상태 전환 처리 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-05': { category:'휴면 처리', title:'상태 전환 기준 시각', rule:'BSS 처리 완료 시각', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-06': { category:'휴면 처리', title:'중복 요청 처리', rule:'동일 세션 내 1회 처리', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-07': { category:'휴면 처리', title:'상태 전환 실패 처리', rule:'업무 중단 및 오류 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-08': { category:'휴면 처리', title:'상태 전환 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-09': { category:'휴면 처리', title:'상태 전환 이력 저장 항목', rule:'고객ID, 이전 상태, 변경 상태, 처리 일시, 처리 채널, 처리 결과 코드', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-10': { category:'휴면 처리', title:'상태 전환 알림 여부', rule:'발송', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-11': { category:'휴면 처리', title:'상태 전환 알림 채널', rule:'앱 푸시, SMS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-002-12': { category:'휴면 처리', title:'상태 전환 결과 코드', rule:'성공, 실패, 오류', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-01': { category:'휴면 처리', title:'복원 대상 데이터', rule:'회원 기본정보, 로그인 정보, 마케팅 수신 동의, 서비스 이용 설정', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-02': { category:'휴면 처리', title:'복원 제외 데이터', rule:'삭제 대상 개인정보, 법정 보관 만료 정보', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-03': { category:'휴면 처리', title:'복원 선행 조건', rule:'휴면 상태 전환 완료', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-04': { category:'휴면 처리', title:'복원 처리 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-05': { category:'휴면 처리', title:'복원 처리 순서', rule:'식별정보, 회원 기본정보, 수신 동의, 서비스 이용 설정', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-06': { category:'휴면 처리', title:'복원 기준 시각', rule:'BSS 복원 완료 시각', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-07': { category:'휴면 처리', title:'부분 복원 허용 여부', rule:'미허용', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-08': { category:'휴면 처리', title:'복원 실패 처리', rule:'업무 중단 및 오류 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-09': { category:'휴면 처리', title:'복원 후 검증 항목', rule:'회원 상태, 로그인 가능 여부, 필수 정보 존재 여부', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-10': { category:'휴면 처리', title:'복원 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-11': { category:'휴면 처리', title:'복원 이력 저장 항목', rule:'고객ID, 복원 대상, 복원 결과, 복원 일시, 처리 채널', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-003-12': { category:'휴면 처리', title:'복원 결과 코드', rule:'성공, 실패, 부분 실패, 오류', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-01': { category:'휴면 처리', title:'안내 대상', rule:'휴면 해제 완료 고객', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-02': { category:'휴면 처리', title:'안내 시점', rule:'휴면 해제 완료 즉시', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-03': { category:'휴면 처리', title:'안내 채널', rule:'화면, 앱 푸시, SMS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-05': { category:'휴면 처리', title:'알림 발송 항목', rule:'휴면 해제 완료 일시, 처리 채널', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-06': { category:'휴면 처리', title:'안내 제외 조건', rule:'고객 연락처 부재, 알림 수신 불가 상태', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-08': { category:'휴면 처리', title:'후속 권장 경로', rule:'회원정보 확인, 마케팅 동의 관리', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-09': { category:'휴면 처리', title:'결과 안내 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-10': { category:'휴면 처리', title:'결과 안내 이력 저장 항목', rule:'고객ID, 안내 채널, 발송 일시, 발송 결과 코드', refs:[], impl:[], status:'missing' },
+  'POL-MBR-DORM-004-11': { category:'휴면 처리', title:'발송 실패 처리', rule:'화면 안내 유지', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-01': { category:'개인정보 입력', title:'회원 가입 필수 입력 항목', rule:'아이디, 비밀번호, 이메일, 연락처', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-02': { category:'개인정보 입력', title:'회원 가입 선택 입력 항목', rule:'닉네임, 관심 혜택, 추천 수신 선호 항목', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-03': { category:'개인정보 입력', title:'본인인증 결과 연계 항목', rule:'이름, 생년월일, 성별, 내외국인 구분, 휴대폰번호, CI, DI', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-04': { category:'개인정보 입력', title:'고객 유형 구분 항목', rule:'일반 개인, 미성년자, 외국인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-05': { category:'개인정보 입력', title:'미성년자 추가 입력 항목', rule:'법정대리인 이름, 법정대리인 휴대폰번호, 고객과의 관계', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-06': { category:'개인정보 입력', title:'외국인 추가 입력 항목', rule:'국적, 외국인등록번호 대체 식별값, 체류자격 확인 결과', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-07': { category:'개인정보 입력', title:'고객 직접 입력 제외 항목', rule:'CI, DI', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-08': { category:'개인정보 입력', title:'항목 노출 기준', rule:'고객 유형, 본인인증 결과, 가입 경로', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-09': { category:'개인정보 입력', title:'입력 생략 가능 항목', rule:'본인인증 결과 연계 항목, 임시저장 복원 항목', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-10': { category:'개인정보 입력', title:'입력 임시저장 대상 항목', rule:'아이디, 이메일, 연락처', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-11': { category:'개인정보 입력', title:'입력 임시저장 제외 항목', rule:'비밀번호, CI, DI', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-001-12': { category:'개인정보 입력', title:'가입 완료 저장 항목', rule:'아이디, 이메일, 연락처, 이름, 생년월일, 성별, 내외국인 구분, 휴대폰번호, CI, DI', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-01': { category:'개인정보 입력', title:'필수값 검증 대상', rule:'아이디, 비밀번호, 이메일, 연락처', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-02': { category:'개인정보 입력', title:'필수값 누락 처리', rule:'다음 단계 진행 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-07': { category:'개인정보 입력', title:'이메일 형식', rule:'이메일 주소 형식', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-09': { category:'개인정보 입력', title:'공백 입력 허용 여부', rule:'불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-10': { category:'개인정보 입력', title:'본인인증 연계 항목 수정 허용 여부', rule:'불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-11': { category:'개인정보 입력', title:'검증 실패 처리', rule:'다음 단계 진행 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-12': { category:'개인정보 입력', title:'검증 시점', rule:'입력 중, 다음 단계 이동 시, 가입 완료 요청 시', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-002-13': { category:'개인정보 입력', title:'오류 안내 문구', rule:'입력값을 다시 확인해 주세요.', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-01': { category:'개인정보 입력', title:'중복 확인 대상 식별정보', rule:'CI, DI, 아이디, 휴대폰번호, 이메일', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-02': { category:'개인정보 입력', title:'CI 중복 확인 기준', rule:'동일 CI 기준 1인 1계정', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-03': { category:'개인정보 입력', title:'DI 중복 확인 기준', rule:'동일 DI 중복 가입 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-04': { category:'개인정보 입력', title:'아이디 중복 처리', rule:'사용 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-05': { category:'개인정보 입력', title:'휴대폰번호 중복 처리', rule:'기존 회원 확인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-06': { category:'개인정보 입력', title:'이메일 중복 처리', rule:'동일 이메일 기존 회원 존재 시 기존 계정 확인 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-07': { category:'개인정보 입력', title:'기존 정상 회원 식별 시 처리', rule:'로그인, 아이디 찾기', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-08': { category:'개인정보 입력', title:'기존 휴면 회원 식별 시 처리', rule:'휴면 해제', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-09': { category:'개인정보 입력', title:'기존 탈퇴 회원 식별 시 처리', rule:'재가입 가능 여부 확인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-10': { category:'개인정보 입력', title:'중복 확인 수행 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-11': { category:'개인정보 입력', title:'중복 확인 시점', rule:'회원 정보 입력 완료 후, 가입 처리 전', refs:[], impl:[], status:'missing' },
+  'POL-MBR-INFO-003-12': { category:'개인정보 입력', title:'중복 확인 실패 시 처리', rule:'다음 단계 진행 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-01': { category:'가입 처리', title:'신규가입 가능 고객 상태', rule:'미가입', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-02': { category:'가입 처리', title:'기존 정상 회원 처리', rule:'로그인 유도', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-03': { category:'가입 처리', title:'기존 휴면 회원 처리', rule:'휴면 해제 유도', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-04': { category:'가입 처리', title:'기존 탈퇴 회원 처리', rule:'재가입 가능 여부 확인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-05': { category:'가입 처리', title:'가입 제한 고객 처리', rule:'가입 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-06': { category:'가입 처리', title:'중복 CI 판정 기준', rule:'동일 CI 기존 계정 존재', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-07': { category:'가입 처리', title:'가입 가능 판정 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-08': { category:'가입 처리', title:'가입 가능 판정 시점', rule:'본인인증 완료 후', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-09': { category:'가입 처리', title:'가입 불가 안내 항목', rule:'가입 불가 사유, 후속 처리 경로', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-10': { category:'가입 처리', title:'판정 실패 처리', rule:'업무 중단 및 재시도 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-11': { category:'가입 처리', title:'가입 제한 사유 코드', rule:'DUPLICATE_CI, DORMANT_MEMBER, LEAVE_PENDING, REJOIN_LIMITED, BLOCKED_MEMBER', refs:[], impl:[], status:'missing' },
+  'POL-MBR-JOIN-001-12': { category:'가입 처리', title:'신규 가입 재시도 허용 여부', rule:'허용', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-01': { category:'로그인', title:'로그인 가능 상태', rule:'정상', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-02': { category:'로그인', title:'휴면 진입 상태', rule:'휴면', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-03': { category:'로그인', title:'탈퇴 상태 로그인 처리', rule:'재가입 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-04': { category:'로그인', title:'가입제한 상태 로그인 처리', rule:'로그인 불가 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-05': { category:'로그인', title:'로그인 실패 처리', rule:'로그인 실패 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-08': { category:'로그인', title:'로그인 상태 조회 기준', rule:'고객ID, CI', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-09': { category:'로그인', title:'로그인 결과 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-10': { category:'로그인', title:'로그인 이력 저장 항목', rule:'고객ID, 로그인 일시, 로그인 채널, 결과 코드', refs:[], impl:[], status:'missing' },
+  'POL-MBR-LOGIN-001-11': { category:'로그인', title:'로그인 실패 재시도 횟수', rule:'5회', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-01': { category:'프로필', title:'초기 프로필 항목', rule:'이름, 휴대폰번호, 이메일, 생년월일, 성별, 고객 유형', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-02': { category:'프로필', title:'기본 프로필 표시명', rule:'고객 이름', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-03': { category:'프로필', title:'초기 수신 설정 기준', rule:'약관 동의 결과', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-04': { category:'프로필', title:'마케팅 수신 초기값', rule:'고객 동의값', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-05': { category:'프로필', title:'맞춤형 혜택 제공 초기값', rule:'고객 동의값', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-06': { category:'프로필', title:'기본 연락처', rule:'본인인증 휴대폰번호', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-07': { category:'프로필', title:'기본 이메일', rule:'고객 입력 이메일', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-08': { category:'프로필', title:'초기 권한 상태', rule:'일반 회원', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-09': { category:'프로필', title:'프로필 생성 수행 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-10': { category:'프로필', title:'프로필 초기화 실패 처리', rule:'가입 처리 중단', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-11': { category:'프로필', title:'프로필 변경 가능 항목', rule:'이메일, 연락처, 마케팅 수신 설정', refs:[], impl:[], status:'missing' },
+  'POL-MBR-PROF-001-12': { category:'프로필', title:'프로필 변경 불가 항목', rule:'CI, DI', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-01': { category:'가입 분기', title:'미가입 상태 이동 경로', rule:'개인정보 입력', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-04': { category:'가입 분기', title:'탈퇴 회원 이동 경로', rule:'재가입 가능 여부 확인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-05': { category:'가입 분기', title:'가입제한 회원 이동 경로', rule:'가입 불가 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-06': { category:'가입 분기', title:'상태 조회 실패 이동 경로', rule:'오류 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-07': { category:'가입 분기', title:'고객 선택 가능 분기', rule:'로그인, 회원 가입, 재가입', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-08': { category:'가입 분기', title:'자동 분기 기준', rule:'상태 코드', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-09': { category:'가입 분기', title:'분기 처리 시스템', rule:'채널, BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-10': { category:'가입 분기', title:'분기 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-ROUTE-001-11': { category:'가입 분기', title:'분기 이력 저장 항목', rule:'고객ID, 상태 코드, 분기 경로, 처리 일시', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-01': { category:'세션 관리', title:'임시 세션 종료 시점', rule:'가입 완료 즉시', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-02': { category:'세션 관리', title:'로그인 세션 생성 대상', rule:'가입 완료 회원', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-04': { category:'세션 관리', title:'세션 유효시간', rule:'24시간', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-05': { category:'세션 관리', title:'자동 로그인 적용 여부', rule:'적용', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-06': { category:'세션 관리', title:'세션 생성 기준 정보', rule:'고객ID, 인증 결과, 가입 완료 상태', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-07': { category:'세션 관리', title:'가입 완료 후 이동 경로', rule:'가입 완료 화면', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-08': { category:'세션 관리', title:'세션 생성 실패 처리', rule:'재로그인 유도', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-09': { category:'세션 관리', title:'임시 세션 데이터 삭제 대상', rule:'인증 세션, 입력 임시저장 정보', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-10': { category:'세션 관리', title:'세션 전환 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-001-11': { category:'세션 관리', title:'세션 전환 이력 저장 항목', rule:'고객ID, 전환 일시, 전환 결과 코드, 채널', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-01': { category:'세션 관리', title:'세션 복구 조건', rule:'휴면 상태 전환 완료, 데이터 복원 완료', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-02': { category:'세션 관리', title:'기존 로그인 세션 처리', rule:'즉시 만료', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-03': { category:'세션 관리', title:'신규 로그인 세션 생성 여부', rule:'생성', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-04': { category:'세션 관리', title:'재로그인 필요 여부', rule:'미필수', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-05': { category:'세션 관리', title:'세션 유효시간', rule:'24시간', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-06': { category:'세션 관리', title:'세션 복구 후 이동 경로', rule:'홈', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-07': { category:'세션 관리', title:'세션 복구 실패 처리', rule:'재로그인 유도', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-08': { category:'세션 관리', title:'세션 저장 항목', rule:'고객ID, 세션ID, 생성 일시, 만료 일시, 채널', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-09': { category:'세션 관리', title:'세션 보안 검증 항목', rule:'기기 식별값, 접속 IP, 토큰 유효성', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-10': { category:'세션 관리', title:'세션 복구 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-11': { category:'세션 관리', title:'세션 복구 이력 저장 항목', rule:'고객ID, 세션ID, 처리 일시, 처리 결과 코드', refs:[], impl:[], status:'missing' },
+  'POL-MBR-SESS-002-12': { category:'세션 관리', title:'세션 복구 결과 코드', rule:'성공, 실패, 오류', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-01': { category:'상태 관리', title:'상태 코드', rule:'미가입, 정상, 휴면, 탈퇴, 가입제한', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-02': { category:'상태 관리', title:'상태 조회 기준 식별정보', rule:'CI, DI, 고객ID', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-03': { category:'상태 관리', title:'상태 조회 수행 시스템', rule:'BSS', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-04': { category:'상태 관리', title:'정상 상태 후속 처리', rule:'업무 계속 진행', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-05': { category:'상태 관리', title:'휴면 상태 후속 처리', rule:'휴면 해제 프로세스 이동', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-06': { category:'상태 관리', title:'탈퇴 상태 후속 처리', rule:'재가입 가능 여부 확인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-07': { category:'상태 관리', title:'가입제한 상태 후속 처리', rule:'가입 불가 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-08': { category:'상태 관리', title:'미가입 상태 후속 처리', rule:'신규 가입 가능 여부 확인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-09': { category:'상태 관리', title:'상태 불일치 처리', rule:'BSS 기준 적용', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-10': { category:'상태 관리', title:'조회 실패 처리', rule:'업무 중단 및 오류 안내', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-11': { category:'상태 관리', title:'상태 조회 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-STAT-001-12': { category:'상태 관리', title:'상태 조회 이력 저장 항목', rule:'고객ID, CI 해시, 조회 일시, 조회 채널, 조회 결과 코드', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-03': { category:'약관 동의', title:'휴면 해제 재동의 대상 약관', rule:'개정된 필수 약관, 개인정보 수집·이용 동의', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-04': { category:'약관 동의', title:'재가입 필수 약관', rule:'서비스 이용약관, 개인정보 수집·이용 동의', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-05': { category:'약관 동의', title:'재가입 선택 약관', rule:'마케팅 정보 수신 동의, 맞춤형 혜택 제공 동의', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-07': { category:'약관 동의', title:'선택 약관 미동의 처리', rule:'기본 업무 진행 가능', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-09': { category:'약관 동의', title:'선택 약관 개별 해제 허용 여부', rule:'허용', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-10': { category:'약관 동의', title:'약관 버전 적용 기준', rule:'업무 진행 시점의 최신 버전', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-11': { category:'약관 동의', title:'약관 상세 노출 대상', rule:'약관 전문, 핵심 요약, 개정 이력', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-001-12': { category:'약관 동의', title:'휴면 해제 선택 약관 재동의 여부', rule:'필수 약관은 변경 시 재동의, 선택 약관은 고객 선택에 따라 재동의', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-02': { category:'약관 동의', title:'법정대리인 동의 대상 업무', rule:'회원 가입, 재가입', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-03': { category:'약관 동의', title:'법정대리인 인증수단', rule:'휴대폰 본인인증, PASS 인증', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-04': { category:'약관 동의', title:'법정대리인 동의 방식', rule:'법정대리인 본인인증 후 전자 동의', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-06': { category:'약관 동의', title:'법정대리인 동의 미완료 처리', rule:'다음 단계 진행 불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-07': { category:'약관 동의', title:'법정대리인 동의 증적 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-08': { category:'약관 동의', title:'법정대리인 동의 증적 저장 항목', rule:'고객 CI 해시, 법정대리인 CI 해시, 법정대리인 이름, 법정대리인 휴대폰번호, 고객과의 관계, 동의 일시, 동의 채널', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-09': { category:'약관 동의', title:'법정대리인 동의 철회 가능 여부', rule:'가입 또는 재가입 완료 전까지 철회 가능', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-002-10': { category:'약관 동의', title:'법정대리인 동의 결과 통지 대상', rule:'고객, 법정대리인', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-01': { category:'약관 동의', title:'동의 이력 저장 항목', rule:'고객ID, 약관ID, 약관버전, 동의 여부, 동의 일시, 동의 채널, IP, 세션ID', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-02': { category:'약관 동의', title:'약관 버전 이력 저장 항목', rule:'약관ID, 약관명, 버전, 시행일, 종료일', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-03': { category:'약관 동의', title:'동의 채널', rule:'앱, 모바일웹, PC웹', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-04': { category:'약관 동의', title:'필수 약관 동의 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-05': { category:'약관 동의', title:'선택 약관 동의 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-06': { category:'약관 동의', title:'선택 약관 미동의 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-07': { category:'약관 동의', title:'약관 동의 철회 가능 대상', rule:'선택 약관', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-08': { category:'약관 동의', title:'약관 동의 철회 이력 저장 여부', rule:'저장', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-09': { category:'약관 동의', title:'약관 동의 이력 보관 기간', rule:'회원 탈퇴 후 5년 또는 관계 법령상 보관 기간 중 긴 기간', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-10': { category:'약관 동의', title:'약관 동의 이력 조회 권한', rule:'회원 정책 담당자, 회원 시스템 운영자, 감사 권한자', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-11': { category:'약관 동의', title:'동의 이력 변경 허용 여부', rule:'불가', refs:[], impl:[], status:'missing' },
+  'POL-MBR-TERM-003-12': { category:'약관 동의', title:'동의 이력 마스킹 대상', rule:'CI, DI, 휴대폰번호, IP', refs:[], impl:[], status:'missing' },
 };
 
 const SCREENS = {
   pg001: {
     id: 'NOVA-MBR-PG-001-0', name: '약관 동의', type: 'PG', version: '1.0.0',
     path: '회원 가입 > 약관 동의',
-    sketch:
-`┌─────────────────────────────┐
-│[0] ← 약관 동의               │
-├─────────────────────────────┤
-│[1-1]                        │
-│  ☑ 전체 동의                 │
-│  ☑ 서비스 이용약관 (필수) ›   │
-│  ☑ 개인정보 처리방침 (필수) › │
-│  □ 마케팅 정보 수신 (선택) ›  │
-├─────────────────────────────┤
-│[2-1] ▲ 만 14세 미만 시 노출  │
-│  법정대리인 이름 / 연락처     │
-│  법정대리인 동의 요청         │
-├─────────────────────────────┤
-│[1-2]        [ 다음 ]         │
-└─────────────────────────────┘`,
+    states: [
+      { key:'default',      label:'기본',           type:'default', action:null,           fnRef:null },
+      { key:'ver_mismatch', label:'약관 버전 불일치', type:'error',   action:'최신 약관 재동의', fnRef:'FN-MBR-COM-003' },
+      { key:'req_missing',  label:'필수 약관 미동의', type:'blocked', action:'진행 불가',       fnRef:'FN-MBR-COM-003' },
+      { key:'save_fail',    label:'동의 저장 실패',   type:'error',   action:'재시도 안내',     fnRef:'FN-MBR-COM-003' },
+    ],
     sections: [
-      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
-        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
-      { no:'1-1', type:'dynamic', desc:'약관 동의 영역', layout:'vertical',
-        id:'ogn-MBR-terms-agree', name:'약관 동의',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1-1', type:'static', desc:'약관 동의 영역', layout:'vertical',
+        id:'ogn-MBR-checkbox-terms', name:'MBR 약관 동의',
         sectionDesc:'필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역',
-        serverControl:['노출 여부','텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
-      { no:'1-2', type:'dynamic', desc:'약관 동의 CTA', layout:'vertical',
-        id:'ogn-MBR-terms-cta', name:'약관 동의 CTA',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1-2', type:'static', desc:'약관 동의 CTA', layout:'vertical',
+        id:'ogn-MBR-action-area-terms', name:'MBR 약관 동의 CTA',
         sectionDesc:'약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역',
         serverControl:['-'], min:1, max:1, priority:2, errorHandling:'기본값 표시' },
       { no:'2-1', type:'dynamic', desc:'법정대리인 동의 영역', layout:'vertical',
-        id:'ogn-MBR-legal-guardian-request', name:'법정대리인 동의 요청',
+        id:'ogn-MBR-text-field-guardian-request', name:'MBR 법정대리인 동의 요청',
         sectionDesc:'만 14세 미만 고객의 법정대리인 이름·연락처를 입력받고 동의 요청을 발송하는 영역',
-        serverControl:['노출 여부'], min:0, max:1, priority:3, errorHandling:'오류 항목 미노출' },
+        serverControl:['유형(노출 여부)'], min:0, max:1, priority:3, errorHandling:'오류 항목 미노출' },
     ],
     transitions: [
       { to: 'NOVA-MBR-PG-002-0', condition: '필수 약관 모두 동의', data: ['termsAgreed[]'] },
@@ -1281,36 +1781,26 @@ const SCREENS = {
   pg002: {
     id: 'NOVA-MBR-PG-002-0', name: '개인정보 입력', type: 'PG', version: '1.0.0',
     path: '회원 가입 > 약관 동의 > 개인정보 입력',
-    sketch:
-`┌─────────────────────────────┐
-│[0] ← 개인정보 입력           │
-├─────────────────────────────┤
-│[1]                          │
-│  아이디 입력 필드             │
-│  비밀번호 입력 필드           │
-│  비밀번호 확인 필드           │
-│  이메일 입력 필드             │
-│  휴대폰번호 입력 필드         │
-├─────────────────────────────┤
-│[2] ▲ 진입 제한 사유 존재 시  │
-│  제한 안내 메시지             │
-│  [ 분기 안내 액션 버튼 ]      │
-├─────────────────────────────┤
-│           [ 다음 ]           │
-└─────────────────────────────┘`,
+    states: [
+      { key:'default',    label:'기본',           type:'default', action:null,                fnRef:null },
+      { key:'duplicate',  label:'중복 정보 존재',   type:'error',   action:'수정 요청',          fnRef:'FN-MBR-JOIN-002' },
+      { key:'already_mbr',label:'이미 가입된 회원', type:'blocked', action:'로그인/내정보 안내', fnRef:'FN-MBR-JOIN-001' },
+      { key:'dormant',    label:'휴면 회원',        type:'blocked', action:'휴면 해제 안내',     fnRef:'FN-MBR-JOIN-001' },
+      { key:'rejoin_lmt', label:'재가입 제한',      type:'blocked', action:'제한 안내',          fnRef:'FN-MBR-JOIN-001' },
+    ],
     sections: [
-      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
-        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
-      { no:'1', type:'dynamic', desc:'회원정보 입력 영역', layout:'vertical',
-        id:'ogn-MBR-member-info-form', name:'회원정보 입력 폼',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'static', desc:'회원정보 입력 영역', layout:'vertical',
+        id:'ogn-MBR-text-field-member-info', name:'MBR 회원정보 입력 폼',
         sectionDesc:'아이디, 비밀번호, 이메일, 연락처 등 회원 가입 필수 정보를 입력하는 폼 영역',
-        serverControl:['텍스트 내용','노출 여부'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
       { no:'2', type:'dynamic', desc:'가입 진입 분기 안내 영역', layout:'vertical',
-        id:'ogn-MBR-join-entry-guide', name:'가입 진입 분기 안내',
+        id:'ogn-MBR-section-message-entry-branch', name:'MBR 가입 진입 분기 안내',
         sectionDesc:'이미 가입된 회원 / 휴면 회원 / 재가입 제한 대상 진입 시 분기 안내 메시지와 액션 버튼을 제공하는 영역',
-        serverControl:['노출 여부','텍스트 내용'], min:0, max:1, priority:2, errorHandling:'오류 항목 미노출' },
+        serverControl:['유형(노출 여부, 텍스트 내용)'], min:0, max:1, priority:2, errorHandling:'오류 항목 미노출' },
     ],
     transitions: [
       { to: 'NOVA-MBR-PG-003-0', condition: '필수 입력 완료 + 중복확인 통과', data: ['userId', 'password', 'email', 'phone'] },
@@ -1319,29 +1809,21 @@ const SCREENS = {
   pg003: {
     id: 'NOVA-MBR-PG-003-0', name: '본인인증', type: 'PG', version: '1.0.0',
     path: '회원 가입 > 약관 동의 > 개인정보 입력 > 본인인증',
-    sketch:
-`┌─────────────────────────────┐
-│[0] ← 본인인증                │
-├─────────────────────────────┤
-│[1]                          │
-│  ○ 휴대폰 인증               │
-│  ○ PASS 인증                 │
-│  ○ 공동인증서 인증            │
-│                             │
-│  인증번호 입력 필드  [타이머]  │
-│  [인증번호 요청] [재요청]     │
-│  오류: 잔여 횟수 안내         │
-│        [ 인증 완료 ]          │
-└─────────────────────────────┘`,
+    states: [
+      { key:'default',   label:'기본',              type:'default', action:null,            fnRef:null },
+      { key:'expired',   label:'인증번호 만료',      type:'error',   action:'재발급 안내',   fnRef:'FN-MBR-COM-002' },
+      { key:'limit',     label:'인증 실패 한도 초과', type:'blocked', action:'재시도 제한',  fnRef:'FN-MBR-COM-002' },
+      { key:'ext_error', label:'외부 인증기관 오류',  type:'warning', action:'대체 수단 안내', fnRef:'FN-MBR-COM-002' },
+    ],
     sections: [
-      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
-        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
-      { no:'1', type:'dynamic', desc:'본인인증 영역', layout:'vertical',
-        id:'ogn-MBR-auth-method-select', name:'본인인증 수단 선택 및 인증',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'static', desc:'본인인증 영역', layout:'vertical',
+        id:'ogn-MBR-list-cell-auth-method', name:'MBR 본인인증 수단 선택 및 인증',
         sectionDesc:'휴대폰/PASS/공동인증서 중 인증수단을 선택하고 인증번호를 입력·검증하는 영역',
-        serverControl:['허용 인증수단','노출 여부','텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
     ],
     transitions: [
       { to: 'NOVA-MBR-PG-005-0', condition: '본인인증 완료', data: ['authToken'] },
@@ -1350,41 +1832,127 @@ const SCREENS = {
   pg005: {
     id: 'NOVA-MBR-PG-005-0', name: '가입 완료', type: 'PG', version: '1.0.0',
     path: '회원 가입 > 약관 동의 > 개인정보 입력 > 본인인증 > 가입 완료',
-    sketch:
-`┌─────────────────────────────┐
-│[0] ← 가입 완료               │
-├─────────────────────────────┤
-│[1]                          │
-│       [완료 일러스트]         │
-│    회원 가입이 완료되었습니다  │
-│    환영합니다, {회원명}님!    │
-│   ▲ 세션 전환 실패 시        │
-│     재로그인 안내 메시지      │
-├─────────────────────────────┤
-│       [ 홈으로 이동 ]         │
-└─────────────────────────────┘`,
+    states: [
+      { key:'default',      label:'기본',           type:'default', action:null,               fnRef:null },
+      { key:'notif_fail',   label:'알림 발송 실패',  type:'error',   action:'화면 안내 유지',    fnRef:'FN-MBR-JOIN-005' },
+      { key:'session_fail', label:'세션 생성 실패',  type:'error',   action:'재로그인 유도',     fnRef:'FN-MBR-COM-006' },
+    ],
     sections: [
-      { no:'0', type:'dynamic', desc:'화면 제목 영역', layout:'vertical',
-        id:'ogn-MBR-section-header', name:'화면 제목 영역',
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
         sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
-        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
-      { no:'1', type:'dynamic', desc:'가입 완료 안내 영역', layout:'vertical',
-        id:'ogn-MBR-join-complete-result', name:'가입 완료 안내',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'static', desc:'가입 완료 안내 영역', layout:'vertical',
+        id:'ogn-MBR-section-message-join-complete', name:'MBR 가입 완료 안내',
         sectionDesc:'가입 완료 메시지, 일러스트, 홈 이동 CTA로 구성된 완료 화면 영역',
-        serverControl:['텍스트 내용'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
     ],
     transitions: [
       { to: '홈 화면', condition: '가입 완료 후 자동 로그인', data: ['sessionToken', 'memberName'] },
+    ],
+  },
+  dorm001: {
+    id: 'NOVA-DORM-PG-001-0', name: '로그인 + 휴면 감지 안내', type: 'PG', version: '1.0.0',
+    path: '휴면 해제 > 로그인 + 휴면 감지',
+    states: [
+      { key:'default',    label:'기본',           type:'default', action:null,               fnRef:null },
+      { key:'id_mismatch',label:'식별정보 불일치', type:'error',   action:'본인인증 재수행',   fnRef:'FN-MBR-COM-001' },
+      { key:'sys_error',  label:'조회 시스템 오류', type:'error',  action:'재시도 안내',       fnRef:'FN-MBR-COM-001' },
+    ],
+    sections: [
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'static', desc:'휴면 감지 안내 및 해제 진입 영역', layout:'vertical',
+        id:'ogn-DORM-dormancy-notice', name:'DORM 휴면 감지 안내 및 해제 진입 CTA',
+        sectionDesc:'로그인 시 휴면 감지 시 안내 메시지 및 해제 진입 CTA를 표시하는 영역',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+    ],
+    transitions: [
+      { to: 'NOVA-DORM-PG-002-0', condition: '휴면 해제 시작 버튼 탭', data: ['memberId', 'dormStatus'] },
+      { to: '로그인 결과 반환', condition: '휴면 미해당 (일반 회원)', data: ['sessionToken'] },
+    ],
+  },
+  dorm002: {
+    id: 'NOVA-DORM-PG-002-0', name: '본인인증 (휴면 해제)', type: 'PG', version: '1.0.0',
+    path: '휴면 해제 > 로그인 + 휴면 감지 > 본인인증',
+    states: [
+      { key:'default',   label:'기본',              type:'default', action:null,              fnRef:null },
+      { key:'expired',   label:'인증번호 만료',      type:'error',   action:'재발급 안내',     fnRef:'FN-MBR-COM-002' },
+      { key:'limit',     label:'인증 실패 한도 초과', type:'blocked', action:'재시도 제한',    fnRef:'FN-MBR-COM-002' },
+      { key:'ext_error', label:'외부 인증기관 오류',  type:'warning', action:'대체 수단 안내', fnRef:'FN-MBR-COM-002' },
+    ],
+    sections: [
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'static', desc:'본인인증 수단 선택 및 인증 영역', layout:'vertical',
+        id:'ogn-MBR-list-cell-auth-method', name:'MBR 본인인증 수단 선택 및 인증',
+        sectionDesc:'휴면 해제용 본인인증 수단 선택 및 인증번호 입력을 처리하는 영역 (businessType=DORM_RELEASE)',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+    ],
+    transitions: [
+      { to: 'NOVA-DORM-PG-003-0', condition: '본인인증 완료', data: ['authToken'] },
+    ],
+  },
+  dorm003: {
+    id: 'NOVA-DORM-PG-003-0', name: '약관 재동의 (휴면 해제)', type: 'PG', version: '1.0.0',
+    path: '휴면 해제 > … > 본인인증 > 약관 재동의',
+    states: [
+      { key:'default',      label:'기본',           type:'default', action:null,              fnRef:null },
+      { key:'ver_mismatch', label:'약관 버전 불일치', type:'error',  action:'최신 약관 재동의', fnRef:'FN-MBR-COM-003' },
+      { key:'req_missing',  label:'필수 약관 미동의', type:'blocked', action:'진행 불가',      fnRef:'FN-MBR-COM-003' },
+    ],
+    sections: [
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1-1', type:'static', desc:'약관 재동의 영역', layout:'vertical',
+        id:'ogn-MBR-checkbox-terms', name:'MBR 약관 동의',
+        sectionDesc:'개정된 필수 약관 목록을 표시하고 재동의를 처리하는 영역 (businessType=DORM_RELEASE)',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1-2', type:'static', desc:'약관 동의 CTA', layout:'vertical',
+        id:'ogn-MBR-action-area-terms', name:'MBR 약관 동의 CTA',
+        sectionDesc:'재동의 완료 후 휴면 해제를 처리하는 하단 고정 CTA 버튼 영역',
+        serverControl:['-'], min:1, max:1, priority:2, errorHandling:'기본값 표시' },
+    ],
+    transitions: [
+      { to: 'NOVA-DORM-PG-004-0', condition: '필수 약관 재동의 완료 + 휴면 해제 처리 성공', data: ['termsAgreed[]', 'authToken'] },
+    ],
+  },
+  dorm004: {
+    id: 'NOVA-DORM-PG-004-0', name: '휴면 해제 완료', type: 'PG', version: '1.0.0',
+    path: '휴면 해제 > … > 약관 재동의 > 휴면 해제 완료',
+    states: [
+      { key:'default',      label:'기본',           type:'default', action:null,             fnRef:null },
+      { key:'session_fail', label:'세션 복구 실패',  type:'error',   action:'재로그인 유도',  fnRef:'FN-MBR-COM-006' },
+    ],
+    sections: [
+      { no:'0', type:'static', desc:'화면 제목 영역', layout:'vertical',
+        id:'ogn-MBR-section-header-page', name:'MBR 화면 제목 영역',
+        sectionDesc:'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+      { no:'1', type:'static', desc:'휴면 해제 완료 안내 영역', layout:'vertical',
+        id:'ogn-DORM-release-complete-result', name:'DORM 휴면 해제 완료 안내',
+        sectionDesc:'해제 완료 일러스트, 안내 메시지, 복원 범위, 홈 이동 CTA로 구성된 완료 화면 영역',
+        serverControl:['-'], min:1, max:1, priority:1, errorHandling:'기본값 표시' },
+    ],
+    transitions: [
+      { to: '홈 화면', condition: '휴면 해제 완료 + 세션 복구 성공', data: ['sessionToken', 'memberName'] },
+      { to: '로그인', condition: '세션 복구 실패 시 재로그인 유도', data: [] },
     ],
   }
 };
 
 const ORGANISMS = {
-  'ogn-MBR-section-header': {
-    name: '화면 제목 영역',
+  'ogn-MBR-section-header-page': {
+    name: 'MBR 화면 제목 영역',
     desc: 'PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘',
     policy: '-',
-    related: 'NOVA-MBR-PG-001-0, NOVA-MBR-PG-002-0, NOVA-MBR-PG-003-0, NOVA-MBR-PG-005-0',
+    related: 'NOVA-MBR-PG-001-0, NOVA-MBR-PG-002-0, NOVA-MBR-PG-003-0, NOVA-MBR-PG-005-0, NOVA-DORM-PG-001-0, NOVA-DORM-PG-002-0, NOVA-DORM-PG-003-0, NOVA-DORM-PG-004-0',
     version: '1.0.0',
     condition: '항상',
     layout: 'vertical',
@@ -1399,8 +1967,8 @@ const ORGANISMS = {
         event:'-', action:'-', param:'-', note:'서버 제어: 텍스트 내용' }
     ]
   },
-  'ogn-MBR-terms-agree': {
-    name: '약관 동의',
+  'ogn-MBR-checkbox-terms': {
+    name: 'MBR 약관 동의',
     desc: '필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역',
     policy: 'PG-MBR-TERM-001, PG-MBR-TERM-003, PG-MBR-TERM-002',
     related: 'NOVA-MBR-PG-001-0',
@@ -1436,8 +2004,8 @@ const ORGANISMS = {
         event:'-', action:'setState', param:'termsErrorVisible', note:'약관 버전 불일치 또는 저장 실패 시 노출' },
     ]
   },
-  'ogn-MBR-terms-cta': {
-    name: '약관 동의 CTA',
+  'ogn-MBR-action-area-terms': {
+    name: 'MBR 약관 동의 CTA',
     desc: '약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역',
     policy: 'PG-MBR-TERM-001',
     related: 'NOVA-MBR-PG-001-0',
@@ -1458,8 +2026,8 @@ const ORGANISMS = {
         event:'onClick', action:'navigate', param:'NOVA-MBR-PG-002-0', note:'POL-MBR-TERM-001-06 필수 약관 미동의 시 disabled' },
     ]
   },
-  'ogn-MBR-legal-guardian-request': {
-    name: '법정대리인 동의 요청',
+  'ogn-MBR-text-field-guardian-request': {
+    name: 'MBR 법정대리인 동의 요청',
     desc: '만 14세 미만 고객의 법정대리인 이름·연락처를 입력받고 동의 요청을 발송하는 영역',
     policy: 'PG-MBR-TERM-002',
     related: 'NOVA-MBR-PG-001-0',
@@ -1488,8 +2056,8 @@ const ORGANISMS = {
         event:'onClick', action:'apiCall', param:'-', note:'POL-MBR-TERM-002-05 timerDuration: 86400' },
     ]
   },
-  'ogn-MBR-member-info-form': {
-    name: '회원정보 입력 폼',
+  'ogn-MBR-text-field-member-info': {
+    name: 'MBR 회원정보 입력 폼',
     desc: '아이디, 비밀번호, 이메일, 연락처 등 회원 가입 필수 정보를 입력하는 폼 영역',
     policy: 'PG-MBR-INFO-001, PG-MBR-INFO-002',
     related: 'NOVA-MBR-PG-002-0',
@@ -1528,8 +2096,8 @@ const ORGANISMS = {
         event:'-', action:'setState', param:'inputErrorVisible', note:'형식 불일치 또는 중복 시 해당 필드 하단 노출' },
     ]
   },
-  'ogn-MBR-join-entry-guide': {
-    name: '가입 진입 분기 안내',
+  'ogn-MBR-section-message-entry-branch': {
+    name: 'MBR 가입 진입 분기 안내',
     desc: '이미 가입된 회원 / 휴면 회원 / 재가입 제한 대상 진입 시 분기 안내 메시지와 액션 버튼을 제공하는 영역',
     policy: 'PG-MBR-INFO-003',
     related: 'NOVA-MBR-PG-002-0',
@@ -1556,8 +2124,8 @@ const ORGANISMS = {
         event:'onClick', action:'navigate', param:'조건부', note:'POL-MBR-ROUTE-001-02|003 로그인/휴면해제' },
     ]
   },
-  'ogn-MBR-auth-method-select': {
-    name: '본인인증 수단 선택 및 인증',
+  'ogn-MBR-list-cell-auth-method': {
+    name: 'MBR 본인인증 수단 선택 및 인증',
     desc: '휴대폰/PASS/공동인증서 중 인증수단을 선택하고 인증번호를 입력·검증하는 영역',
     policy: 'PG-MBR-AUTH-001~006',
     related: 'NOVA-MBR-PG-003-0',
@@ -1601,8 +2169,8 @@ const ORGANISMS = {
         event:'onClick', action:'navigate', param:'NOVA-MBR-PG-005-0', note:'인증 미완료 시 disabled' },
     ]
   },
-  'ogn-MBR-join-complete-result': {
-    name: '가입 완료 안내',
+  'ogn-MBR-section-message-join-complete': {
+    name: 'MBR 가입 완료 안내',
     desc: '가입 완료 메시지, 일러스트, 홈 이동 CTA로 구성된 완료 화면 영역',
     policy: 'PG-MBR-SESS-001, PG-MBR-PROF-001',
     related: 'NOVA-MBR-PG-005-0',
@@ -1628,135 +2196,304 @@ const ORGANISMS = {
       { no:4, id:'action-area-home', name:'홈으로 이동 버튼 영역', montage:'action-area', variant:'strong',
         event:'onClick', action:'navigate', param:'NOVA-MBR-PG-HOME-0', note:'POL-MBR-SESS-001-03 가입 완료 후 자동 로그인' },
     ]
+  },
+  'ogn-DORM-dormancy-notice': {
+    name: 'DORM 휴면 감지 안내 및 해제 진입 CTA',
+    desc: '로그인 시 휴면 계정이 감지되었을 때 휴면 상태 안내 메시지와 해제 진입 CTA를 제공하는 영역',
+    policy: 'PG-MBR-LOGIN-001, PG-MBR-DORM-001',
+    related: 'NOVA-DORM-PG-001-0',
+    version: '1.0.0',
+    condition: '로그인 시 휴면 계정 감지된 경우',
+    layout: 'vertical',
+    cases: [
+      { type: 'condition', text: '조건: 로그인 계정 휴면 상태' },
+      { type: 'action', text: 'tap 휴면 해제 시작 버튼' },
+      { type: 'notice-req', text: '휴면 안내 노출 조건', polId: 'POL-MBR-LOGIN-001-06' },
+      { type: 'notice-req', text: '휴면 해제 이동 경로', polId: 'POL-MBR-LOGIN-001-07' },
+      { type: 'notice-ux', text: '해제 가능 채널', polId: 'POL-MBR-DORM-001-05' },
+      { type: 'state', text: 'error: 해제 불가 상태 안내' },
+      { type: 'state', text: 'loading: skeleton' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'로그인 시 휴면 계정 감지', change:'휴면 안내 메시지 + 해제 진입 버튼 표시', action:'-' },
+      { s:'loading', cls:'s-loading', trigger:'휴면 여부 API 호출 중', change:'skeleton 표시', action:'-' },
+      { s:'error', cls:'s-error', trigger:'휴면 해제 불가 상태 (탈퇴·제한)', change:'section-message-dorm-block 노출, CTA 비활성', action:'setState dormBlockVisible' },
+    ],
+    components: [
+      { no:1, id:'section-message-dorm-notice', name:'휴면 상태 안내 메시지', montage:'section-message', variant:'cautionary',
+        event:'-', action:'-', param:'-', note:'POL-MBR-LOGIN-001-12 안내 문구' },
+      { no:2, id:'text-dorm-info', name:'휴면 전환일·복원 범위', montage:'text', variant:'-',
+        event:'-', action:'-', param:'-', note:'휴면 전환일, 복원 가능 데이터 안내' },
+      { no:3, id:'section-message-dorm-block', name:'해제 불가 안내', montage:'section-message', variant:'negative',
+        event:'-', action:'setState', param:'dormBlockVisible', note:'POL-MBR-DORM-001-07 해제 불가 사유 표시' },
+      { no:4, id:'button-dorm-release-start', name:'휴면 해제 시작 버튼', montage:'button', variant:'solid',
+        event:'onClick', action:'navigate', param:'NOVA-DORM-PG-002-0', note:'POL-MBR-LOGIN-001-07 휴면 해제 프로세스 진입' },
+    ]
+  },
+  'ogn-DORM-release-complete-result': {
+    name: 'DORM 휴면 해제 완료 안내',
+    desc: '휴면 해제 결과, 복원 범위, 후속 이동 경로를 고객에게 안내하는 완료 화면 영역',
+    policy: 'PG-MBR-DORM-004, PG-MBR-SESS-002',
+    related: 'NOVA-DORM-PG-004-0',
+    version: '1.0.0',
+    condition: '항상',
+    layout: 'vertical',
+    cases: [
+      { type: 'action', text: 'tap 홈으로 이동' },
+      { type: 'notice-ux', text: '자동 로그인 (세션 복구)', polId: 'POL-MBR-DORM-004-07' },
+      { type: 'notice-ux', text: '홈으로 기본 이동', polId: 'POL-MBR-DORM-004-07' },
+      { type: 'state', text: 'error: 세션 복구 실패' },
+    ],
+    states: [
+      { s:'default', cls:'s-default', trigger:'휴면 해제 완료', change:'완료 일러스트 및 안내 메시지 표시, 홈 이동 CTA 활성', action:'-' },
+      { s:'error', cls:'s-error', trigger:'세션 복구 실패', change:'section-message-session-error 노출, 재로그인 유도', action:'setState sessionErrorVisible' },
+    ],
+    components: [
+      { no:1, id:'thumbnail-dorm-release-complete', name:'해제 완료 일러스트', montage:'thumbnail', variant:'-',
+        event:'-', action:'-', param:'-', note:'휴면 해제 완료 상태 이미지' },
+      { no:2, id:'section-message-dorm-success', name:'해제 완료 안내 메시지', montage:'section-message', variant:'positive',
+        event:'-', action:'-', param:'-', note:'POL-MBR-DORM-004-12 안내 문구' },
+      { no:3, id:'text-dorm-release-info', name:'해제 시각·복원 범위', montage:'text', variant:'-',
+        event:'-', action:'-', param:'-', note:'POL-MBR-DORM-004-04 화면 안내 항목' },
+      { no:4, id:'section-message-session-error', name:'세션 복구 실패 안내', montage:'section-message', variant:'negative',
+        event:'-', action:'setState', param:'sessionErrorVisible', note:'POL-MBR-SESS-002-07 재로그인 유도' },
+      { no:5, id:'action-area-home', name:'홈으로 이동 버튼 영역', montage:'action-area', variant:'strong',
+        event:'onClick', action:'navigate', param:'NOVA-MBR-PG-HOME-0', note:'POL-MBR-DORM-004-07 세션 복구 후 홈 이동' },
+    ]
   }
 };
 
-/* ── PHONE MOCKUPS ── */
-function phonePG001() {
-  return `
-<div class="toggle-row"><div class="toggle-sw" id="t-guard" onclick="tog('t-guard','ui-guard')"></div><div class="toggle-lbl">만 14세 미만 — 법정대리인 섹션</div><div class="toggle-val" id="tv-guard">OFF</div></div>
-<div class="toggle-row"><div class="toggle-sw" id="t-terms" onclick="togBtn('t-terms','terms-next','tv-terms')"></div><div class="toggle-lbl">필수 약관 모두 동의</div><div class="toggle-val" id="tv-terms">OFF</div></div>
+/* ── POLICY GROUP LABELS ── */
+const POLICY_GROUPS = {
+  'PG-MBR-TERM':  '약관 동의',
+  'PG-MBR-INFO':  '개인정보 입력',
+  'PG-MBR-AUTH':  '본인인증',
+  'PG-MBR-SESS':  '세션 관리',
+  'PG-MBR-PROF':  '프로필',
+  'PG-MBR-LOGIN': '로그인',
+  'PG-MBR-DORM':  '휴면 처리',
+  'PG-MBR-ROUTE': '화면 분기',
+};
+
+/* ── FN EXCEPTION DESCRIPTIONS ── */
+const FN_DESC = {
+  'FN-MBR-COM-001': '식별정보 조회 오류',
+  'FN-MBR-COM-002': '인증번호 발급·검증 오류',
+  'FN-MBR-COM-003': '약관 동의 오류',
+  'FN-MBR-COM-006': '세션 오류',
+  'FN-MBR-JOIN-001': '가입 분기 (이미 가입 / 휴면 / 재가입 제한)',
+  'FN-MBR-JOIN-002': '중복 정보 처리',
+  'FN-MBR-JOIN-005': '가입 알림 실패',
+};
+
+function getPolicyGroups(policyStr) {
+  if (!policyStr || policyStr === '-') return [];
+  const ids = policyStr.split(',').map(s => s.trim()).filter(Boolean);
+  const groups = {};
+  ids.forEach(id => {
+    const prefix = id.replace(/-\d+$/, '');
+    if (!groups[prefix]) {
+      groups[prefix] = { prefix, label: POLICY_GROUPS[prefix] || prefix, ids: [] };
+    }
+    groups[prefix].ids.push(id);
+  });
+  return Object.values(groups);
+}
+
+function getScreenPolicies(sc) {
+  const seen = new Set();
+  const result = [];
+  sc.sections.forEach(sec => {
+    const ogn = ORGANISMS[sec.id];
+    if (!ogn || !ogn.policy || ogn.policy === '-') return;
+    ogn.policy.split(',').forEach(p => {
+      const id = p.trim();
+      if (!seen.has(id)) { seen.add(id); result.push(id); }
+    });
+  });
+  return result;
+}
+
+function getScreensUsingOgn(ognId) {
+  return Object.entries(SCREENS)
+    .filter(([, sc]) => sc.sections.some(s => s.id === ognId))
+    .map(([key, sc]) => ({ key, id: sc.id, name: sc.name }));
+}
+
+function getFnsForScreen(sc) {
+  if (!sc.states) return [];
+  const seen = new Set();
+  return sc.states
+    .filter(st => st.fnRef)
+    .filter(st => { const ok = !seen.has(st.fnRef); seen.add(st.fnRef); return ok; })
+    .map(st => ({ ref: st.fnRef, desc: FN_DESC[st.fnRef] || st.fnRef }));
+}
+
+function getFnsForOgn(ognId) {
+  const screens = getScreensUsingOgn(ognId);
+  const seen = new Set();
+  const result = [];
+  screens.forEach(({ key }) => {
+    const sc = SCREENS[key];
+    if (!sc || !sc.states) return;
+    sc.states.filter(st => st.fnRef).forEach(st => {
+      if (!seen.has(st.fnRef)) {
+        seen.add(st.fnRef);
+        result.push({ ref: st.fnRef, desc: FN_DESC[st.fnRef] || st.fnRef });
+      }
+    });
+  });
+  return result;
+}
+
+/* ── SCREEN STATE SELECTOR ── */
+const HIDDEN = '__hidden__';
+const STATE_COLORS = { default:'#475569', loading:'#38bdf8', error:'#ef4444', blocked:'#f59e0b', warning:'#f97316' };
+let screenOgnStates = {};
+let currentScreenCases = [];
+let currentActivatedKey = '__default';
+
+/* ── SCREEN-LEVEL STATES & DYNAMIC TOGGLE ── */
+let dynamicOn = true;
+
+const STATE_TYPE_COLOR = {
+  default: '#475569',
+  loading: '#38bdf8',
+  error:   '#ef4444',
+  blocked: '#f59e0b',
+  warning: '#f97316',
+};
+
+function buildScreenStateTabs(sc) {
+  const base = [
+    { key:'__default', ognState:'default', label:'기본', type:'default' },
+  ];
+  const fnTabs = sc && sc.states
+    ? sc.states.filter(st => st.key !== 'default').map(st => ({
+        key:      st.key,
+        ognState: st.type,   // 'error' | 'blocked' | 'warning'
+        label:    st.label,
+        type:     st.type,
+        action:   st.action,
+      }))
+    : [];
+  return [...base, ...fnTabs];
+}
+
+function renderScreenStateTabs() {
+  const sc = SCREENS[currentScreen];
+  const tabs = buildScreenStateTabs(sc);
+  return `<div class="sc-case-tabs" id="sc-state-tabs">
+    ${tabs.map((t, i) => {
+      const col = STATE_TYPE_COLOR[t.type] || STATE_TYPE_COLOR.default;
+      const isFirst = i === 0;
+      return `<button class="sc-case-tab${isFirst?' active':''}" data-tab-key="${t.key}"
+        style="${isFirst ? `background:${col};border-color:${col};color:#fff;`
+                        : `color:${col};border-color:${col};`}"
+        onclick="activateScreenState('${t.key}')">${t.label}${t.action?`<span style="font-size:9px;opacity:.75;margin-left:3px;">→ ${t.action}</span>`:''}
+      </button>`;
+    }).join('')}
+  </div>`;
+}
+
+function activateScreenState(key) {
+  currentActivatedKey = key;
+  const sc = SCREENS[currentScreen];
+  if (!sc) return;
+  const tabs = buildScreenStateTabs(sc);
+  const tab = tabs.find(t => t.key === key) || tabs[0];
+  const ognState = tab.ognState;  // 'default' | 'loading' | 'error' | 'blocked' | 'warning'
+
+  // 1. 모든 섹션 기본 상태로 reset
+  sc.sections.forEach(sec => {
+    setScreenOgnState(sec.id, sec.min === 0 ? HIDDEN : 'default');
+  });
+  // 2. 콘텐츠 섹션(헤더 제외)에 OGN 상태 적용
+  if (ognState !== 'default') {
+    // PG-002 진입 분기 케이스: 동적 영역 표시 + 정보 입력 폼은 default 유지
+    const entryBranchKeys = ['already_mbr', 'dormant', 'rejoin_lmt'];
+    if (entryBranchKeys.includes(key)) {
+      sc.sections
+        .filter(s => s.min === 0)
+        .forEach(sec => setScreenOgnState(sec.id, 'blocked'));
+    } else {
+      sc.sections
+        .filter(s => s.min >= 1 && s.id !== 'ogn-MBR-section-header-page')
+        .forEach(sec => setScreenOgnState(sec.id, ognState));
+    }
+  }
+  // 3. 탭 active 갱신
+  document.querySelectorAll('[data-tab-key]').forEach(el => {
+    const t = tabs.find(t => t.key === el.dataset.tabKey);
+    const on = el.dataset.tabKey === key;
+    const col = t ? (STATE_TYPE_COLOR[t.type] || STATE_TYPE_COLOR.default) : STATE_TYPE_COLOR.default;
+    el.classList.toggle('active', on);
+    el.style.background = on ? col : '';
+    el.style.color = on ? '#fff' : col;
+    el.style.borderColor = col;
+  });
+}
+
+function toggleDynamic() {
+  dynamicOn = !dynamicOn;
+  const tbody = document.getElementById('screen-sections-body');
+  if (tbody) tbody.classList.toggle('dynamic-dim', !dynamicOn);
+  const sc = SCREENS[currentScreen];
+  if (sc) {
+    sc.sections.forEach(sec => {
+      if ((sec.type || 'static') === 'dynamic') {
+        const el = document.getElementById('phone-section-' + sec.id);
+        if (el) el.style.display = dynamicOn ? '' : 'none';
+      }
+    });
+  }
+  document.querySelectorAll('.dynamic-toggle').forEach(btn =>
+    btn.classList.toggle('on', dynamicOn));
+}
+
+function initScreenOgnStates(sc) {
+  screenOgnStates = {};
+  sc.sections.forEach(sec => {
+    screenOgnStates[sec.id] = sec.min === 0 ? HIDDEN : 'default';
+  });
+}
+
+function setScreenOgnState(ognId, s) {
+  if (screenOgnStates[ognId] === s) return;
+  screenOgnStates[ognId] = s;
+  const box = document.getElementById('phone-section-' + ognId);
+  if (!box) return;
+  if (s === HIDDEN) {
+    box.style.display = 'none';
+  } else {
+    box.style.display = '';
+    if (OGN_MOCKUPS[ognId]) box.innerHTML = OGN_MOCKUPS[ognId](s);
+  }
+}
+
+function renderScreenPhone(sc) {
+  initScreenOgnStates(sc);
+  const stateSel = renderScreenStateTabs();
+  const sections = sc.sections
+    .filter(sec => sec.id !== 'ogn-MBR-section-header-page')
+    .map(sec => {
+      const isHidden = screenOgnStates[sec.id] === HIDDEN;
+      const s = isHidden ? 'default' : (screenOgnStates[sec.id] || 'default');
+      const html = OGN_MOCKUPS[sec.id] ? OGN_MOCKUPS[sec.id](s)
+        : `<div style="font-size:10px;color:#94a3b8;padding:6px 0;">${sec.id}</div>`;
+      return `<div id="phone-section-${sec.id}" style="${isHidden?'display:none;':''}padding:8px 14px 0;">${html}</div>`;
+    }).join('');
+  return `${stateSel}
 <div class="phone-frame">
   <div class="phone-notch"><div class="phone-notch-inner"></div></div>
   <div class="phone-screen">
     <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
-    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">약관 동의</span></div>
-    <div class="ui-body">
-      <div class="ui-section-lbl">약관 동의 <span class="ogn-ref">ogn-MBR-terms-agree</span></div>
-      <div class="ui-checkbox-group">
-        <div class="ui-cb-row all"><div class="ui-cb chk">—</div><div class="ui-cb-lbl">전체 동의</div></div>
-        <div class="ui-cb-row"><div class="ui-cb chk">✓</div><div class="ui-cb-lbl">서비스 이용약관</div><span class="ui-badge-req">필수</span><span class="ui-chev">›</span></div>
-        <div class="ui-cb-row"><div class="ui-cb chk">✓</div><div class="ui-cb-lbl">개인정보 처리방침</div><span class="ui-badge-req">필수</span><span class="ui-chev">›</span></div>
-        <div class="ui-cb-row"><div class="ui-cb"></div><div class="ui-cb-lbl">마케팅 정보 수신</div><span class="ui-badge-opt">선택</span><span class="ui-chev">›</span></div>
-      </div>
-      <div class="ui-cond" id="ui-guard">
-        <div class="ui-section-lbl" style="color:#fbbf24;">법정대리인 동의 <span class="ogn-ref">ogn-MBR-legal-guardian-request</span></div>
-        <div class="ui-msg info"><div class="ui-msg-icon">ℹ️</div><div>만 14세 미만 고객은 법정대리인의 동의가 필요합니다.</div></div>
-        <div class="ui-field"><div class="ui-field-lbl">법정대리인 이름</div><div class="ui-input"><span class="ui-ph">이름 입력</span></div></div>
-        <div class="ui-field"><div class="ui-field-lbl">법정대리인 연락처</div><div class="ui-input"><span class="ui-ph">010-0000-0000</span></div></div>
-        <div class="ui-btn-solid sm" style="margin-top:4px;">동의 요청 전송</div>
-      </div>
-    </div>
-    <div class="ui-cta"><div class="ui-btn-solid disabled" id="terms-next">다음</div></div>
+    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">${sc.name}</span></div>
+    <div class="ui-body" style="padding:0;">${sections}</div>
   </div>
   <div class="phone-home"><div class="phone-home-bar"></div></div>
 </div>`;
 }
-
-function phonePG002() {
-  return `
-<div class="toggle-row"><div class="toggle-sw" id="t-entry" onclick="tog('t-entry','ui-entry')"></div><div class="toggle-lbl">진입 제한 — 분기 안내 노출</div><div class="toggle-val" id="tv-entry">OFF</div></div>
-<div class="toggle-row"><div class="toggle-sw" id="t-iderr" onclick="togErr('t-iderr','ui-id-field','ui-id-err','tv-iderr')"></div><div class="toggle-lbl">아이디 중복 오류</div><div class="toggle-val" id="tv-iderr">OFF</div></div>
-<div class="phone-frame">
-  <div class="phone-notch"><div class="phone-notch-inner"></div></div>
-  <div class="phone-screen">
-    <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
-    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">개인정보 입력</span></div>
-    <div class="ui-body">
-      <div class="ui-section-lbl">회원정보 입력 <span class="ogn-ref">ogn-MBR-member-info-form</span></div>
-      <div class="ui-field"><div class="ui-field-lbl">아이디 *</div>
-        <div class="ui-input" id="ui-id-field"><span class="ui-ph" style="flex:1;">6~20자 영숫자</span><span class="ui-inline-btn">중복확인</span></div>
-        <div class="ui-msg neg" id="ui-id-err" style="display:none;margin-top:2px;"><div class="ui-msg-icon">✕</div><div>이미 사용 중인 아이디입니다.</div></div>
-      </div>
-      <div class="ui-field"><div class="ui-field-lbl">비밀번호 *</div><div class="ui-input"><span class="ui-ph">10~20자</span></div></div>
-      <div class="ui-field"><div class="ui-field-lbl">비밀번호 확인 *</div><div class="ui-input"><span class="ui-ph">비밀번호 재입력</span></div></div>
-      <div class="ui-field"><div class="ui-field-lbl">이메일 *</div><div class="ui-input"><span class="ui-ph">example@email.com</span></div></div>
-      <div class="ui-field"><div class="ui-field-lbl">휴대폰번호 *</div><div class="ui-input"><span class="ui-ph">010-0000-0000</span></div></div>
-      <div class="ui-cond" id="ui-entry">
-        <div class="ui-section-lbl" style="color:#fbbf24;">분기 안내 <span class="ogn-ref">ogn-MBR-join-entry-guide</span></div>
-        <div class="ui-msg warn"><div class="ui-msg-icon">⚠️</div><div>이미 가입된 회원입니다. 로그인해 주세요.</div></div>
-        <div class="ui-btn-solid sm" style="background:transparent;border:1.5px solid #5b7cf6;color:#5b7cf6;margin-top:4px;">로그인 화면으로 이동</div>
-      </div>
-    </div>
-    <div class="ui-cta"><div class="ui-btn-solid disabled">다음</div></div>
-  </div>
-  <div class="phone-home"><div class="phone-home-bar"></div></div>
-</div>`;
-}
-
-function phonePG003() {
-  return `
-<div class="toggle-row"><div class="toggle-sw" id="t-autherr" onclick="togShow('t-autherr','ui-auth-err','tv-autherr')"></div><div class="toggle-lbl">인증 오류 (잔여 횟수 표시)</div><div class="toggle-val" id="tv-autherr">OFF</div></div>
-<div class="toggle-row"><div class="toggle-sw" id="t-authlock" onclick="togLock('t-authlock')"></div><div class="toggle-lbl">인증 제한 (5회 초과 잠금)</div><div class="toggle-val" id="tv-authlock">OFF</div></div>
-<div class="phone-frame">
-  <div class="phone-notch"><div class="phone-notch-inner"></div></div>
-  <div class="phone-screen">
-    <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
-    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">본인인증</span></div>
-    <div class="ui-body">
-      <div class="ui-section-lbl">인증수단 선택 <span class="ogn-ref">ogn-MBR-auth-method-select</span></div>
-      <div class="ui-radio-group">
-        <div class="ui-radio-row sel"><div class="ui-radio sel"></div><span class="ui-radio-icon">📱</span><span class="ui-radio-lbl">휴대폰 인증</span></div>
-        <div class="ui-radio-row"><div class="ui-radio"></div><span class="ui-radio-icon">🔑</span><span class="ui-radio-lbl">PASS 인증</span></div>
-        <div class="ui-radio-row"><div class="ui-radio"></div><span class="ui-radio-icon">📄</span><span class="ui-radio-lbl">공동인증서 인증</span></div>
-      </div>
-      <div class="ui-auth-area">
-        <div class="ui-field-lbl" style="margin-bottom:6px;">인증번호 6자리</div>
-        <div class="ui-auth-row">
-          <div class="ui-input focused" style="flex:1;margin-bottom:0;"><span class="ui-ph">——————</span></div>
-          <span class="ui-timer">02:47</span>
-        </div>
-        <div class="ui-msg neg" id="ui-auth-err" style="display:none;margin-top:6px;"><div class="ui-msg-icon">✕</div><div>인증번호가 일치하지 않습니다. 잔여 횟수 4회</div></div>
-        <div class="ui-cond" id="ui-auth-lock" style="margin-top:6px;">
-          <div class="ui-msg neg"><div class="ui-msg-icon">🔒</div><div>인증 시도 횟수를 초과했습니다. 10분 후 다시 시도해주세요.</div></div>
-        </div>
-        <div class="ui-btn-row">
-          <div class="ui-btn-solid sm" id="auth-req-btn">인증번호 요청</div>
-          <div class="ui-btn-out">재요청</div>
-        </div>
-        <div style="font-size:10px;color:#64748b;text-align:center;margin-top:5px;">쿨다운 60초 · 최대 5회</div>
-      </div>
-    </div>
-    <div class="ui-cta"><div class="ui-btn-solid" id="auth-complete-btn">인증 완료</div></div>
-  </div>
-  <div class="phone-home"><div class="phone-home-bar"></div></div>
-</div>`;
-}
-
-function phonePG005() {
-  return `
-<div class="toggle-row"><div class="toggle-sw" id="t-sesserr" onclick="togShow('t-sesserr','ui-sess-err','tv-sesserr')"></div><div class="toggle-lbl">세션 전환 실패 오류</div><div class="toggle-val" id="tv-sesserr">OFF</div></div>
-<div class="phone-frame">
-  <div class="phone-notch"><div class="phone-notch-inner"></div></div>
-  <div class="phone-screen">
-    <div class="ui-status-bar"><span>9:41</span><span>●●● 🔋</span></div>
-    <div class="ui-nav-bar"><span class="ui-back">‹</span><span class="ui-nav-title">가입 완료</span></div>
-    <div style="padding:8px 14px 0;font-size:9px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">가입 완료 안내 <span style="color:#5b7cf6;font-weight:400;">ogn-MBR-join-complete-result</span></div>
-    <div class="ui-complete-area">
-      <div class="ui-illus">🎉</div>
-      <div class="ui-complete-title">가입이 완료되었습니다!</div>
-      <div class="ui-complete-sub">환영합니다, <strong>홍길동</strong>님!<br>지금 바로 서비스를 이용해보세요.</div>
-      <div id="ui-sess-err" style="display:none;width:100%;">
-        <div class="ui-msg neg"><div class="ui-msg-icon">⚠️</div><div>자동 로그인에 실패했습니다. 다시 로그인해 주세요.</div></div>
-      </div>
-    </div>
-    <div class="ui-cta"><div class="ui-btn-solid">홈으로 이동</div></div>
-  </div>
-  <div class="phone-home"><div class="phone-home-bar"></div></div>
-</div>`;
-}
-
-const PHONE_FNS = { pg001: phonePG001, pg002: phonePG002, pg003: phonePG003, pg005: phonePG005 };
 
 /* ── NAVIGATION ── */
 let currentScreen = null;
@@ -1765,6 +2502,8 @@ let currentView = 'flow';
 
 /* ── SERVER INTEGRATION ── */
 let serverLive = false;
+let policyItemsCache = null; // { 'POL-MBR-TERM-001-01': { id, title, content, policyGroup }, ... }
+
 /* When opened via npm run dev the page is served from localhost:3001.
    When opened directly as file://, try the server as a cross-origin request. */
 const SRV = (location.protocol === 'file:') ? 'http://localhost:3001' : '';
@@ -1774,11 +2513,10 @@ async function initApp() {
     const res = await fetch(SRV + '/api/data', { signal: AbortSignal.timeout(1000) });
     if (res.ok) {
       const { screens, organisms } = await res.json();
-      // Merge: preserve transitions & sketch from hardcoded fallback
+      // Merge: preserve transitions from hardcoded fallback
       Object.entries(screens).forEach(([k, v]) => {
         if (SCREENS[k]) {
           v.transitions = SCREENS[k].transitions || [];
-          if (!v.sketch) v.sketch = SCREENS[k].sketch || '';
         }
         SCREENS[k] = v;
       });
@@ -1787,6 +2525,10 @@ async function initApp() {
       const badge = document.getElementById('server-badge');
       if (badge) { badge.textContent = '● live'; badge.className = 'server-badge live'; }
       connectWatch();
+      // Load policy items from source document
+      fetch(SRV + '/api/policy-items').then(r => r.ok ? r.json() : null).then(data => {
+        if (data) policyItemsCache = data;
+      }).catch(() => {});
     }
   } catch { /* fallback: use hardcoded data */ }
   goFlow();
@@ -1901,7 +2643,7 @@ function renderCoverage() {
   document.getElementById('coverage-content').innerHTML = `
     <div class="flow-header" style="margin-bottom:28px;">
       <div class="view-title">정책 Coverage</div>
-      <div class="view-sub">총 ${Object.keys(POLICIES).length}개 정책 · 스토리보드 반영 현황</div>
+      <div class="view-sub">총 ${Object.keys(POLICIES).length}개 정책 · 스토리보드 반영 현황 · 정책 ID 클릭 시 원문 확인</div>
     </div>
     ${html}`;
 }
@@ -1910,8 +2652,42 @@ function openPolicyPanel(polId) {
   const p = POLICIES[polId];
   document.getElementById('policy-panel-id').textContent = polId;
   if (!p) {
-    document.getElementById('policy-panel-body').innerHTML =
-      `<div style="color:var(--text-muted);padding:20px 0;">정책 정보 없음: ${polId}</div>`;
+    // PG-* 그룹 ID: policyItemsCache에서 하위 POL-* 항목을 모아 그룹 패널로 표시
+    if (polId.startsWith('PG-')) {
+      const polPrefix = 'POL-' + polId.slice(3) + '-';
+      const cacheItems = policyItemsCache
+        ? Object.entries(policyItemsCache)
+            .filter(([k]) => k.startsWith(polPrefix))
+            .map(([k, v]) => ({ id: k, ...v }))
+        : [];
+      const hardItems = Object.entries(POLICIES)
+        .filter(([k]) => k.startsWith(polPrefix))
+        .map(([k, v]) => ({ id: k, title: v.title, content: v.rule }));
+      const allItems = cacheItems.length > 0 ? cacheItems : hardItems;
+      const groupLabel = POLICY_GROUPS[polId.replace(/-\d+$/, '')] || polId;
+      if (allItems.length > 0) {
+        document.getElementById('policy-panel-body').innerHTML = `
+          <div class="pp-category">정책 그룹</div>
+          <div class="pp-title">${groupLabel}</div>
+          <div style="margin-top:12px;">
+            ${allItems.map(item => `
+              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:6px;">
+                <div style="font-family:monospace;font-size:10px;color:var(--text-muted);margin-bottom:3px;">${item.id}</div>
+                <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;">${item.title}</div>
+                <div style="font-size:12px;color:var(--text-sub);">${item.content || ''}</div>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        document.getElementById('policy-panel-body').innerHTML =
+          `<div style="color:var(--text-muted);padding:20px 0;font-size:12px;">
+            <strong>${polId}</strong> — ${groupLabel}<br><br>
+            ${policyItemsCache ? '등록된 정책 항목 없음' : '정책 항목 로드를 위해 서버가 필요합니다.<br><code style="font-size:11px;">npm run dev</code> 실행 후 이용하세요.'}
+          </div>`;
+      }
+    } else {
+      document.getElementById('policy-panel-body').innerHTML =
+        `<div style="color:var(--text-muted);padding:20px 0;">정책 정보 없음: ${polId}</div>`;
+    }
   } else {
     const refsHtml = (p.refs || []).map(r =>
       `<span class="pp-ref-chip" onclick="closePolicyPanel();goOrganism('${r}')">${r} ›</span>`
@@ -1920,6 +2696,15 @@ function openPolicyPanel(polId) {
       `<div class="pp-impl-item"><strong>${i.organism}</strong> › ${i.component}<br><span style="font-size:11px;margin-top:4px;display:block;">${i.how}</span></div>`
     ).join('') || '<div style="color:var(--text-muted);font-size:12px;">구현 정보 없음</div>';
     const stMap = { covered: '✅ 스토리보드 반영', partial: '⚠️ 부분 반영', missing: '❌ 누락' };
+    const srcItem = policyItemsCache && policyItemsCache[polId];
+    const srcHtml = srcItem
+      ? `<div class="pp-refs-title" style="margin-top:16px;">📄 정책서 원문</div>
+         <div style="background:var(--surface3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;">
+           <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">${srcItem.policyGroup || ''}</div>
+           <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">${srcItem.title}</div>
+           <div style="font-size:12px;color:var(--text-sub);line-height:1.6;">${srcItem.content}</div>
+         </div>`
+      : '';
     document.getElementById('policy-panel-body').innerHTML = `
       <div class="pp-category">${p.category}</div>
       <div class="pp-title">${p.title}</div>
@@ -1928,6 +2713,7 @@ function openPolicyPanel(polId) {
       <div style="margin-bottom:8px;">${refsHtml}</div>
       <div class="pp-impl-title">구현 위치 / 방식</div>
       ${implHtml}
+      ${srcHtml}
       <div class="pp-status"><span class="cov-cat-label status-${p.status || 'missing'}">${stMap[p.status || 'missing']}</span></div>`;
   }
   document.getElementById('policy-panel').classList.add('open');
@@ -1942,6 +2728,8 @@ function closePolicyPanel() {
 function goScreen(sid) {
   currentScreen = sid;
   currentOgn = null;
+  dynamicOn = true;
+  currentActivatedKey = '__default';
   const sc = SCREENS[sid];
   renderScreenSpec(sc);
   setView('screen');
@@ -1967,10 +2755,13 @@ function goOrganism(ognId) {
 
 /* ── RENDER: SCREEN SB ── */
 function renderScreenSpec(sc) {
-  const chips = (arr) => arr.map(a =>
-    a === '-' ? `<span class="server-chip none">—</span>`
-              : `<span class="server-chip">${a}</span>`
-  ).join('');
+  const chips = (arr) => arr.map(a => {
+    if (a === '-') return `<span class="server-chip none">—</span>`;
+    if (a.startsWith('유형')) return `<span class="server-chip type">${a}</span>`;
+    if (a === '순서') return `<span class="server-chip order">${a}</span>`;
+    if (a === '개수') return `<span class="server-chip count">${a}</span>`;
+    return `<span class="server-chip">${a}</span>`;
+  }).join('');
 
   const countBadge = (min, max) => {
     if (min === 0) return `<span class="count-badge cond">${min}~${max} <span style="font-size:9px;font-weight:400;">조건부</span></span>`;
@@ -1983,8 +2774,10 @@ function renderScreenSpec(sc) {
 
   let rows = sc.sections.map(s => {
     const isCond = s.min === 0;
+    const isDyn = s.type === 'dynamic';
+    const isStatic = s.type === 'static';
     const serverControlStr = Array.isArray(s.serverControl) ? s.serverControl.join(', ') : (s.serverControl || '-');
-    return `<tr class="${isCond ? 'conditional' : ''}">
+    return `<tr class="${isCond ? 'conditional' : ''} ${isDyn ? 'dyn-row' : ''}">
       <td style="color:var(--text);font-weight:700;white-space:nowrap;">${s.no}${isCond ? ' <span class="badge conditional" style="font-size:9px;">조건부</span>' : ''}</td>
       <td><span class="badge dynamic">${s.type}</span></td>
       <td style="color:var(--text);" data-editable="desc">${s.desc}</td>
@@ -1993,12 +2786,69 @@ function renderScreenSpec(sc) {
       <td style="color:var(--text);">${s.name}</td>
       <td style="font-size:11px;max-width:180px;" data-editable="sectionDesc">${s.sectionDesc}</td>
       <td data-editable="serverControl"><div class="server-chips">${chips(s.serverControl)}</div></td>
-      <td style="text-align:center;color:var(--text);">${s.min}</td>
-      <td style="text-align:center;color:var(--text);">${s.max}</td>
-      <td style="text-align:center;color:var(--text);" data-editable="priority">${s.priority}</td>
+      <td style="text-align:center;color:${isStatic ? 'var(--text-muted)' : 'var(--text)'};">${isStatic ? '-' : s.min}</td>
+      <td style="text-align:center;color:${isStatic ? 'var(--text-muted)' : 'var(--text)'};">${isStatic ? '-' : s.max}</td>
+      <td style="text-align:center;color:${isStatic ? 'var(--text-muted)' : 'var(--text)'};" data-editable="priority">${isStatic ? '-' : s.priority}</td>
       <td>${errBadge(s.errorHandling)}</td>
     </tr>`;
   }).join('');
+
+  // States reference table from FN exception cases (read-only)
+  const fnRefs = sc.states
+    ? [...new Set(sc.states.filter(st => st.fnRef).map(st => st.fnRef))]
+    : [];
+  const statesBar = sc.states && sc.states.length > 0 ? `
+    <div class="spec-section">
+      <div class="spec-section-title">
+        States (FN 예외 케이스)
+        ${fnRefs.map(f => `<span class="fn-state-ref">${f}</span>`).join('')}
+      </div>
+      <div class="sb-table-wrap">
+        <table class="sb-table">
+          <thead><tr><th>State</th><th>분류</th><th>UX 처리</th><th>FN Ref</th></tr></thead>
+          <tbody>${sc.states.map(st => `
+            <tr>
+              <td><code style="font-size:11px;">${st.key}</code></td>
+              <td><span class="screen-state-tab s-${st.type}" style="cursor:default;font-size:10px;padding:3px 8px;">${st.label}</span></td>
+              <td style="font-size:11px;">${st.action || '—'}</td>
+              <td style="font-family:monospace;font-size:10px;">${st.fnRef ? `<span class="fn-state-ref">${st.fnRef}</span>` : '—'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>` : '';
+
+  // 관련 정책 그룹
+  const scPolicyIds = getScreenPolicies(sc);
+  const scPolicyGroups = getPolicyGroups(scPolicyIds.join(', '));
+  const scPolicyBar = scPolicyIds.length > 0 ? `
+    <div class="spec-section">
+      <div class="spec-section-title">관련 정책서 — 정책 그룹</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        ${scPolicyGroups.map(g => `
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:140px;">
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;margin-bottom:4px;">${g.prefix}</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;">${g.label}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:3px;">
+              ${g.ids.map(id => `<span class="policy-chip" style="cursor:pointer;font-size:10px;" onclick="openPolicyPanel('${id}')" title="정책 상세">${id} ›</span>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  // 관련 기능 (FN 예외)
+  const scFns = getFnsForScreen(sc);
+  const scFnBar = scFns.length > 0 ? `
+    <div class="spec-section">
+      <div class="spec-section-title">관련 기능 (FN 예외 케이스)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        ${scFns.map(fn => `
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:3px;">
+            <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--accent);">${fn.ref}</span>
+            <span style="font-size:11px;color:var(--text-muted);">${fn.desc}</span>
+          </div>`).join('')}
+      </div>
+    </div>` : '';
 
   document.getElementById('screen-spec-content').innerHTML = `
     <div class="spec-section">
@@ -2011,9 +2861,16 @@ function renderScreenSpec(sc) {
       </div>
     </div>
 
+    ${scPolicyBar}
+    ${scFnBar}
+    ${statesBar}
+
     <div class="spec-section">
       <div class="spec-section-title" style="display:flex;align-items:center;">
         화면 구성
+        <span class="dynamic-toggle${dynamicOn ? ' on' : ''}" onclick="toggleDynamic()">
+          <span class="dynamic-toggle-dot"></span>Dynamic
+        </span>
         <button class="edit-btn" id="screen-edit-btn" onclick="toggleScreenEdit('${sc.id}')">✏️ 편집</button>
         <button class="save-btn" id="screen-save-btn" style="display:none;" onclick="saveScreenSections('${sc.id}')">💾 MD 저장</button>
       </div>
@@ -2021,21 +2878,14 @@ function renderScreenSpec(sc) {
         <table class="sb-table" id="screen-sections-table">
           <thead>
             <tr>
-              <th>No.</th><th>영역 유형</th><th>영역 설명</th><th>레이아웃</th>
-              <th>섹션 ID</th><th>섹션 명</th><th>섹션 설명</th>
-              <th>서버 제어 항목</th><th>노출개수<br>(최소)</th><th>노출개수<br>(최대)</th><th>우선순위</th><th>오류 처리</th>
+              <th>No.</th><th>섹션 유형</th><th>섹션 설명</th><th>레이아웃</th>
+              <th>오가니즘 ID</th><th>오가니즘명</th><th>오가니즘 설명</th>
+              <th>서버제어항목</th><th>노출개수<br>(최소)</th><th>노출개수<br>(최대)</th><th>우선순위</th><th>오류 처리</th>
             </tr>
           </thead>
-          <tbody id="screen-sections-body">${rows}</tbody>
+          <tbody id="screen-sections-body"${dynamicOn ? '' : ' class="dynamic-dim"'}>${rows}</tbody>
         </table>
       </div>
-    </div>
-
-    <div class="spec-section">
-      <div class="sketch-toggle" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.st-icon').textContent=this.nextElementSibling.classList.contains('open')?'▾':'▸'">
-        <span class="st-icon">▸</span> 화면 스케치 (ASCII)
-      </div>
-      <pre class="sketch-box">${sc.sketch}</pre>
     </div>
 
     ${sc.transitions && sc.transitions.length > 0 ? `
@@ -2058,25 +2908,29 @@ function renderScreenSpec(sc) {
         </table>
       </div>
     </div>` : ''}
+
   `;
 
-  document.getElementById('phone-col-content').innerHTML = PHONE_FNS[Object.keys(SCREENS).find(k => SCREENS[k] === sc)]();
+  document.getElementById('phone-col-content').innerHTML = renderScreenPhone(sc);
 }
 
 /* ── ORGANISM MOCKUPS (state-based) ── */
 const OGN_MOCKUPS = {
-  'ogn-MBR-section-header': (s) => `
+  'ogn-MBR-section-header-page': (s) => `
     <div style="background:#fff;border-bottom:1px solid #e8eaf6;display:flex;align-items:center;padding:10px 14px;gap:10px;border-radius:10px;">
       <span style="font-size:20px;color:#5b7cf6;">‹</span>
       <span style="font-size:15px;font-weight:700;color:#1a1a2e;">{화면명}</span>
     </div>
     <div style="padding:8px 0;font-size:10px;color:#94a3b8;">뒤로가기 탭 → 이전화면 navigate</div>`,
 
-  'ogn-MBR-terms-agree': (s) => {
+  'ogn-MBR-checkbox-terms': (s) => {
     const skeleton = `<div style="display:flex;flex-direction:column;gap:6px;">
       ${[80,100,90,70].map(w=>`<div style="height:12px;background:linear-gradient(90deg,#f0f0f8 25%,#e8eaf6 50%,#f0f0f8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:4px;width:${w}%;"></div>`).join('')}
     </div>`;
-    const errorMsg = s==='error'?`<div style="background:#fee2e2;border-radius:7px;padding:8px 10px;display:flex;gap:6px;margin-top:8px;"><span style="font-size:12px;">✕</span><span style="font-size:11px;color:#dc2626;">약관 버전이 맞지 않습니다. 다시 시도해주세요.</span></div>`:'';
+    const errText = currentActivatedKey === 'save_fail'
+      ? '약관 동의 저장에 실패했습니다. 다시 시도해 주세요.'
+      : '약관 버전이 맞지 않습니다. 최신 약관을 확인해 주세요.';
+    const errorMsg = s==='error'?`<div style="background:#fee2e2;border-radius:7px;padding:8px 10px;display:flex;gap:6px;margin-top:8px;"><span style="font-size:12px;">✕</span><span style="font-size:11px;color:#dc2626;">${errText}</span></div>`:'';
     const allBg = s==='blocked'?'#fff7f7':'#f0f4ff';
     return s==='loading' ? skeleton : `
     <div style="background:#fff;border-radius:10px;border:${s==='blocked'?'1.5px solid #fca5a5':'1px solid #e8eaf6'};overflow:hidden;">
@@ -2109,12 +2963,12 @@ const OGN_MOCKUPS = {
     ${errorMsg}`;
   },
 
-  'ogn-MBR-terms-cta': (s) => `
+  'ogn-MBR-action-area-terms': (s) => `
     <div style="padding:4px 0 10px;font-size:11px;color:var(--text-muted);">하단 고정 CTA · 조건: 필수 약관 동의 완료 시 활성</div>
     <div style="background:${s==='blocked'?'#e2e8f0':'linear-gradient(135deg,#5b7cf6,#7b5af5)'};border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:700;color:${s==='blocked'?'#94a3b8':'#fff'};">다음</div>
     ${s==='blocked'?`<div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">필수 약관 미동의 → disabled</div>`:`<div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-MBR-PG-002-0</div>`}`,
 
-  'ogn-MBR-legal-guardian-request': (s) => `
+  'ogn-MBR-text-field-guardian-request': (s) => `
     <div style="background:#e0f2fe;border-radius:8px;padding:9px 11px;display:flex;gap:7px;margin-bottom:10px;">
       <span style="font-size:13px;flex-shrink:0;">ℹ️</span>
       <span style="font-size:11px;color:#0369a1;line-height:1.5;">만 14세 미만 고객은 법정대리인의 동의가 필요합니다.</span>
@@ -2131,7 +2985,7 @@ const OGN_MOCKUPS = {
     <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:10px;padding:12px;text-align:center;font-size:13px;font-weight:700;color:#fff;">동의 요청 전송</div>
     <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">유효시간: 24시간</div>`,
 
-  'ogn-MBR-member-info-form': (s) => {
+  'ogn-MBR-text-field-member-info': (s) => {
     const skeleton = `<div style="display:flex;flex-direction:column;gap:10px;">${[1,2,3,4,5].map(()=>`<div><div style="height:9px;width:40%;background:#f0f0f8;border-radius:3px;margin-bottom:5px;"></div><div style="height:40px;background:linear-gradient(90deg,#f0f0f8 25%,#e8eaf6 50%,#f0f0f8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:7px;"></div></div>`).join('')}</div>`;
     if (s==='loading') return skeleton;
     const fld = (lbl, ph, err) => `
@@ -2151,21 +3005,48 @@ const OGN_MOCKUPS = {
     ${s==='blocked'?`<div style="background:#fee2e2;border-radius:7px;padding:8px 10px;display:flex;gap:6px;margin-top:4px;"><span>!</span><span style="font-size:11px;color:#dc2626;">필수 항목을 모두 입력해 주세요.</span></div>`:''}`;
   },
 
-  'ogn-MBR-join-entry-guide': (s) => `
-    <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">진입 제한 사유 존재 시 노출되는 분기 안내 영역</div>
-    <div style="background:#fef9c3;border-radius:8px;padding:10px 12px;display:flex;gap:7px;margin-bottom:10px;">
-      <span style="font-size:14px;flex-shrink:0;">⚠️</span>
-      <span style="font-size:11px;color:#92400e;line-height:1.5;">이미 가입된 회원입니다. 아이디/비밀번호로 로그인하거나 비밀번호를 찾아주세요.</span>
-    </div>
-    <div style="background:transparent;border:1.5px solid #5b7cf6;border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:600;color:#5b7cf6;">로그인 화면으로 이동</div>
-    <div style="margin-top:8px;background:transparent;border:1.5px solid #94a3b8;border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:600;color:#64748b;">휴면 해제 안내</div>`,
+  'ogn-MBR-section-message-entry-branch': (s) => {
+    const key = currentActivatedKey;
+    if (key === 'dormant') {
+      return `
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">휴면 회원 — 진입 분기 안내 영역</div>
+        <div style="background:#fffbeb;border-radius:8px;padding:10px 12px;display:flex;gap:7px;margin-bottom:10px;border:1px solid #fde68a;">
+          <span style="font-size:14px;flex-shrink:0;">⚠️</span>
+          <span style="font-size:11px;color:#92400e;line-height:1.5;">휴면 상태입니다. 본인인증 후 휴면 해제 시 서비스를 이용할 수 있습니다.</span>
+        </div>
+        <div style="background:transparent;border:1.5px solid #f59e0b;border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:600;color:#d97706;">휴면 해제 화면으로 이동</div>
+        <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-DORM-PG-001-0</div>`;
+    } else if (key === 'rejoin_lmt') {
+      return `
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">재가입 제한 — 진입 분기 안내 영역</div>
+        <div style="background:#fee2e2;border-radius:8px;padding:10px 12px;display:flex;gap:7px;border:1px solid #fca5a5;">
+          <span style="font-size:14px;flex-shrink:0;">🚫</span>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:#dc2626;margin-bottom:3px;">재가입이 제한된 상태입니다.</div>
+            <div style="font-size:11px;color:#b91c1c;line-height:1.5;">자세한 사항은 고객센터에 문의하세요.</div>
+          </div>
+        </div>`;
+    } else {
+      // already_mbr
+      return `
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">이미 가입된 회원 — 진입 분기 안내 영역</div>
+        <div style="background:#fef9c3;border-radius:8px;padding:10px 12px;display:flex;gap:7px;margin-bottom:10px;border:1px solid #fde68a;">
+          <span style="font-size:14px;flex-shrink:0;">⚠️</span>
+          <span style="font-size:11px;color:#92400e;line-height:1.5;">이미 가입된 회원입니다. 아이디/비밀번호로 로그인하거나 비밀번호를 찾아주세요.</span>
+        </div>
+        <div style="background:transparent;border:1.5px solid #5b7cf6;border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:600;color:#5b7cf6;">로그인 화면으로 이동</div>
+        <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-MBR-PG-LOGIN-0</div>`;
+    }
+  },
 
-  'ogn-MBR-auth-method-select': (s) => {
+  'ogn-MBR-list-cell-auth-method': (s) => {
     const skeleton = `<div style="display:flex;flex-direction:column;gap:8px;">${[1,2,3].map(()=>`<div style="height:44px;background:linear-gradient(90deg,#f0f0f8 25%,#e8eaf6 50%,#f0f0f8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px;"></div>`).join('')}</div>`;
     if (s==='loading') return skeleton;
     const locked = s==='blocked';
+    const extError = s==='warning';
     return `
-    <div style="background:#fff;border-radius:10px;border:1px solid #e8eaf6;overflow:hidden;margin-bottom:10px;">
+    ${extError ? `<div style="background:#fff7ed;border-radius:8px;padding:10px 12px;display:flex;gap:7px;margin-bottom:10px;border:1px solid #fed7aa;"><span style="font-size:14px;flex-shrink:0;">⚠️</span><div style="font-size:11px;color:#c2410c;line-height:1.5;"><strong>외부 인증기관 오류가 발생했습니다.</strong><br>다른 인증 수단을 선택하거나 잠시 후 다시 시도해 주세요.</div></div>` : ''}
+    <div style="background:#fff;border-radius:10px;border:1px solid ${extError?'#fed7aa':'#e8eaf6'};overflow:hidden;margin-bottom:10px;">
       <div style="padding:12px;border-bottom:1px solid #f0f0f8;display:flex;gap:8px;align-items:center;background:#f0f4ff;">
         <div style="width:17px;height:17px;border-radius:50%;border:2px solid #5b7cf6;display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;background:#5b7cf6;border-radius:50%;"></div></div>
         <span style="font-size:16px;">📱</span><span style="font-size:12px;font-weight:600;color:#1a1a2e;">휴대폰 인증</span>
@@ -2195,14 +3076,64 @@ const OGN_MOCKUPS = {
     </div>`;
   },
 
-  'ogn-MBR-join-complete-result': (s) => `
+  'ogn-MBR-section-message-join-complete': (s) => `
     <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 8px;gap:10px;">
       <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#e0f2fe,#ddd6fe);display:flex;align-items:center;justify-content:center;font-size:34px;">🎉</div>
       <div style="font-size:17px;font-weight:800;color:#1a1a2e;">가입이 완료되었습니다!</div>
       <div style="font-size:12px;color:#64748b;line-height:1.6;">환영합니다, <strong>홍길동</strong>님!<br>지금 바로 서비스를 이용해보세요.</div>
-      ${s==='error'?`<div style="background:#fee2e2;border-radius:7px;padding:9px 12px;display:flex;gap:6px;width:100%;text-align:left;"><span>⚠️</span><span style="font-size:11px;color:#dc2626;">자동 로그인에 실패했습니다. 다시 로그인해 주세요.</span></div>`:''}
+      ${s==='error' ? (() => {
+        const k = currentActivatedKey;
+        const msg = k === 'notif_fail'
+          ? '가입 완료 알림 발송에 실패했습니다. 서비스 이용은 정상적으로 가능합니다.'
+          : '자동 로그인에 실패했습니다. 다시 로그인해 주세요.';
+        return `<div style="background:#fee2e2;border-radius:7px;padding:9px 12px;display:flex;gap:6px;width:100%;text-align:left;"><span>⚠️</span><span style="font-size:11px;color:#dc2626;">${msg}</span></div>`;
+      })() : ''}
     </div>
     <div style="background:linear-gradient(135deg,#5b7cf6,#7b5af5);border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:700;color:#fff;margin-top:4px;">홈으로 이동</div>
+    <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-MBR-PG-HOME-0</div>`,
+
+  'ogn-DORM-dormancy-notice': (s) => {
+    const skeleton = `<div style="display:flex;flex-direction:column;gap:8px;">${[90,70,80].map(w=>`<div style="height:14px;background:linear-gradient(90deg,#f0f0f8 25%,#e8eaf6 50%,#f0f0f8 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:4px;width:${w}%;"></div>`).join('')}</div>`;
+    if (s==='loading') return skeleton;
+    const dormErrText = currentActivatedKey === 'sys_error'
+      ? '시스템 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'
+      : '식별정보가 일치하지 않습니다. 본인인증을 다시 수행해 주세요.';
+    const blockMsg = s==='error' ? `
+    <div style="background:#fee2e2;border-radius:8px;padding:10px 12px;display:flex;gap:7px;margin-top:10px;">
+      <span style="font-size:14px;flex-shrink:0;">🚫</span>
+      <div style="font-size:11px;color:#dc2626;line-height:1.5;">${dormErrText}</div>
+    </div>` : '';
+    return `
+    <div style="background:#fffbeb;border-radius:10px;border:1.5px solid #fde68a;padding:14px 16px;margin-bottom:12px;">
+      <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;">
+        <span style="font-size:18px;flex-shrink:0;">⚠️</span>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:#92400e;margin-bottom:3px;">휴면 상태입니다.</div>
+          <div style="font-size:12px;color:#78350f;line-height:1.5;">본인인증 후 이용 가능합니다.</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #fde68a;padding-top:8px;font-size:11px;color:#92400e;line-height:1.6;">
+        <div>휴면 전환일: <strong>YYYY.MM.DD</strong></div>
+        <div style="color:#78350f;margin-top:2px;">복원 가능 데이터: 회원정보, 설정 등</div>
+      </div>
+    </div>
+    ${blockMsg}
+    <div style="background:${s==='error'?'#e2e8f0':'linear-gradient(135deg,#f59e0b,#d97706)'};border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:700;color:${s==='error'?'#94a3b8':'#fff'};margin-top:${s==='error'?'10':'0'}px;">휴면 해제 시작</div>
+    <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-DORM-PG-002-0</div>`;
+  },
+
+  'ogn-DORM-release-complete-result': (s) => `
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 8px;gap:10px;">
+      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#fef9c3,#fde68a);display:flex;align-items:center;justify-content:center;font-size:34px;">🔓</div>
+      <div style="font-size:17px;font-weight:800;color:#1a1a2e;">휴면 해제가 완료되었습니다!</div>
+      <div style="font-size:12px;color:#64748b;line-height:1.6;">지금부터 정상적으로 서비스를<br>이용할 수 있습니다.</div>
+      <div style="background:#f8fafc;border-radius:8px;padding:10px 14px;width:100%;text-align:left;">
+        <div style="font-size:11px;color:#64748b;">해제 일시: <strong style="color:#1a1a2e;">YYYY.MM.DD HH:MM</strong></div>
+        <div style="font-size:11px;color:#64748b;margin-top:3px;">복원 범위: <strong style="color:#1a1a2e;">회원정보, 설정 등</strong></div>
+      </div>
+      ${s==='error'?`<div style="background:#fee2e2;border-radius:7px;padding:9px 12px;display:flex;gap:6px;width:100%;text-align:left;"><span>⚠️</span><span style="font-size:11px;color:#dc2626;">세션 복구에 실패했습니다. 다시 로그인해 주세요.</span></div>`:''}
+    </div>
+    <div style="background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:700;color:#fff;margin-top:4px;">홈으로 이동</div>
     <div style="text-align:center;font-size:10px;color:#94a3b8;margin-top:6px;">→ navigate NOVA-MBR-PG-HOME-0</div>`,
 };
 
@@ -2261,9 +3192,8 @@ function renderOrganism(ogn, ognId) {
     </tr>`;
   }).join('');
 
-  const stateColors = { default:'#475569', loading:'#38bdf8', error:'#ef4444', blocked:'#f59e0b' };
   const stateBtns = [...new Set(ogn.states.map(s => s.s))].map(s => {
-    const col = stateColors[s] || '#475569';
+    const col = STATE_COLORS[s] || STATE_COLORS.default;
     return `<button class="ogn-state-btn ${s==='default'?'active':''}" data-state="${s}" onclick="setOgnState('${s}')"
       style="font-size:11px;padding:6px 14px;border-radius:20px;border:1.5px solid ${col};cursor:pointer;font-weight:600;
              background:${s==='default'?col:'transparent'};color:${s==='default'?'#fff':col};transition:all 0.15s;">
@@ -2274,6 +3204,37 @@ function renderOrganism(ogn, ognId) {
   const hasMockup = !!OGN_MOCKUPS[ognId];
   const mockupHtml = hasMockup ? OGN_MOCKUPS[ognId]('default') : `<div style="color:var(--text-muted);font-size:12px;padding:16px;text-align:center;">목업 없음</div>`;
 
+  // 사용된 화면 (동적 역추적)
+  const usedScreens = getScreensUsingOgn(ognId);
+  const usedScreensHtml = usedScreens.length > 0
+    ? usedScreens.map(sc => `<span onclick="goScreen('${sc.key}')" style="font-family:monospace;font-size:11px;color:var(--accent);background:rgba(91,124,246,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(91,124,246,0.2);cursor:pointer;font-weight:600;transition:all 0.15s;" onmouseover="this.style.background='rgba(91,124,246,0.2)'" onmouseout="this.style.background='rgba(91,124,246,0.1)'">${sc.id} <span style="font-weight:400;font-size:10px;font-family:inherit;">${sc.name}</span> ›</span>`).join('')
+    : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+
+  // 관련 정책 그룹
+  const ognPolicyGroups = getPolicyGroups(ogn.policy);
+  const ognPolicyHtml = ognPolicyGroups.length > 0
+    ? ognPolicyGroups.map(g => `
+        <div style="background:var(--surface3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;">
+          <div style="font-size:9px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;">${g.prefix}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin:3px 0;">
+            ${g.label !== g.prefix ? g.label : (POLICY_GROUPS[g.prefix] || g.prefix)}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:3px;">
+            ${g.ids.map(id => `<span class="policy-chip" style="cursor:pointer;font-size:10px;" onclick="openPolicyPanel('${id}')">${id} ›</span>`).join('')}
+          </div>
+        </div>`).join('')
+    : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+
+  // 관련 기능 (FN 예외 - 이 오가니즘을 포함하는 스크린의 exception cases)
+  const ognFns = getFnsForOgn(ognId);
+  const ognFnHtml = ognFns.length > 0
+    ? ognFns.map(fn => `
+        <div style="background:var(--surface3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;">
+          <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--accent);display:block;">${fn.ref}</span>
+          <span style="font-size:11px;color:var(--text-muted);">${fn.desc}</span>
+        </div>`).join('')
+    : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+
   document.getElementById('organism-content').innerHTML = `
     <div class="ogn-header-card">
       <div>
@@ -2281,18 +3242,27 @@ function renderOrganism(ogn, ognId) {
         <div class="ogn-header-name">${ogn.name}</div>
         <div class="ogn-header-desc">${ogn.desc}</div>
         <div class="ogn-header-meta">
-          <div class="meta-pill">정책서 <strong>${ogn.policy}</strong></div>
-          <div class="meta-pill" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">연관 설계서
-          ${ogn.related.split(',').map(r => {
-            const raw = r.trim();
-            const key = Object.keys(SCREENS).find(k => SCREENS[k].id === raw);
-            return key
-              ? `<span onclick="goScreen('${key}')" style="font-family:monospace;font-size:11px;color:var(--accent);background:rgba(91,124,246,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(91,124,246,0.2);cursor:pointer;font-weight:600;transition:all 0.15s;" onmouseover="this.style.background='rgba(91,124,246,0.2)'" onmouseout="this.style.background='rgba(91,124,246,0.1)'">${raw} ›</span>`
-              : `<strong>${raw}</strong>`;
-          }).join('')}
-        </div>
           <div class="meta-pill">버전 <strong>${ogn.version}</strong></div>
           <div class="meta-pill">노출 조건 <strong>${ogn.condition}</strong></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px;">
+
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">연관 설계서 — 사용된 화면</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">${usedScreensHtml}</div>
+          </div>
+
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">관련 정책서 — 정책 그룹</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${ognPolicyHtml}</div>
+          </div>
+
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">관련 기능 (FN 예외)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${ognFnHtml}</div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -2355,55 +3325,6 @@ function renderOrganism(ogn, ognId) {
     b.addEventListener('mouseover', () => { if (!b.classList.contains('active')) { b.style.background=b.dataset.state==='default'?'rgba(71,85,105,0.15)':b.style.borderColor.replace('rgb','rgba').replace(')',',.15)'); }});
     b.addEventListener('mouseout', () => { if (!b.classList.contains('active')) b.style.background='transparent'; });
   });
-}
-
-/* ── TOGGLE HELPERS ── */
-function tog(swId, elId) {
-  const sw = document.getElementById(swId);
-  const el = document.getElementById(elId);
-  const valId = swId.replace('t-','tv-');
-  const val = document.getElementById(valId);
-  const on = sw.classList.toggle('on');
-  if (on) el.classList.add('show'); else el.classList.remove('show');
-  if (val) val.textContent = on ? 'ON' : 'OFF';
-}
-function togBtn(swId, btnId, valId) {
-  const sw = document.getElementById(swId);
-  const btn = document.getElementById(btnId);
-  const val = document.getElementById(valId);
-  const on = sw.classList.toggle('on');
-  if (btn) { btn.classList.toggle('disabled', !on); }
-  if (val) val.textContent = on ? 'ON' : 'OFF';
-}
-function togShow(swId, elId, valId) {
-  const sw = document.getElementById(swId);
-  const el = document.getElementById(elId);
-  const val = document.getElementById(valId);
-  const on = sw.classList.toggle('on');
-  if (el) el.style.display = on ? 'block' : 'none';
-  if (val) val.textContent = on ? 'ON' : 'OFF';
-}
-function togErr(swId, fieldId, errId, valId) {
-  const sw = document.getElementById(swId);
-  const field = document.getElementById(fieldId);
-  const err = document.getElementById(errId);
-  const val = document.getElementById(valId);
-  const on = sw.classList.toggle('on');
-  if (field) field.classList.toggle('err', on);
-  if (err) err.style.display = on ? 'flex' : 'none';
-  if (val) val.textContent = on ? 'ON' : 'OFF';
-}
-function togLock(swId) {
-  const sw = document.getElementById(swId);
-  const val = document.getElementById('tv-authlock');
-  const lock = document.getElementById('ui-auth-lock');
-  const btn = document.getElementById('auth-complete-btn');
-  const req = document.getElementById('auth-req-btn');
-  const on = sw.classList.toggle('on');
-  if (lock) { if (on) lock.classList.add('show'); else lock.classList.remove('show'); }
-  if (btn) btn.classList.toggle('disabled', on);
-  if (req) req.classList.toggle('disabled', on);
-  if (val) val.textContent = on ? 'ON' : 'OFF';
 }
 
 /* ── Edit mode helpers ── */
@@ -2502,7 +3423,7 @@ async function saveCompDetails(ognId) {
 document.addEventListener('DOMContentLoaded', () => {
   initApp();
   setTimeout(() => {
-    const nodeMap = { 'PG001': 'pg001', 'PG002': 'pg002', 'PG003': 'pg003', 'PG005': 'pg005' };
+    const nodeMap = { 'PG001': 'pg001', 'PG002': 'pg002', 'PG003': 'pg003', 'PG005': 'pg005', 'DORM001': 'dorm001', 'DORM002': 'dorm002', 'DORM003': 'dorm003', 'DORM004': 'dorm004' };
     document.querySelectorAll('.mermaid [id]').forEach(el => {
       const key = Object.keys(nodeMap).find(k => el.id.includes(k));
       if (key) {

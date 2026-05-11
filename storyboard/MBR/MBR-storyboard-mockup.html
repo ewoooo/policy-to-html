@@ -2850,6 +2850,55 @@ function renderScreenSpec(sc) {
       </div>
     </div>` : '';
 
+  // 정책 참조 (grouped: 정책 그룹 + 기능 목록 + States)
+  const hasPolicyRef = scPolicyIds.length > 0 || scFns.length > 0 || (sc.states && sc.states.length > 0);
+  const policyRefBar = hasPolicyRef ? `
+    <div class="spec-section">
+      <div class="spec-section-title">정책 참조</div>
+      ${scPolicyIds.length > 0 ? `
+      <div style="margin-top:16px;">
+        <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">정책 그룹</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${scPolicyGroups.map(g => `
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:140px;">
+              <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;margin-bottom:4px;">${g.prefix}</div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;">${g.label}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:3px;">
+                ${g.ids.map(id => `<span class="policy-chip" style="cursor:pointer;font-size:10px;" onclick="openPolicyPanel('${id}')" title="정책 상세">${id} ›</span>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>` : ''}
+      ${scFns.length > 0 ? `
+      <div style="margin-top:16px;">
+        <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">기능 목록</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          ${scFns.map(fn => `
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:3px;">
+              <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--accent);">${fn.ref}</span>
+              <span style="font-size:11px;color:var(--text-muted);">${fn.desc}</span>
+            </div>`).join('')}
+        </div>
+      </div>` : ''}
+      ${sc.states && sc.states.length > 0 ? `
+      <div style="margin-top:16px;">
+        <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">States (FN 예외 케이스)${fnRefs.map(f => `<span class="fn-state-ref" style="margin-left:6px;">${f}</span>`).join('')}</div>
+        <div class="sb-table-wrap">
+          <table class="sb-table">
+            <thead><tr><th>State</th><th>분류</th><th>UX 처리</th><th>FN Ref</th></tr></thead>
+            <tbody>${sc.states.map(st => `
+              <tr>
+                <td><code style="font-size:11px;">${st.key}</code></td>
+                <td><span class="screen-state-tab s-${st.type}" style="cursor:default;font-size:10px;padding:3px 8px;">${st.label}</span></td>
+                <td style="font-size:11px;">${st.action || '—'}</td>
+                <td style="font-family:monospace;font-size:10px;">${st.fnRef ? `<span class="fn-state-ref">${st.fnRef}</span>` : '—'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>` : ''}
+    </div>` : '';
+
   document.getElementById('screen-spec-content').innerHTML = `
     <div class="spec-section">
       <div class="meta-row">
@@ -2860,10 +2909,6 @@ function renderScreenSpec(sc) {
         <div class="meta-pill">버전 <strong>${sc.version}</strong></div>
       </div>
     </div>
-
-    ${scPolicyBar}
-    ${scFnBar}
-    ${statesBar}
 
     <div class="spec-section">
       <div class="spec-section-title" style="display:flex;align-items:center;">
@@ -2890,7 +2935,7 @@ function renderScreenSpec(sc) {
 
     ${sc.transitions && sc.transitions.length > 0 ? `
     <div class="spec-section">
-      <div class="spec-section-title">화면 전환 조건 / 전달 데이터</div>
+      <div class="spec-section-title">화면 전환</div>
       <div class="transition-table-wrap">
         <table class="transition-table">
           <thead>
@@ -2908,6 +2953,8 @@ function renderScreenSpec(sc) {
         </table>
       </div>
     </div>` : ''}
+
+    ${policyRefBar}
 
   `;
 

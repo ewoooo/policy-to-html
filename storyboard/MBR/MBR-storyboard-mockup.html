@@ -2417,8 +2417,42 @@ function openPolicyPanel(polId) {
   const p = POLICIES[polId];
   document.getElementById('policy-panel-id').textContent = polId;
   if (!p) {
-    document.getElementById('policy-panel-body').innerHTML =
-      `<div style="color:var(--text-muted);padding:20px 0;">정책 정보 없음: ${polId}</div>`;
+    // PG-* 그룹 ID: policyItemsCache에서 하위 POL-* 항목을 모아 그룹 패널로 표시
+    if (polId.startsWith('PG-')) {
+      const polPrefix = 'POL-' + polId.slice(3) + '-';
+      const cacheItems = policyItemsCache
+        ? Object.entries(policyItemsCache)
+            .filter(([k]) => k.startsWith(polPrefix))
+            .map(([k, v]) => ({ id: k, ...v }))
+        : [];
+      const hardItems = Object.entries(POLICIES)
+        .filter(([k]) => k.startsWith(polPrefix))
+        .map(([k, v]) => ({ id: k, title: v.title, content: v.rule }));
+      const allItems = cacheItems.length > 0 ? cacheItems : hardItems;
+      const groupLabel = POLICY_GROUPS[polId.replace(/-\d+$/, '')] || polId;
+      if (allItems.length > 0) {
+        document.getElementById('policy-panel-body').innerHTML = `
+          <div class="pp-category">정책 그룹</div>
+          <div class="pp-title">${groupLabel}</div>
+          <div style="margin-top:12px;">
+            ${allItems.map(item => `
+              <div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin-bottom:6px;">
+                <div style="font-family:monospace;font-size:10px;color:var(--text-muted);margin-bottom:3px;">${item.id}</div>
+                <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;">${item.title}</div>
+                <div style="font-size:12px;color:var(--text-sub);">${item.content || ''}</div>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        document.getElementById('policy-panel-body').innerHTML =
+          `<div style="color:var(--text-muted);padding:20px 0;font-size:12px;">
+            <strong>${polId}</strong> — ${groupLabel}<br><br>
+            ${policyItemsCache ? '등록된 정책 항목 없음' : '정책 항목 로드를 위해 서버가 필요합니다.<br><code style="font-size:11px;">npm run dev</code> 실행 후 이용하세요.'}
+          </div>`;
+      }
+    } else {
+      document.getElementById('policy-panel-body').innerHTML =
+        `<div style="color:var(--text-muted);padding:20px 0;">정책 정보 없음: ${polId}</div>`;
+    }
   } else {
     const refsHtml = (p.refs || []).map(r =>
       `<span class="pp-ref-chip" onclick="closePolicyPanel();goOrganism('${r}')">${r} ›</span>`

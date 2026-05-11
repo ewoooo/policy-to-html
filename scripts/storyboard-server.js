@@ -12,10 +12,10 @@
  */
 
 import http from 'http';
+import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execSync } from 'child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -23,45 +23,88 @@ const SB_DIR = path.join(ROOT, 'storyboard');
 const HTML_FILE = path.join(ROOT, 'MDS', 'storyboard-viewer.html');
 const PORT = process.env.PORT || 3002;
 const EDIT_BRANCH = process.env.EDIT_BRANCH || 'storyboard-edits';
+const GH_TOKEN = process.env.GH_TOKEN || '';
+const GH_REPO = process.env.GH_REPO || 'hkylee/policy-to-html';
 
-// ── Git helpers ─────────────────────────────────────────────────────────────
-function git(cmd) {
-  return execSync(cmd, { cwd: ROOT, encoding: 'utf-8', stdio: 'pipe' }).trim();
+// ── GitHub API helpers ──────────────────────────────────────────────────────
+function ghApi(method, apiPath, body) {
+  return new Promise((resolve, reject) => {
+    const data = body ? JSON.stringify(body) : null;
+    const req = https.request({
+      hostname: 'api.github.com',
+      path: apiPath,
+      method,
+      headers: {
+        'Authorization': `Bearer ${GH_TOKEN}`,
+        'Accept': 'application/vnd.github+json',
+        'User-Agent': 'storyboard-server',
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {}),
+      },
+    }, res => {
+      let chunks = '';
+      res.on('data', c => chunks += c);
+      res.on('end', () => {
+        try { resolve({ status: res.statusCode, data: JSON.parse(chunks || '{}') }); }
+        catch { resolve({ status: res.statusCode, data: chunks }); }
+      });
+    });
+    req.on('error', reject);
+    if (data) req.write(data);
+    req.end();
+  });
 }
 
-function initGit() {
-  try {
-    // Configure git user for commits on server
-    try { git('git config user.email'); } catch {
-      git('git config user.email "storyboard@server"');
-      git('git config user.name "Storyboard Server"');
-    }
-
-    // Try to fetch and apply edits from remote edits branch
-    try {
-      git(`git fetch origin ${EDIT_BRANCH}`);
-      git(`git checkout -B ${EDIT_BRANCH} origin/${EDIT_BRANCH}`);
-      console.log(`[git] Checked out ${EDIT_BRANCH} with latest edits`);
-    } catch {
-      // Branch doesn't exist yet — create it from current HEAD
-      git(`git checkout -b ${EDIT_BRANCH}`);
-      console.log(`[git] Created new branch ${EDIT_BRANCH}`);
-    }
-  } catch (err) {
-    console.warn('[git] Init warning:', err.message);
+async function commitToGitHub(filePath, content) {
+  if (!GH_TOKEN) {
+    console.warn('[github] GH_TOKEN not set, skipping push');
+    return { ok: false, error: 'GH_TOKEN not configured' };
   }
-}
-
-function commitAndPush(filePath) {
   const rel = path.relative(ROOT, filePath);
+  const apiPath = `/repos/${GH_REPO}/contents/${rel}`;
+
   try {
-    git(`git add "${rel}"`);
-    git(`git commit -m "edit: ${rel}"`);
-    git(`git push origin ${EDIT_BRANCH}`);
-    console.log(`[git] Pushed edit: ${rel}`);
-    return { ok: true };
+    // Get current file SHA (needed for update)
+    let sha = null;
+    const existing = await ghApi('GET', `${apiPath}?ref=${EDIT_BRANCH}`);
+    if (existing.status === 200 && existing.data.sha) {
+      sha = existing.data.sha;
+    }
+
+    // Ensure branch exists
+    if (!sha) {
+      const branchCheck = await ghApi('GET', `/repos/${GH_REPO}/branches/${EDIT_BRANCH}`);
+      if (branchCheck.status === 404) {
+        // Get default branch SHA to create from
+        const mainRef = await ghApi('GET', `/repos/${GH_REPO}/git/ref/heads/main`);
+        if (mainRef.status === 200) {
+          await ghApi('POST', `/repos/${GH_REPO}/git/refs`, {
+            ref: `refs/heads/${EDIT_BRANCH}`,
+            sha: mainRef.data.object.sha,
+          });
+          console.log(`[github] Created branch ${EDIT_BRANCH}`);
+        }
+      }
+    }
+
+    // Create or update file
+    const payload = {
+      message: `edit: ${rel}`,
+      content: Buffer.from(content, 'utf-8').toString('base64'),
+      branch: EDIT_BRANCH,
+    };
+    if (sha) payload.sha = sha;
+
+    const result = await ghApi('PUT', apiPath, payload);
+    if (result.status === 200 || result.status === 201) {
+      console.log(`[github] Pushed: ${rel}`);
+      return { ok: true };
+    } else {
+      console.error(`[github] Push failed (${result.status}):`, result.data.message);
+      return { ok: false, error: result.data.message };
+    }
   } catch (err) {
-    console.error('[git] Push error:', err.message);
+    console.error('[github] Error:', err.message);
     return { ok: false, error: err.message };
   }
 }
@@ -277,8 +320,8 @@ const server = http.createServer(async (req, res) => {
       fs.writeFileSync(filePath, body, 'utf-8');
       console.log(`[save] Written: ${path.relative(ROOT, filePath)}`);
 
-      // Commit and push to edits branch
-      const gitResult = commitAndPush(filePath);
+      // Commit and push via GitHub API
+      const gitResult = await commitToGitHub(filePath, body);
 
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.writeHead(200);
@@ -306,11 +349,11 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404); res.end('Not found');
 });
 
-initGit();
-
 server.listen(PORT, () => {
   console.log(`\n🚀  Storyboard Dev Server`);
   console.log(`   http://localhost:${PORT}`);
-  console.log(`   Edit branch: ${EDIT_BRANCH}\n`);
+  console.log(`   Edit branch: ${EDIT_BRANCH}`);
+  console.log(`   GitHub repo: ${GH_REPO}`);
+  console.log(`   GH_TOKEN: ${GH_TOKEN ? 'set' : 'NOT SET'}\n`);
   watchFiles();
 });

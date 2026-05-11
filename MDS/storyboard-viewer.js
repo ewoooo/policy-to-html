@@ -234,7 +234,6 @@ async function previewItemFromTree(mod, type, idx, el) {
   const item = list[idx];
   editing = false;
   showRaw = false;
-  document.getElementById('toggle-raw-btn').classList.remove('active');
 
   await fetchItemData(mod, type, item);
 
@@ -260,7 +259,6 @@ async function pinItem(mod, type, idx, el) {
   const item = list[idx];
   editing = false;
   showRaw = false;
-  document.getElementById('toggle-raw-btn').classList.remove('active');
 
   await fetchItemData(mod, type, item);
 
@@ -304,7 +302,6 @@ function switchTab(id) {
   if (!cur) return;
   editing = false;
   showRaw = false;
-  document.getElementById('toggle-raw-btn').classList.remove('active');
   renderTabBar();
   updateTreeHighlight();
   renderCenter(cur.mod, cur.type, cur.item);
@@ -553,7 +550,6 @@ function toggleRaw() {
   const currentItem = getCurrentItem();
   if (!currentItem || editing) return;
   showRaw = !showRaw;
-  document.getElementById('toggle-raw-btn').classList.toggle('active', showRaw);
   renderRightBody(currentItem.item);
 }
 
@@ -573,7 +569,7 @@ function downloadMD() {
 // ── Edit Mode ──
 function enterEdit() {
   const currentItem = getCurrentItem();
-  if (!currentItem || !isDevServer || editing) return;
+  if (!currentItem || editing) return;
   editing = true;
   const body = document.getElementById('right-body');
   body.innerHTML = '';
@@ -588,60 +584,108 @@ function enterEdit() {
   actions.className = 'edit-actions';
   const saveBtn = document.createElement('button');
   saveBtn.className = 'btn-save';
-  saveBtn.textContent = 'Save';
-  saveBtn.addEventListener('click', saveEdit);
+  saveBtn.textContent = '저장';
+  saveBtn.addEventListener('click', openSaveModal);
   const cancelBtn = document.createElement('button');
   cancelBtn.className = 'btn-cancel';
-  cancelBtn.textContent = 'Cancel';
+  cancelBtn.textContent = '취소';
   cancelBtn.addEventListener('click', cancelEdit);
   actions.appendChild(saveBtn);
   actions.appendChild(cancelBtn);
   body.appendChild(actions);
 
   // Hide other header buttons while editing
-  document.getElementById('toggle-raw-btn').style.display = 'none';
   document.getElementById('edit-btn').style.display = 'none';
 }
 
-async function saveEdit() {
+function openSaveModal() {
   const currentItem = getCurrentItem();
-  if (!currentItem || !isDevServer) return;
+  if (!currentItem) return;
+  const { meta } = parseFrontmatter(document.getElementById('edit-ta').value);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML =
+    '<div class="modal">' +
+      '<div class="modal-title">저장</div>' +
+      '<label class="modal-label">버전' +
+        '<input class="modal-input" id="modal-version" value="' + escHtml(meta['버전'] || '') + '">' +
+      '</label>' +
+      '<label class="modal-label">작성자' +
+        '<input class="modal-input" id="modal-author" value="' + escHtml(meta['작성자'] || '') + '">' +
+      '</label>' +
+      '<div class="modal-actions">' +
+        '<button class="btn-save" id="modal-confirm">저장</button>' +
+        '<button class="btn-cancel" id="modal-cancel">취소</button>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
+  document.getElementById('modal-cancel').addEventListener('click', function() { overlay.remove(); });
+  document.getElementById('modal-confirm').addEventListener('click', function() {
+    const version = document.getElementById('modal-version').value.trim();
+    const author = document.getElementById('modal-author').value.trim();
+    overlay.remove();
+    saveEdit(version, author);
+  });
+  document.getElementById('modal-version').focus();
+}
+
+function updateFrontmatterField(raw, key, value) {
+  var re = new RegExp('(^|\\n)(' + key + '\\s*:\\s*)(.*)');
+  var match = raw.match(re);
+  if (match) return raw.replace(re, '$1$2' + value);
+  // Insert before closing ---
+  return raw.replace(/\n---/, '\n' + key + ': ' + value + '\n---');
+}
+
+async function saveEdit(version, author) {
+  const currentItem = getCurrentItem();
+  if (!currentItem) return;
   const ta = document.getElementById('edit-ta');
   if (!ta) return;
-  const newRaw = ta.value;
+  let newRaw = ta.value;
+
+  if (version) newRaw = updateFrontmatterField(newRaw, '버전', version);
+  if (author) newRaw = updateFrontmatterField(newRaw, '작성자', author);
+  var now = new Date(); var yyyy = now.getFullYear(); var mm = String(now.getMonth()+1).padStart(2,'0'); var dd = String(now.getDate()).padStart(2,'0');
+  newRaw = updateFrontmatterField(newRaw, '작성일', yyyy + '-' + mm + '-' + dd);
+
   const { mod, type, item } = currentItem;
 
-  try {
-    const res = await fetch('/api/file/' + encodeURIComponent(mod) + '/' + encodeURIComponent(type) + '/' + encodeURIComponent(item.filename), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      body: newRaw,
-    });
-    if (!res.ok) throw new Error('Save failed');
-
-    // Update local item data
-    const { meta, body } = parseFrontmatter(newRaw);
-    item.raw = newRaw;
-    item.meta = meta;
-    item.body = body;
-
-    editing = false;
-    showRaw = false;
-    document.getElementById('toggle-raw-btn').style.display = '';
-    document.getElementById('edit-btn').style.display = '';
-    renderCenter(mod, type, item);
-    renderRight(mod, type, item);
-    showToast('Saved', 'success');
-  } catch (err) {
-    showToast('Save failed: ' + err.message, 'error');
+  if (isDevServer) {
+    try {
+      const res = await fetch('/api/file/' + encodeURIComponent(mod) + '/' + encodeURIComponent(type) + '/' + encodeURIComponent(item.filename), {
+        method: 'PUT',
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        body: newRaw,
+      });
+      if (!res.ok) throw new Error('Save failed');
+    } catch (err) {
+      showToast('Save failed: ' + err.message, 'error');
+      return;
+    }
   }
+
+  // Update local item data
+  const { meta, body } = parseFrontmatter(newRaw);
+  item.raw = newRaw;
+  item.meta = meta;
+  item.body = body;
+
+  editing = false;
+  showRaw = false;
+  document.getElementById('edit-btn').style.display = '';
+  renderCenter(mod, type, item);
+  renderRight(mod, type, item);
+  showToast(isDevServer ? 'Saved' : 'Saved (local only)', 'success');
 }
 
 function cancelEdit() {
   const currentItem = getCurrentItem();
   if (!currentItem) return;
   editing = false;
-  document.getElementById('toggle-raw-btn').style.display = '';
   document.getElementById('edit-btn').style.display = '';
   renderRightBody(currentItem.item);
 }

@@ -525,7 +525,7 @@ body {
   flex: 1;
   min-width: 0;
 }
-.meta-val.id { font-family: var(--font-mono); color: var(--accent); }
+.meta-val.id { font-family: var(--font-mono); }
 
 /* ══════════════════════════════════════
    Markdown Rendered
@@ -700,3 +700,34 @@ td.ogn-link:hover { opacity: 0.7; }
 .toast.show { opacity: 1; }
 .toast.success { background: var(--success); color: #fff; }
 .toast.error { background: var(--error); color: #fff; }
+
+/* ══════════════════════════════════════
+   Save Modal
+   ══════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999;
+}
+.modal {
+  background: var(--bg); border-radius: 12px; padding: 24px;
+  width: 340px; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+.modal-title {
+  font-size: var(--fs-h2); font-weight: 700; color: var(--text);
+  margin-bottom: 16px;
+}
+.modal-label {
+  display: block; font-size: var(--fs-caption); font-weight: 600;
+  color: var(--text-sub); margin-bottom: 12px;
+}
+.modal-input {
+  display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: 6px;
+  font-size: var(--fs-body); color: var(--text); background: var(--bg);
+  box-sizing: border-box;
+}
+.modal-input:focus { border-color: var(--accent); outline: none; }
+.modal-actions {
+  display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end;
+}

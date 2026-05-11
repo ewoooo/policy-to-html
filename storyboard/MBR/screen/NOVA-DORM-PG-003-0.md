@@ -22,10 +22,24 @@
 |--------|------|
 | FN-MBR-COM-003 | 약관 동의 오류 |
 
+## States (FN 예외 케이스)
+
+| State | 분류 | UX 처리 | FN Ref |
+|-------|------|--------|--------|
+| default | 기본 | — | — |
+| ver_mismatch | 약관 버전 불일치 | 최신 약관 재동의 | FN-MBR-COM-003 |
+| req_missing | 필수 약관 미동의 | 진행 불가 | FN-MBR-COM-003 |
+
+## 화면 전환 조건
+
+| From | → | To | 전환 조건 | 전달 데이터 |
+|------|---|-----|---------|-----------|
+| NOVA-DORM-PG-003-0 | → | NOVA-DORM-PG-004-0 | 필수 약관 재동의 완료 + 휴면 해제 처리 성공 | termsAgreed[], authToken |
+
 ## 화면 구성
 
 | no. | 영역 유형 | 영역 설명 | 영역 레이아웃 | 섹션 ID | 섹션 명 | 섹션 설명 | 서버 제어 항목 | 노출 개수 (최소) | 노출 개수 (최대) | 노출 우선순위 | 오류 처리 방식 |
 |-----|----------|----------|-------------|---------|--------|---------|-------------|----------------|----------------|-------------|------------|
-| 0 | static | 화면 제목 영역 | vertical | ogn-MBR-section-header-page | MBR 화면 제목 영역 | PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘 | - | - | - | - | - |
-| 1-1 | static | 약관 재동의 영역 | vertical | ogn-MBR-checkbox-terms | MBR 약관 동의 | 개정된 필수 약관 목록을 표시하고 재동의를 처리하는 영역 (businessType=DORM_RELEASE) | - | - | - | - | - |
-| 1-2 | static | 약관 동의 CTA | vertical | ogn-MBR-action-area-terms | MBR 약관 동의 CTA | 재동의 완료 후 휴면 해제를 처리하는 하단 고정 CTA 버튼 영역 | - | - | - | - | - |
+| 0 | static | 화면 제목 영역 | vertical | ogn-MBR-section-header-page | MBR 화면 제목 영역 | PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘 | - | - | - | - | 기본값 표시 |
+| 1-1 | static | 약관 재동의 영역 | vertical | ogn-MBR-checkbox-terms | MBR 약관 동의 | 개정된 필수 약관 목록을 표시하고 재동의를 처리하는 영역 (businessType=DORM_RELEASE) | - | - | - | - | 기본값 표시 |
+| 1-2 | static | 약관 동의 CTA | vertical | ogn-MBR-action-area-terms | MBR 약관 동의 CTA | 재동의 완료 후 휴면 해제를 처리하는 하단 고정 CTA 버튼 영역 | - | - | - | - | 기본값 표시 |

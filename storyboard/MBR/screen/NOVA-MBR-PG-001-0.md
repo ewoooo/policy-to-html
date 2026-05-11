@@ -22,11 +22,27 @@
 |--------|------|
 | FN-MBR-COM-003 | 약관 동의 오류 |
 
+## States (FN 예외 케이스)
+
+| State | 분류 | UX 처리 | FN Ref |
+|-------|------|--------|--------|
+| default | 기본 | — | — |
+| ver_mismatch | 약관 버전 불일치 | 최신 약관 재동의 | FN-MBR-COM-003 |
+| req_missing | 필수 약관 미동의 | 진행 불가 | FN-MBR-COM-003 |
+| save_fail | 동의 저장 실패 | 재시도 안내 | FN-MBR-COM-003 |
+
+## 화면 전환 조건
+
+| From | → | To | 전환 조건 | 전달 데이터 |
+|------|---|-----|---------|-----------|
+| NOVA-MBR-PG-001-0 | → | NOVA-MBR-PG-002-0 | 필수 약관 모두 동의 | termsAgreed[] |
+| NOVA-MBR-PG-001-0 | → | 법정대리인 동의 (조건) | 만 14세 미만 + 약관 동의 | termsAgreed[], guardianConsented? |
+
 ## 화면 구성
 
 | no. | 영역 유형 | 영역 설명 | 영역 레이아웃 | 섹션 ID | 섹션 명 | 섹션 설명 | 서버 제어 항목 | 노출 개수 (최소) | 노출 개수 (최대) | 노출 우선순위 | 오류 처리 방식 |
 |-----|----------|----------|-------------|---------|--------|---------|-------------|----------------|----------------|-------------|------------|
-| 0 | static | 화면 제목 영역 | vertical | ogn-MBR-section-header-page | MBR 화면 제목 영역 | PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘 | - | - | - | - | - |
-| 1-1 | static | 약관 동의 영역 | vertical | ogn-MBR-checkbox-terms | MBR 약관 동의 | 필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역 | - | - | - | - | - |
-| 1-2 | static | 약관 동의 CTA | vertical | ogn-MBR-action-area-terms | MBR 약관 동의 CTA | 약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역 | - | - | - | - | - |
+| 0 | static | 화면 제목 영역 | vertical | ogn-MBR-section-header-page | MBR 화면 제목 영역 | PG 화면 최상단 제목을 표시하는 공용 헤더 오가니즘 | - | - | - | - | 기본값 표시 |
+| 1-1 | static | 약관 동의 영역 | vertical | ogn-MBR-checkbox-terms | MBR 약관 동의 | 필수·선택 약관 목록을 표시하고 전체 동의 및 개별 동의를 처리하는 영역 | - | - | - | - | 기본값 표시 |
+| 1-2 | static | 약관 동의 CTA | vertical | ogn-MBR-action-area-terms | MBR 약관 동의 CTA | 약관 동의 완료 후 다음 단계로 이동하는 하단 고정 CTA 버튼 영역 | - | - | - | - | 기본값 표시 |
 | 2-1 | dynamic | 법정대리인 동의 영역 | vertical | ogn-MBR-text-field-guardian-request | MBR 법정대리인 동의 요청 | 만 14세 미만 고객의 법정대리인 이름·연락처를 입력받고 동의 요청을 발송하는 영역 | ☑ 유형(노출 여부) | 0 | 1 | 3 | 오가니즘 미노출 |

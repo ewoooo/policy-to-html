@@ -24,7 +24,7 @@ const HTML_FILE = path.join(ROOT, 'MDS', 'storyboard-viewer.html');
 const PORT = process.env.PORT || 3002;
 const EDIT_BRANCH = process.env.EDIT_BRANCH || 'storyboard-edits';
 const GH_TOKEN = process.env.GH_TOKEN || '';
-const GH_REPO = process.env.GH_REPO || 'hkylee/policy-to-html';
+const GH_REPO = process.env.GH_REPO || 'kyeom-wade/policy-to-html';
 
 // ── GitHub API helpers ──────────────────────────────────────────────────────
 function ghApi(method, apiPath, body) {

@@ -2850,36 +2850,11 @@ function renderScreenSpec(sc) {
       </div>
     </div>` : '';
 
-  // 정책 참조 (grouped: 정책 그룹 + 기능 목록 + States)
-  const hasPolicyRef = scPolicyIds.length > 0 || scFns.length > 0 || (sc.states && sc.states.length > 0);
+  // 정책 참조 (States only)
+  const hasPolicyRef = sc.states && sc.states.length > 0;
   const policyRefBar = hasPolicyRef ? `
     <div class="spec-section">
       <div class="spec-section-title">정책 참조</div>
-      ${scPolicyIds.length > 0 ? `
-      <div style="margin-top:16px;">
-        <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">정책 그룹</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          ${scPolicyGroups.map(g => `
-            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:140px;">
-              <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;margin-bottom:4px;">${g.prefix}</div>
-              <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;">${g.label}</div>
-              <div style="display:flex;flex-wrap:wrap;gap:3px;">
-                ${g.ids.map(id => `<span class="policy-chip" style="cursor:pointer;font-size:10px;" onclick="openPolicyPanel('${id}')" title="정책 상세">${id} ›</span>`).join('')}
-              </div>
-            </div>`).join('')}
-        </div>
-      </div>` : ''}
-      ${scFns.length > 0 ? `
-      <div style="margin-top:16px;">
-        <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">기능 목록</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          ${scFns.map(fn => `
-            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:3px;">
-              <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--accent);">${fn.ref}</span>
-              <span style="font-size:11px;color:var(--text-muted);">${fn.desc}</span>
-            </div>`).join('')}
-        </div>
-      </div>` : ''}
       ${sc.states && sc.states.length > 0 ? `
       <div style="margin-top:16px;">
         <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">States (FN 예외 케이스)${fnRefs.map(f => `<span class="fn-state-ref" style="margin-left:6px;">${f}</span>`).join('')}</div>

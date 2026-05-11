@@ -18,8 +18,9 @@ UseCase 1개 단위로 실행된다.
 ## 규칙 읽기 (필수)
 생성 시작 전 반드시 순서대로 읽는다:
 1. `docs/sb-writing-rules.md` 전체
-2. `docs/components/components.json` — `rules` 필드의 `[맵핑 트리거]` 키워드 기반 컴포넌트 결정
-3. `docs/components/variants.json` — variant 결정
+2. `docs/sb-metadata.md` — Screen-SB / Organism-SB YAML frontmatter 키 이름·순서의 canonical 정의
+3. `docs/components/components.json` — `rules` 필드의 `[맵핑 트리거]` 키워드 기반 컴포넌트 결정
+4. `docs/components/variants.json` — variant 결정
 
 ## 파일 포맷
 
@@ -67,42 +68,10 @@ writer: "(auto)"
 - **출처**: {screen.process_id}
 - **User Flow 내 위치**: {screen.screen_path}
 
-# 컨텍스트
-
-- **UX 단계**: {아래 규칙으로 추론}
-- **사용자 상황**: {process.entry_condition}. {process.description}
-- **사용자 task**: {process.exit_condition}
-- **가능 케이스**:
-  - 정상: {process.description 기반 정상 흐름}
-  - 오류: {functions[*].exceptions 합산}
-  - {Policy 조건이 있으면 분기 케이스 추가}
-- **정보 위계**:
-  1. 화면 인지 (section-header)
-  2. {P0 기능}
-  3. {P1 기능}
-  4. {P2 기능 + CTA}
-
-
-- **상태 시나리오**:
-  | 상태 | 트리거 | 시각/액션 |
-  |---|---|---|
-  | default | 화면 진입 정상 | {P0 기능 정상 표시} |
-  | loading | API 호출 중 | skeleton |
-  | error | {exceptions 기반} | {오류 안내} |
-
 # 기능 목록
 
 {FN 1:1 매핑 — Step 1.1 규칙 참조}
 ```
-
-**UX 단계 추론 규칙:**
-
-| Process 특성 | UX 단계 |
-|---|---|
-| 진입 / 메인 화면 | 1 진입 또는 2 탐색 |
-| 입력 / 동의 / 인증 | 5 실행 |
-| 완료 / 결과 | 6 완료 |
-| 오류 / CS | 7 문제해결 |
 
 ---
 
@@ -315,9 +284,17 @@ SPEC_INPUT에서 `### Organism: {ogn-id} (...)` 헤딩으로 시작하는 각 �
 
 ```yaml
 ---
-오가니즘 ID: {ogn-id}
-오가니즘명: {한글명}
-연관 설계서: {이 Organism이 포함된 NOVA-* Screen ID}
+컴포넌트_ID: {ogn-id}
+컴포넌트_명: {한글명}
+컴포넌트_설명: {간단한 설명}
+관련_정책서: {policy_item_ids 콤마 구분 또는 -}
+연관_설계서: {이 Organism이 포함된 NOVA-* Screen ID 목록}
+사용된_화면: {이 Organism이 포함된 NOVA-* Screen ID 목록}
+관련_정책_그룹: {PG-MODULE-AREA} ({정책그룹명})
+관련_기능: {FN-MODULE-AREA-NNN 또는 -}
+배포일: {YYYY-MM-DD}
+배포자: {작성자}
+현재_버전: 1.0.0
 ---
 ```
 
@@ -461,22 +438,8 @@ analyzer JSON의 `screen.transitions` 배열로 채운다. 전환 조건이 없�
 
 **2. `## 정책 참조`**
 
-정책 관련 3개 섹션을 하나의 `## 정책 참조` 아래 `###`로 묶어 배치한다.
-
 ```markdown
 ## 정책 참조
-
-### 정책 그룹
-
-| 정책 그룹 | 코드 | 정책 ID |
-|---------|------|--------|
-| {pg.group_name} | {pg.code} | {pg.policy_ids 콤마 구분} |
-
-### 기능 목록
-
-| FN 코드 | 설명 |
-|--------|------|
-| {fn.fn_id} | {fn.description} |
 
 ### States (FN 예외 케이스)
 
@@ -486,8 +449,7 @@ analyzer JSON의 `screen.transitions` 배열로 채운다. 전환 조건이 없�
 | {exception.state} | {exception.category} | {exception.ux_handling} | {exception.fn_ref} |
 ```
 
-> `### 기능 목록`: `ui_needed: false`인 Function도 포함한다 (coverage 추적용).
-> `### States`: function.exceptions 전체를 행으로 펼친다. exception이 없으면 `default` 행만 작성.
+> function.exceptions 전체를 행으로 펼친다. exception이 없으면 `default` 행만 작성.
 
 ---
 
@@ -506,7 +468,7 @@ analyzer JSON의 `screen.transitions` 배열로 채운다. 전환 조건이 없�
 - [ ] `[액션:tap {대상}] {액션타입} {파라미터}` 형식이 컴포넌트 테이블 액션/파라미터 컬럼과 일치
 - [ ] SPEC_INPUT의 `[고지:필수|POL-*]` 태그가 Organism 비고에 `[정책:POL-*]`으로 반영됨
 - [ ] Screen / Organism 파일 각각 분리됨
-- [ ] Screen-SB 섹션 순서가 `## 화면 구성` → `## 화면 전환` → `## 정책 참조`(### 3개) 순인지 확인
+- [ ] Screen-SB 섹션 순서가 `## 화면 구성` → `## 화면 전환` → `## 정책 참조`(### States만) 순인지 확인
 - [ ] YAML frontmatter에 `모듈목록`, `모듈`, `여정` 없음
 - [ ] static 영역에 서버제어항목 / 노출개수 / 우선순위 / 오류 처리 없음
 - [ ] 같은 영역 그룹 내 행에서 섹션 유형 / 섹션 설명 / 섹션 레이아웃이 동일하게 반복됨

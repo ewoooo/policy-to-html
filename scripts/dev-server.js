@@ -26,8 +26,8 @@ const ORGANISM_DIR = path.join(MBR_DIR, 'organism');
 const SPECS_DIR = path.join(MBR_DIR, 'specs-input');
 const HTML_FILE = path.join(MBR_DIR, 'MBR-storyboard-mockup.html');
 const POLICY_FILES = [
-  path.join(ROOT, '정책서-US-MBR-CS-001-회원 가입.md'),
-  path.join(ROOT, '정책서-US-MBR-CS-002-휴면 해제.md'),
+  path.join(ROOT, 'docs', 'input', '정책서-US-MBR-CS-001-회원 가입.md'),
+  path.join(ROOT, 'docs', 'input', '정책서-US-MBR-CS-002-휴면 해제.md'),
 ];
 const PORT = process.env.PORT || 3001;
 

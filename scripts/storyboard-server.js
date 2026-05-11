@@ -55,7 +55,7 @@ function ghApi(method, apiPath, body) {
   });
 }
 
-async function commitToGitHub(filePath, content) {
+async function commitToGitHub(filePath, content, commitMsg) {
   if (!GH_TOKEN) {
     console.warn('[github] GH_TOKEN not set, skipping push');
     return { ok: false, error: 'GH_TOKEN not configured' };
@@ -89,7 +89,7 @@ async function commitToGitHub(filePath, content) {
 
     // Create or update file
     const payload = {
-      message: `edit: ${rel}`,
+      message: commitMsg || `edit: ${rel}`,
       content: Buffer.from(content, 'utf-8').toString('base64'),
       branch: EDIT_BRANCH,
     };
@@ -316,12 +316,32 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(400); res.end('Invalid file path'); return;
     }
     try {
-      const body = await readBody(req);
-      fs.writeFileSync(filePath, body, 'utf-8');
+      const rawBody = await readBody(req);
+      let content, category, note, author;
+      try {
+        const json = JSON.parse(rawBody);
+        content = json.content;
+        category = json.category || '';
+        note = json.note || '';
+        author = json.author || '';
+      } catch {
+        // Fallback: plain text body (backward compat)
+        content = rawBody;
+        category = '';
+        note = '';
+        author = '';
+      }
+      fs.writeFileSync(filePath, content, 'utf-8');
       console.log(`[save] Written: ${path.relative(ROOT, filePath)}`);
 
+      // Build commit message
+      const rel = path.relative(ROOT, filePath);
+      let commitMsg = (category ? `[${category}] ` : 'edit: ') + rel;
+      if (note) commitMsg += '\n\n' + note;
+      if (author) commitMsg += '\n\nby ' + author;
+
       // Commit and push via GitHub API
-      const gitResult = await commitToGitHub(filePath, body);
+      const gitResult = await commitToGitHub(filePath, content, commitMsg);
 
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.writeHead(200);

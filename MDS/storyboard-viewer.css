@@ -18,7 +18,7 @@
   --font-mono: 'Pretendard', sans-serif;
 
   --fs-h1: 20px;      /* 페이지 타이틀, 패널 제목 */
-  --fs-h2: 16px;      /* 섹션 타이틀, 그룹명 */
+  --fs-h2: 15px;      /* 섹션 타이틀, 그룹명 */
   --fs-h3: 14px;      /* 서브 라벨, MD 소제목 (bold) */
   --fs-body: 14px;    /* 본문, 입력, 테이블, 트리 아이템 */
   --fs-caption: 12px; /* 칩, 버튼, 메타 라벨, 카운트 */
@@ -33,6 +33,7 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--fs-body);
+  font-weight: 400;
   line-height: 1.5;
   height: 100vh;
   overflow: hidden;
@@ -76,18 +77,31 @@ body {
    ══════════════════════════════════════ */
 .left-panel {
   width: 240px;
-  min-width: 240px;
+  min-width: 0;
   background: var(--bg);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: width 0.25s ease, min-width 0.25s ease;
+  flex-shrink: 0;
+  position: relative;
+}
+.left-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -4px;
+  width: 7px;
+  cursor: col-resize;
+  z-index: 10;
 }
 .left-panel.collapsed {
   width: 0;
-  min-width: 0;
   border-right: none;
+}
+.left-panel.collapsed::after {
+  display: none;
 }
 
 /* Panel fold button */
@@ -258,20 +272,60 @@ body {
    Center Panel
    ══════════════════════════════════════ */
 .center-panel {
-  width: 20%;
-  min-width: 0;
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #e8eaed;
+  position: relative;
+}
+
+/* Center Tab Bar — fixed top-left */
+.center-tab-bar {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 0 0 8px 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+}
+.center-tab {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.center-tab:hover { color: var(--text-sub); background: var(--surface); }
+.center-tab.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Center Body — scrollable area */
+.center-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 32px;
   overflow-y: auto;
-  background: #e8eaed;
 }
-.center-panel::-webkit-scrollbar { width: 6px; }
-.center-panel::-webkit-scrollbar-track { background: transparent; }
-.center-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+.center-body::-webkit-scrollbar { width: 6px; }
+.center-body::-webkit-scrollbar-track { background: transparent; }
+.center-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
 .empty-state {
   text-align: center;
@@ -384,11 +438,58 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: width 0.25s ease, min-width 0.25s ease;
+  position: relative;
 }
 .right-panel.open {
   flex: 1;
-  min-width: 420px;
+  min-width: 300px;
+}
+.right-panel.open::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 7px;
+  cursor: col-resize;
+  z-index: 10;
+}
+
+/* ── Split Container & Panes ── */
+.split-container {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  overflow: hidden;
+}
+.split-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  position: relative;
+}
+.split-divider {
+  width: 5px;
+  cursor: col-resize;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.pane-close-btn {
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+}
+
+/* Drag state */
+body.resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+body.resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
 }
 
 /* ── Tab Bar (in top-header) ── */
@@ -544,7 +645,7 @@ body {
 }
 .md-rendered h2 {
   font-size: var(--fs-h3);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-muted);
   letter-spacing: 0.3px;
   text-transform: uppercase;
@@ -554,7 +655,7 @@ body {
 }
 .md-rendered h3 {
   font-size: var(--fs-body);
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text);
   margin: 14px 0 6px;
 }
@@ -714,20 +815,35 @@ td.ogn-link:hover { opacity: 0.7; }
   width: 340px; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
 }
 .modal-title {
-  font-size: var(--fs-h2); font-weight: 700; color: var(--text);
+  font-size: var(--fs-h1); font-weight: 500; color: var(--text);
   margin-bottom: 16px;
 }
 .modal-label {
-  display: block; font-size: var(--fs-caption); font-weight: 600;
-  color: var(--text-sub); margin-bottom: 12px;
+  display: block; font-size: var(--fs-h3); font-weight: 600;
+  color: var(--text-sub); margin-bottom: 16px;
 }
 .modal-input {
-  display: block; width: 100%; margin-top: 4px; padding: 8px 10px;
+  display: block; width: 100%; margin-top: 6px; padding: 8px 10px;
   border: 1px solid var(--border); border-radius: 6px;
   font-size: var(--fs-body); color: var(--text); background: var(--bg);
   box-sizing: border-box;
 }
+select.modal-input {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%238b8b9a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+textarea.modal-input { resize: none; line-height: 1.5; height: calc(var(--fs-body) * 1.5 * 4 + 20px); }
 .modal-input:focus { border-color: var(--accent); outline: none; }
 .modal-actions {
-  display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 20px;
 }
+.modal-actions .btn-save { width: 100%; padding: 12px 18px; font-size: var(--fs-h2); }
+.modal-actions .btn-cancel {
+  background: none; border: none; padding: 0;
+  color: var(--text-muted); text-decoration: underline;
+  font-size: var(--fs-caption); cursor: pointer;
+}
+.modal-actions .btn-cancel:hover { color: var(--text); }

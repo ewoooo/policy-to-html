@@ -5,21 +5,93 @@ const EMBEDDED_DATA = {"MBR":{"screens":[{"filename":"NOVA-MBR-PG-001-0.md","met
 let DATA = null;
 let tabs = [];           // pinned tabs [{ id, mod, type, idx, item }]
 let activeTabId = null;  // currently active pinned tab ID
-let previewItem = null;  // temporary preview (single click, not pinned)
-let showRaw = false;
 let isDevServer = false;
-let editing = false;
+
+// ── Split pane state ──
+let splitMode = false;
+let panes = [
+  { id: 0, tabId: null, previewItem: null, showRaw: false, editing: false }
+];
+let activePaneId = 0;
 
 // ── Tab helpers ──
-function getCurrentItem() {
-  if (previewItem) return previewItem;
-  return tabs.find(t => t.id === activeTabId) || null;
+function getCurrentItem(paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const pane = panes.find(p => p.id === pid);
+  if (!pane) return null;
+  if (pane.previewItem) return pane.previewItem;
+  if (pane.tabId) return tabs.find(t => t.id === pane.tabId) || null;
+  return null;
 }
+// ── Per-screen organism state ──
+// Each screen tab/preview stores its own organism pane state
+// Map: screenTabId → { tabId, previewItem, showRaw, editing }
+let screenOrganismState = {};
+
+function saveOrganismState() {
+  const screenId = getActiveScreenId();
+  if (!screenId) return;
+  const ognPane = panes.find(p => p.id === 1);
+  if (ognPane) {
+    screenOrganismState[screenId] = {
+      tabId: ognPane.tabId,
+      previewItem: ognPane.previewItem,
+      showRaw: ognPane.showRaw,
+      editing: ognPane.editing
+    };
+  } else {
+    screenOrganismState[screenId] = null;
+  }
+}
+
+function restoreOrganismState() {
+  const screenId = getActiveScreenId();
+  const saved = screenId ? screenOrganismState[screenId] : null;
+  if (saved && (saved.tabId || saved.previewItem)) {
+    ensureSplitOpen();
+    const ognPane = panes.find(p => p.id === 1);
+    if (ognPane) {
+      ognPane.tabId = saved.tabId;
+      ognPane.previewItem = saved.previewItem;
+      ognPane.showRaw = saved.showRaw;
+      ognPane.editing = saved.editing;
+    }
+    const cur = getCurrentItem(1);
+    if (cur) {
+      renderRightForPane(cur.mod, cur.type, cur.item, 1);
+      centerItems.organism = { mod: cur.mod, type: cur.type, item: cur.item };
+    }
+  } else {
+    // No organism for this screen — close split if open
+    if (splitMode) closeSplit();
+  }
+  rebuildCenterPanel();
+}
+
+function getActiveScreenId() {
+  const screenPane = panes.find(p => p.id === 0);
+  if (!screenPane) return null;
+  if (screenPane.previewItem) return screenPane.previewItem.id;
+  if (screenPane.tabId) return screenPane.tabId;
+  return null;
+}
+
 function getTabId(mod, type, idx) {
   return mod + "-" + type + "-" + idx;
 }
 
 // ── Linkify organism IDs in rendered markdown tables ──
+// ── Open organism in split pane 1 ──
+async function openOrganism(mod, idx) {
+  const id = getTabId(mod, 'organism', idx);
+  if (tabs.find(t => t.id === id)) {
+    switchTab(id);
+    return;
+  }
+  const el = document.querySelector('.tree-item[data-mod="' + mod + '"][data-type="organism"][data-idx="' + idx + '"]');
+  if (el) pinItem(mod, 'organism', idx, el);
+}
+
 function linkifyOrganismIds(container) {
   // Build a lookup: organism ID → { mod, idx }
   const ognMap = {};
@@ -39,8 +111,7 @@ function linkifyOrganismIds(container) {
       td.classList.add('ogn-link');
       td.style.cursor = 'pointer';
       td.addEventListener('click', () => {
-        const el = document.querySelector('.tree-item[data-mod="' + info.mod + '"][data-type="organism"][data-idx="' + info.idx + '"]');
-        if (el) pinItem(info.mod, 'organism', info.idx, el);
+        openOrganism(info.mod, info.idx);
       });
     }
   });
@@ -78,7 +149,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (res.ok) {
       DATA = await res.json();
       isDevServer = true;
-      document.getElementById('edit-btn').style.display = '';
       connectSSE();
     } else {
       DATA = EMBEDDED_DATA;
@@ -87,6 +157,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     DATA = EMBEDDED_DATA;
   }
   buildTree();
+  renderSplitContainer();
 });
 
 // ── SSE ──
@@ -103,7 +174,8 @@ function connectSSE() {
           if (res.ok) { DATA = await res.json(); buildTree(); }
         } catch {}
         // Re-fetch current file if it matches
-        if (!editing) {
+        const anyEditing = panes.some(p => p.editing);
+        if (!anyEditing) {
           await reloadCurrentItem();
         }
       }
@@ -232,17 +304,36 @@ async function previewItemFromTree(mod, type, idx, el) {
 
   const list = DATA[mod][type === 'screen' ? 'screens' : 'organisms'];
   const item = list[idx];
-  editing = false;
-  showRaw = false;
+
+  // Route by type: screen → pane 0, organism → pane 1 (auto-split)
+  const targetPaneId = (type === 'organism') ? 1 : 0;
+
+  // Screen switch: save current organism state, then restore for new screen
+  if (type === 'screen') saveOrganismState();
+  if (type === 'organism') ensureSplitOpen();
+
+  const pane = panes.find(p => p.id === targetPaneId);
+  if (pane) {
+    pane.editing = false;
+    pane.showRaw = false;
+  }
 
   await fetchItemData(mod, type, item);
 
-  previewItem = { id, mod, type, idx, item };
-  activeTabId = null;
+  if (pane) {
+    pane.previewItem = { id, mod, type, idx, item };
+    pane.tabId = null;
+  }
+  activePaneId = targetPaneId;
   renderTabBar();
   updateTreeHighlight();
   renderCenter(mod, type, item);
-  renderRight(mod, type, item);
+  renderRightForPane(mod, type, item, targetPaneId);
+
+  // After screen is set, restore its organism state
+  if (type === 'screen') restoreOrganismState();
+  // After organism is set, save to current screen's state
+  if (type === 'organism') saveOrganismState();
 }
 
 // ── Pin item (double click — add to tab bar) ──
@@ -257,22 +348,29 @@ async function pinItem(mod, type, idx, el) {
 
   const list = DATA[mod][type === 'screen' ? 'screens' : 'organisms'];
   const item = list[idx];
-  editing = false;
-  showRaw = false;
+
+  // Route by type: organism → pane 1 (auto-split)
+  const targetPaneId = (type === 'organism') ? 1 : 0;
+  if (type === 'organism') ensureSplitOpen();
+
+  const pane = panes.find(p => p.id === targetPaneId);
+  if (pane) {
+    pane.editing = false;
+    pane.showRaw = false;
+    pane.previewItem = null;
+  }
 
   await fetchItemData(mod, type, item);
 
-  // Promote preview to pinned tab
-  previewItem = null;
   tabs.push({ id, mod, type, idx, item });
-  switchTab(id);
+  switchTabToPane(id, targetPaneId);
 }
 
 // ── Tab bar rendering ──
 function renderTabBar() {
   const bar = document.getElementById('tab-bar');
   bar.innerHTML = '';
-  tabs.forEach(t => {
+  tabs.filter(t => t.type === 'screen').forEach(t => {
     const tab = document.createElement('div');
     const isActive = t.id === activeTabId;
     tab.className = 'tab' + (isActive ? ' active' : '');
@@ -296,49 +394,101 @@ function renderTabBar() {
 
 // ── Switch active tab ──
 function switchTab(id) {
-  previewItem = null;
+  const tab = tabs.find(t => t.id === id);
+  if (!tab) return;
+  const targetPaneId = (tab.type === 'organism') ? 1 : 0;
+  if (tab.type === 'organism') ensureSplitOpen();
+  switchTabToPane(id, targetPaneId);
+}
+
+function switchTabToPane(id, targetPaneId) {
+  // Save organism state before switching screens
+  if (targetPaneId === 0) saveOrganismState();
+
+  const pane = panes.find(p => p.id === targetPaneId);
+  if (pane) {
+    pane.previewItem = null;
+    pane.tabId = id;
+    pane.editing = false;
+    pane.showRaw = false;
+  }
+  activePaneId = targetPaneId;
   activeTabId = id;
-  const cur = getCurrentItem();
+  const cur = getCurrentItem(targetPaneId);
   if (!cur) return;
-  editing = false;
-  showRaw = false;
   renderTabBar();
   updateTreeHighlight();
   renderCenter(cur.mod, cur.type, cur.item);
-  renderRight(cur.mod, cur.type, cur.item);
+  renderRightForPane(cur.mod, cur.type, cur.item, targetPaneId);
+
+  // After screen is set, restore its organism state
+  if (targetPaneId === 0) restoreOrganismState();
+  // After organism is set, save to current screen's state
+  if (targetPaneId === 1) saveOrganismState();
 }
 
 // ── Close tab ──
 function closeTab(id) {
+  const closedTab = tabs.find(t => t.id === id);
   const idx = tabs.findIndex(t => t.id === id);
   if (idx === -1) return;
+  const closedType = closedTab ? closedTab.type : null;
+
+  // Clean up saved organism state for this screen
+  if (closedType === 'screen') delete screenOrganismState[id];
+
   tabs.splice(idx, 1);
 
+  // Clear this tab from its pane
+  const targetPaneId = (closedType === 'organism') ? 1 : 0;
+  const pane = panes.find(p => p.id === targetPaneId);
+  if (pane && pane.tabId === id) {
+    pane.tabId = null;
+    pane.previewItem = null;
+    pane.editing = false;
+    pane.showRaw = false;
+    // Clear that pane's body
+    const paneEl = getPaneEl(targetPaneId);
+    if (paneEl) {
+      paneEl.querySelector('.right-title').textContent = '';
+      paneEl.querySelector('.right-body').innerHTML = '';
+    }
+  }
+
+  // If closing an organism tab and no more organism content, close split
+  if (closedType === 'organism' && splitMode) {
+    const hasOrganism = tabs.some(t => t.type === 'organism') ||
+      (pane && pane.previewItem && pane.previewItem.type === 'organism');
+    if (!hasOrganism) closeSplit();
+  }
+
+  // If the active tab was closed, select next same-type tab
   if (activeTabId === id) {
-    if (tabs.length > 0) {
-      const newIdx = idx < tabs.length ? idx : tabs.length - 1;
-      activeTabId = tabs[newIdx].id;
-      previewItem = null;
-      const cur = getCurrentItem();
-      editing = false;
-      showRaw = false;
-      renderTabBar();
-      updateTreeHighlight();
-      renderCenter(cur.mod, cur.type, cur.item);
-      renderRight(cur.mod, cur.type, cur.item);
+    const sameTypeTabs = tabs.filter(t => t.type === closedType);
+    if (sameTypeTabs.length > 0) {
+      switchTabToPane(sameTypeTabs[sameTypeTabs.length - 1].id, targetPaneId);
     } else {
       activeTabId = null;
-      previewItem = null;
-      renderTabBar();
-      updateTreeHighlight();
-      document.getElementById('right-panel').classList.remove('open');
-      document.getElementById('empty-state').style.display = '';
-      document.getElementById('center-content').style.display = 'none';
-      document.getElementById('center-content').innerHTML = '';
+      // Fall back to screen pane's tab
+      const screenPane = panes.find(p => p.id === 0);
+      if (screenPane && screenPane.tabId) activeTabId = screenPane.tabId;
     }
-  } else {
-    renderTabBar();
-    updateTreeHighlight();
+  }
+
+  renderTabBar();
+  updateTreeHighlight();
+
+  // Check if any pane has content at all
+  const anyContent = panes.some(p => getCurrentItem(p.id));
+  if (!anyContent) {
+    document.getElementById('right-panel').classList.remove('open');
+    document.getElementById('center-panel').style.flex = '';
+    document.getElementById('right-panel').style.flex = '';
+    document.getElementById('empty-state').style.display = '';
+    document.getElementById('center-content').style.display = 'none';
+    document.getElementById('center-content').innerHTML = '';
+    document.getElementById('center-tab-bar').style.display = 'none';
+    centerItems = { screen: null, organism: null };
   }
 }
 
@@ -348,54 +498,103 @@ function updateTreeHighlight() {
     el.classList.remove('active', 'open');
   });
   // Mark pinned tabs as open
+  const activePane = panes.find(p => p.id === activePaneId);
   tabs.forEach(t => {
     const el = document.querySelector('.tree-item[data-mod="' + t.mod + '"][data-type="' + t.type + '"][data-idx="' + t.idx + '"]');
     if (el) {
-      if (t.id === activeTabId && !previewItem) {
+      if (t.id === activeTabId && activePane && !activePane.previewItem) {
         el.classList.add('active');
       } else {
         el.classList.add('open');
       }
     }
   });
-  // Mark preview item as active
-  if (previewItem) {
-    const el = document.querySelector('.tree-item[data-mod="' + previewItem.mod + '"][data-type="' + previewItem.type + '"][data-idx="' + previewItem.idx + '"]');
-    if (el) el.classList.add('active');
-  }
+  // Mark preview items from all panes
+  panes.forEach(p => {
+    if (p.previewItem) {
+      const el = document.querySelector('.tree-item[data-mod="' + p.previewItem.mod + '"][data-type="' + p.previewItem.type + '"][data-idx="' + p.previewItem.idx + '"]');
+      if (el) el.classList.add('active');
+    }
+  });
 }
 
 // ── Reload current item (SSE triggered) ──
 async function reloadCurrentItem() {
-  const currentItem = getCurrentItem();
-  if (!currentItem || !isDevServer) return;
-  const { mod, type, idx, item } = currentItem;
-  try {
-    const res = await fetch('/api/file/' + encodeURIComponent(mod) + '/' + encodeURIComponent(type) + '/' + encodeURIComponent(item.filename));
-    if (res.ok) {
-      const raw = await res.text();
-      const { meta, body } = parseFrontmatter(raw);
-      item.raw = raw;
-      item.meta = meta;
-      item.body = body;
-      renderCenter(mod, type, item);
-      renderRight(mod, type, item);
-      renderTabBar();
-    }
-  } catch {}
+  if (!isDevServer) return;
+  // Reload content for all panes
+  for (const pane of panes) {
+    const currentItem = getCurrentItem(pane.id);
+    if (!currentItem || pane.editing) continue;
+    const { mod, type, idx, item } = currentItem;
+    try {
+      const res = await fetch('/api/file/' + encodeURIComponent(mod) + '/' + encodeURIComponent(type) + '/' + encodeURIComponent(item.filename));
+      if (res.ok) {
+        const raw = await res.text();
+        const { meta, body } = parseFrontmatter(raw);
+        item.raw = raw;
+        item.meta = meta;
+        item.body = body;
+        renderRightForPane(mod, type, item, pane.id);
+      }
+    } catch {}
+  }
+  // Re-render center for the active pane
+  const activeCur = getCurrentItem(activePaneId);
+  if (activeCur) renderCenter(activeCur.mod, activeCur.type, activeCur.item);
+  renderTabBar();
 }
 
 // ── Center Panel Render ──
+// ── Center panel tab state ──
+let centerItems = { screen: null, organism: null }; // { mod, type, item }
+let centerActiveTab = 'screen';
+
 function renderCenter(mod, type, item) {
+  // Store the item by type
+  centerItems[type] = { mod, type, item };
+  // Auto-switch to the newly rendered type
+  centerActiveTab = type;
+  rebuildCenterPanel();
+}
+
+function rebuildCenterPanel() {
   document.getElementById('empty-state').style.display = 'none';
   const content = document.getElementById('center-content');
   content.style.display = 'flex';
   content.innerHTML = '';
 
-  if (type === 'screen') {
-    renderScreenPreview(content, mod, item);
+  // Show/hide fixed tab bar
+  const tabBarEl = document.getElementById('center-tab-bar');
+  const hasScreen = !!centerItems.screen;
+  const hasOrganism = !!centerItems.organism;
+  if (hasScreen && hasOrganism) {
+    tabBarEl.style.display = 'flex';
+    tabBarEl.innerHTML = '';
+    ['screen', 'organism'].forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'center-tab' + (centerActiveTab === t ? ' active' : '');
+      const ci = centerItems[t];
+      if (t === 'screen') {
+        btn.textContent = (ci && ci.item.meta['화면 ID']) || 'Screen';
+      } else {
+        btn.textContent = (ci && ci.item.meta['컴포넌트 ID']) || 'Organism';
+      }
+      btn.addEventListener('click', () => {
+        centerActiveTab = t;
+        rebuildCenterPanel();
+      });
+      tabBarEl.appendChild(btn);
+    });
   } else {
-    renderOrganismPreview(content, mod, item);
+    tabBarEl.style.display = 'none';
+  }
+
+  const cur = centerItems[centerActiveTab];
+  if (!cur) return;
+  if (cur.type === 'screen') {
+    renderScreenPreview(content, cur.mod, cur.item);
+  } else {
+    renderOrganismPreview(content, cur.mod, cur.item);
   }
 }
 
@@ -501,21 +700,166 @@ function getStateClass(state) {
   return 'default';
 }
 
+
+// ── Split View ──
+const EDIT_SVG = '<svg width="18" height="18" viewBox="22 22 20 20" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M41.3864 22.614C40.3446 21.5721 38.6555 21.572 37.6136 22.6139L28.3637 31.8639C28.1949 32.0326 28.1001 32.2616 28.1001 32.5003V35.0003C28.1001 35.4973 28.503 35.9003 29.0001 35.9003H31.5001C31.7388 35.9003 31.9677 35.8054 32.1365 35.6366L41.3863 26.3865C42.4281 25.3448 42.4281 23.6558 41.3864 22.614ZM38.8864 23.8867C39.2253 23.5478 39.7747 23.5478 40.1135 23.8867C40.4524 24.2255 40.4524 24.7749 40.1135 25.1138L31.1273 34.1003H29.9001V32.873L38.8864 23.8867Z" fill="currentColor"/><path d="M32.1027 23.1032C32.5982 23.1032 33 23.5049 33 24.0005C33 24.496 32.5982 24.8977 32.1027 24.8977H26.8001C25.9855 24.8977 25.7917 24.9088 25.6601 24.9516C25.3253 25.0604 25.0627 25.3229 24.9539 25.6578C24.9112 25.7893 24.9001 25.9832 24.9001 26.7977V37.1977C24.9001 38.0123 24.9112 38.2061 24.9539 38.3377C25.0627 38.6725 25.3253 38.9351 25.6601 39.0439C25.7917 39.0866 25.9855 39.0977 26.8001 39.0977H37.2C38.0146 39.0977 38.2084 39.0866 38.3399 39.0439C38.6748 38.9351 38.9374 38.6725 39.0462 38.3377C39.0889 38.2061 39.1 38.0123 39.1 37.1977V31.9008C39.1 31.4038 39.5029 31.0008 39.9999 31.0008C40.497 31.0008 40.8999 31.4038 40.8999 31.9008V36.8386C40.8999 37.3684 40.8999 37.8197 40.8696 38.1901C40.8378 38.5792 40.7682 38.9578 40.5838 39.3197C40.3058 39.8654 39.8621 40.3091 39.3165 40.5871C38.9545 40.7715 38.5759 40.8411 38.1868 40.8729C37.8164 40.9032 37.3652 40.9032 36.8354 40.9032H27.1645C26.6347 40.9032 26.1835 40.9032 25.8131 40.8729C25.4239 40.8411 25.0453 40.7715 24.6834 40.5871C24.1377 40.3091 23.6941 39.8654 23.416 39.3197C23.2316 38.9578 23.162 38.5792 23.1302 38.1901C23.0999 37.8197 23.0999 37.3685 23.0999 36.8387V27.1678C23.0999 26.638 23.0999 26.1867 23.1302 25.8163C23.162 25.4271 23.2316 25.0485 23.416 24.6866C23.6941 24.1409 24.1377 23.6973 24.6834 23.4193C25.0453 23.2348 25.4239 23.1652 25.8131 23.1334C26.1835 23.1032 26.6346 23.1032 27.1644 23.1032H32.1027Z" fill="currentColor"/></svg>';
+const DOWNLOAD_SVG = '<svg width="18" height="18" viewBox="22 22 20 20" fill="none"><path d="M32 22.5996C32.497 22.5996 32.9 23.0026 32.9 23.4996V32.8273L35.8636 29.8637C36.215 29.5122 36.7849 29.5122 37.1364 29.8637C37.4878 30.2152 37.4878 30.785 37.1364 31.1365L32.6364 35.6365C32.2849 35.988 31.715 35.988 31.3636 35.6365L26.8636 31.1365C26.5121 30.785 26.5121 30.2152 26.8636 29.8637C27.2151 29.5122 27.7849 29.5122 28.1364 29.8637L31.1 32.8273V23.4996C31.1 23.0026 31.5029 22.5996 32 22.5996Z" fill="currentColor"/><path d="M41.1502 34.8997C41.1502 34.4026 40.7472 33.9997 40.2502 33.9997C39.7531 33.9997 39.3502 34.4026 39.3502 34.8997V37.4498C39.3502 38.2644 39.3391 38.4582 39.2964 38.5897C39.1875 38.9246 38.925 39.1872 38.5901 39.296C38.4586 39.3387 38.2648 39.3498 37.4502 39.3498H26.5502C25.7357 39.3498 25.5418 39.3387 25.4103 39.296C25.0754 39.1872 24.8129 38.9246 24.7041 38.5897C24.6613 38.4582 24.6502 38.2644 24.6502 37.4498V34.8997C24.6502 34.4027 24.2473 33.9997 23.7502 33.9997C23.2532 33.9997 22.8502 34.4027 22.8502 34.8997V37.0852C22.8502 37.615 22.8502 38.0663 22.8805 38.4367C22.9123 38.8259 22.9819 39.2044 23.1663 39.5664C23.4443 40.112 23.888 40.5557 24.4336 40.8337C24.7956 41.0181 25.1742 41.0878 25.5633 41.1196C25.9337 41.1498 26.3849 41.1498 26.9147 41.1498H37.0856C37.6154 41.1498 38.0667 41.1498 38.4371 41.1196C38.8262 41.0878 39.2048 41.0181 39.5667 40.8337C40.1124 40.5557 40.5561 40.112 40.8341 39.5664C41.0185 39.2044 41.0881 38.8259 41.1199 38.4367C41.1502 38.0663 41.1502 37.6151 41.1502 37.0853V34.8997Z" fill="currentColor"/></svg>';
+
+function ensureSplitOpen() {
+  if (splitMode) return;
+  splitMode = true;
+  panes = [
+    panes[0] || { id: 0, tabId: null, previewItem: null, showRaw: false, editing: false },
+    { id: 1, tabId: null, previewItem: null, showRaw: false, editing: false }
+  ];
+  panes[0].id = 0;
+  renderSplitContainer();
+  // Re-render pane 0 content
+  const cur0 = getCurrentItem(0);
+  if (cur0) renderRightForPane(cur0.mod, cur0.type, cur0.item, 0);
+}
+
+function closeSplit() {
+  saveOrganismState();
+  splitMode = false;
+  // Keep only pane 0 (screen pane)
+  const screenPane = panes.find(p => p.id === 0) || panes[0];
+  panes = [{ id: 0, tabId: screenPane.tabId, previewItem: screenPane.previewItem, showRaw: screenPane.showRaw, editing: screenPane.editing }];
+  activePaneId = 0;
+  activeTabId = screenPane.tabId;
+  // Clear organism from center
+  centerItems.organism = null;
+  centerActiveTab = 'screen';
+  renderSplitContainer();
+  const cur = getCurrentItem(0);
+  if (cur) {
+    renderRightForPane(cur.mod, cur.type, cur.item, 0);
+    rebuildCenterPanel();
+  }
+}
+
+function buildPaneDOM(paneId) {
+  const pane = panes.find(p => p.id === paneId);
+  const el = document.createElement('div');
+  el.className = 'split-pane';
+  el.dataset.paneId = paneId;
+
+  const header = document.createElement('div');
+  header.className = 'right-header';
+  header.dataset.paneId = paneId;
+
+  const title = document.createElement('span');
+  title.className = 'right-title';
+  title.dataset.paneId = paneId;
+  header.appendChild(title);
+
+  if (isDevServer) {
+    const editBtn = document.createElement('button');
+    editBtn.className = 'action-btn';
+    editBtn.dataset.paneId = paneId;
+    editBtn.title = 'Edit';
+    editBtn.innerHTML = EDIT_SVG;
+    editBtn.addEventListener('click', () => enterEdit(paneId));
+    header.appendChild(editBtn);
+  }
+
+  const dlBtn = document.createElement('button');
+  dlBtn.className = 'action-btn';
+  dlBtn.title = 'Download MD';
+  dlBtn.innerHTML = DOWNLOAD_SVG;
+  dlBtn.addEventListener('click', () => downloadMD(paneId));
+  header.appendChild(dlBtn);
+
+  // Pane 1 (organism) gets a close button
+  if (paneId === 1) {
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'action-btn pane-close-btn';
+    closeBtn.title = 'Close';
+    closeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/></svg>';
+    closeBtn.addEventListener('click', () => closeSplit());
+    header.appendChild(closeBtn);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'right-body';
+  body.dataset.paneId = paneId;
+
+  el.appendChild(header);
+  el.appendChild(body);
+  return el;
+}
+
+function renderSplitContainer() {
+  const container = document.getElementById('split-container');
+  container.innerHTML = '';
+  panes.forEach((pane, i) => {
+    if (i > 0) {
+      const divider = document.createElement('div');
+      divider.className = 'split-divider';
+      divider.addEventListener('mousedown', (e) => startSplitResize(e, container));
+      container.appendChild(divider);
+    }
+    container.appendChild(buildPaneDOM(pane.id));
+  });
+}
+
+function startSplitResize(e, container) {
+  e.preventDefault();
+  const paneEls = container.querySelectorAll('.split-pane');
+  if (paneEls.length < 2) return;
+  const left = paneEls[0];
+  const right = paneEls[1];
+  const rect = container.getBoundingClientRect();
+
+  document.body.classList.add('resizing');
+
+  function onMove(ev) {
+    const ratio = (ev.clientX - rect.left) / rect.width;
+    const clamped = Math.max(0.2, Math.min(0.8, ratio));
+    left.style.flex = '0 0 ' + (clamped * 100) + '%';
+    right.style.flex = '0 0 ' + ((1 - clamped) * 100) + '%';
+  }
+  function onUp() {
+    document.body.classList.remove('resizing');
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onUp);
+  }
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp);
+}
+
+
+function getPaneEl(paneId) {
+  return document.querySelector('.split-pane[data-pane-id="' + paneId + '"]');
+}
+
 // ── Right Panel Render ──
 function renderRight(mod, type, item) {
+  const targetPaneId = (type === 'organism') ? 1 : 0;
+  renderRightForPane(mod, type, item, targetPaneId);
+}
+
+function renderRightForPane(mod, type, item, paneId) {
   const panel = document.getElementById('right-panel');
   panel.classList.add('open');
 
-  const name = type === 'screen'
-    ? (item.meta['\ud654\uba74\uba85'] || item.meta['\ud654\uba74 ID'] || item.filename)
-    : (item.meta['\ucef4\ud3ec\ub10c\ud2b8 \uba85'] || item.meta['\ucef4\ud3ec\ub10c\ud2b8 ID'] || item.filename);
-  document.getElementById('right-title').textContent = name;
+  const paneEl = getPaneEl(paneId);
+  if (!paneEl) return;
 
-  renderRightBody(item);
+  const name = type === 'screen'
+    ? (item.meta['화면명'] || item.meta['화면 ID'] || item.filename)
+    : (item.meta['컴포넌트 명'] || item.meta['컴포넌트 ID'] || item.filename);
+  paneEl.querySelector('.right-title').textContent = name;
+
+  renderRightBody(item, paneId);
 }
 
-function renderRightBody(item) {
-  const body = document.getElementById('right-body');
+function renderRightBody(item, paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const pane = panes.find(p => p.id === pid);
+  const paneEl = getPaneEl(pid);
+  if (!paneEl) return;
+  const body = paneEl.querySelector('.right-body');
   body.innerHTML = '';
 
   if (Object.keys(item.meta).length > 0) {
@@ -532,7 +876,7 @@ function renderRightBody(item) {
     body.appendChild(mc);
   }
 
-  if (showRaw) {
+  if (pane && pane.showRaw) {
     const raw = document.createElement('div');
     raw.className = 'md-raw';
     raw.textContent = item.raw;
@@ -546,15 +890,18 @@ function renderRightBody(item) {
   }
 }
 
-function toggleRaw() {
-  const currentItem = getCurrentItem();
-  if (!currentItem || editing) return;
-  showRaw = !showRaw;
-  renderRightBody(currentItem.item);
+function toggleRaw(paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const pane = panes.find(p => p.id === pid);
+  const currentItem = getCurrentItem(pid);
+  if (!currentItem || !pane || pane.editing) return;
+  pane.showRaw = !pane.showRaw;
+  renderRightBody(currentItem.item, pid);
 }
 
-function downloadMD() {
-  const currentItem = getCurrentItem();
+function downloadMD(paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const currentItem = getCurrentItem(pid);
   if (!currentItem) return;
   const item = currentItem.item;
   const blob = new Blob([item.raw], { type: 'text/markdown' });
@@ -567,17 +914,22 @@ function downloadMD() {
 }
 
 // ── Edit Mode ──
-function enterEdit() {
-  const currentItem = getCurrentItem();
-  if (!currentItem || editing) return;
-  editing = true;
-  const body = document.getElementById('right-body');
+function enterEdit(paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const pane = panes.find(p => p.id === pid);
+  const currentItem = getCurrentItem(pid);
+  if (!currentItem || !pane || pane.editing) return;
+  pane.editing = true;
+
+  const paneEl = getPaneEl(pid);
+  if (!paneEl) return;
+  const body = paneEl.querySelector('.right-body');
   body.innerHTML = '';
 
   const ta = document.createElement('textarea');
   ta.className = 'edit-textarea';
   ta.value = currentItem.item.raw || '';
-  ta.id = 'edit-ta';
+  ta.dataset.paneId = pid;
   body.appendChild(ta);
 
   const actions = document.createElement('div');
@@ -585,23 +937,29 @@ function enterEdit() {
   const saveBtn = document.createElement('button');
   saveBtn.className = 'btn-save';
   saveBtn.textContent = '저장';
-  saveBtn.addEventListener('click', openSaveModal);
+  saveBtn.addEventListener('click', () => openSaveModal(pid));
   const cancelBtn = document.createElement('button');
   cancelBtn.className = 'btn-cancel';
   cancelBtn.textContent = '취소';
-  cancelBtn.addEventListener('click', cancelEdit);
+  cancelBtn.addEventListener('click', () => cancelEdit(pid));
   actions.appendChild(saveBtn);
   actions.appendChild(cancelBtn);
   body.appendChild(actions);
 
-  // Hide other header buttons while editing
-  document.getElementById('edit-btn').style.display = 'none';
+  // Hide edit button in this pane's header while editing
+  const editBtn = paneEl.querySelector('.action-btn[title="Edit"]');
+  if (editBtn) editBtn.style.display = 'none';
 }
 
-function openSaveModal() {
-  const currentItem = getCurrentItem();
+function openSaveModal(paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const currentItem = getCurrentItem(pid);
   if (!currentItem) return;
-  const { meta } = parseFrontmatter(document.getElementById('edit-ta').value);
+  const paneEl = getPaneEl(pid);
+  if (!paneEl) return;
+  const ta = paneEl.querySelector('.edit-textarea');
+  if (!ta) return;
+  const { meta } = parseFrontmatter(ta.value);
 
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
@@ -613,6 +971,18 @@ function openSaveModal() {
       '</label>' +
       '<label class="modal-label">작성자' +
         '<input class="modal-input" id="modal-author" value="' + escHtml(meta['작성자'] || '') + '">' +
+      '</label>' +
+      '<label class="modal-label">수정 카테고리' +
+        '<select class="modal-input" id="modal-category">' +
+          '<option value="신규">신규</option>' +
+          '<option value="수정">수정</option>' +
+          '<option value="삭제">삭제</option>' +
+          '<option value="리팩터링">리팩터링</option>' +
+          '<option value="오류수정">오류수정</option>' +
+        '</select>' +
+      '</label>' +
+      '<label class="modal-label">비고' +
+        '<textarea class="modal-input" id="modal-note" rows="2" placeholder="변경 사항을 간략히 입력하세요"></textarea>' +
       '</label>' +
       '<div class="modal-actions">' +
         '<button class="btn-save" id="modal-confirm">저장</button>' +
@@ -626,8 +996,10 @@ function openSaveModal() {
   document.getElementById('modal-confirm').addEventListener('click', function() {
     const version = document.getElementById('modal-version').value.trim();
     const author = document.getElementById('modal-author').value.trim();
+    const category = document.getElementById('modal-category').value;
+    const note = document.getElementById('modal-note').value.trim();
     overlay.remove();
-    saveEdit(version, author);
+    saveEdit(version, author, category, note, pid);
   });
   document.getElementById('modal-version').focus();
 }
@@ -640,10 +1012,14 @@ function updateFrontmatterField(raw, key, value) {
   return raw.replace(/\n---/, '\n' + key + ': ' + value + '\n---');
 }
 
-async function saveEdit(version, author) {
-  const currentItem = getCurrentItem();
-  if (!currentItem) return;
-  const ta = document.getElementById('edit-ta');
+async function saveEdit(version, author, category, note, paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const pane = panes.find(p => p.id === pid);
+  const currentItem = getCurrentItem(pid);
+  if (!currentItem || !pane) return;
+  const paneEl = getPaneEl(pid);
+  if (!paneEl) return;
+  const ta = paneEl.querySelector('.edit-textarea');
   if (!ta) return;
   let newRaw = ta.value;
 
@@ -658,8 +1034,8 @@ async function saveEdit(version, author) {
     try {
       const res = await fetch('/api/file/' + encodeURIComponent(mod) + '/' + encodeURIComponent(type) + '/' + encodeURIComponent(item.filename), {
         method: 'PUT',
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-        body: newRaw,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({ content: newRaw, category: category || '', note: note || '', author: author || '' }),
       });
       if (!res.ok) throw new Error('Save failed');
     } catch (err) {
@@ -674,20 +1050,27 @@ async function saveEdit(version, author) {
   item.meta = meta;
   item.body = body;
 
-  editing = false;
-  showRaw = false;
-  document.getElementById('edit-btn').style.display = '';
+  pane.editing = false;
+  pane.showRaw = false;
+  const editBtn = paneEl.querySelector('.action-btn[title="Edit"]');
+  if (editBtn) editBtn.style.display = '';
   renderCenter(mod, type, item);
-  renderRight(mod, type, item);
+  renderRightForPane(mod, type, item, pid);
   showToast(isDevServer ? 'Saved' : 'Saved (local only)', 'success');
 }
 
-function cancelEdit() {
-  const currentItem = getCurrentItem();
-  if (!currentItem) return;
-  editing = false;
-  document.getElementById('edit-btn').style.display = '';
-  renderRightBody(currentItem.item);
+function cancelEdit(paneId) {
+  const pid = (paneId !== undefined) ? paneId : activePaneId;
+  const pane = panes.find(p => p.id === pid);
+  const currentItem = getCurrentItem(pid);
+  if (!currentItem || !pane) return;
+  pane.editing = false;
+  const paneEl = getPaneEl(pid);
+  if (paneEl) {
+    const editBtn = paneEl.querySelector('.action-btn[title="Edit"]');
+    if (editBtn) editBtn.style.display = '';
+  }
+  renderRightBody(currentItem.item, pid);
 }
 
 // ── Search ──
@@ -707,3 +1090,55 @@ function escHtml(s) {
   if (!s) return '';
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+
+// ── Drag Resize ──
+(function initResize() {
+  const left = document.getElementById('left-panel');
+  const center = document.getElementById('center-panel');
+  const right = document.getElementById('right-panel');
+  const layout = document.querySelector('.main-layout');
+  let target = null; // 'left' or 'right'
+
+  layout.addEventListener('mousedown', (e) => {
+    // Check if click is on the ::after pseudo-element hit area of left-panel
+    if (!left.classList.contains('collapsed')) {
+      const lr = left.getBoundingClientRect();
+      if (e.clientX >= lr.right - 4 && e.clientX <= lr.right + 4) {
+        target = 'left';
+      }
+    }
+    // Check right-panel border area
+    if (!target && right.classList.contains('open')) {
+      const rr = right.getBoundingClientRect();
+      if (e.clientX >= rr.left - 4 && e.clientX <= rr.left + 4) {
+        target = 'right';
+      }
+    }
+    if (target) {
+      e.preventDefault();
+      document.body.classList.add('resizing');
+    }
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!target) return;
+    const lr = layout.getBoundingClientRect();
+
+    if (target === 'left') {
+      const w = Math.max(120, Math.min(e.clientX - lr.left, 480));
+      left.style.width = w + 'px';
+    } else {
+      const leftW = left.getBoundingClientRect().width;
+      const available = lr.width - leftW;
+      const centerW = Math.max(200, Math.min(e.clientX - lr.left - leftW, available - 300));
+      center.style.flex = '0 0 ' + centerW + 'px';
+      right.style.flex = '0 0 ' + (available - centerW) + 'px';
+    }
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!target) return;
+    target = null;
+    document.body.classList.remove('resizing');
+  });
+})();

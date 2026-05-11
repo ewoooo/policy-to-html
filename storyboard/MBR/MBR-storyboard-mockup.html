@@ -2173,6 +2173,89 @@ const ORGANISMS = {
   }
 };
 
+/* ── POLICY GROUP LABELS ── */
+const POLICY_GROUPS = {
+  'PG-MBR-TERM':  '약관 동의',
+  'PG-MBR-INFO':  '개인정보 입력',
+  'PG-MBR-AUTH':  '본인인증',
+  'PG-MBR-SESS':  '세션 관리',
+  'PG-MBR-PROF':  '프로필',
+  'PG-MBR-LOGIN': '로그인',
+  'PG-MBR-DORM':  '휴면 처리',
+  'PG-MBR-ROUTE': '화면 분기',
+};
+
+/* ── FN EXCEPTION DESCRIPTIONS ── */
+const FN_DESC = {
+  'FN-MBR-COM-001': '식별정보 조회 오류',
+  'FN-MBR-COM-002': '인증번호 발급·검증 오류',
+  'FN-MBR-COM-003': '약관 동의 오류',
+  'FN-MBR-COM-006': '세션 오류',
+  'FN-MBR-JOIN-001': '가입 분기 (이미 가입 / 휴면 / 재가입 제한)',
+  'FN-MBR-JOIN-002': '중복 정보 처리',
+  'FN-MBR-JOIN-005': '가입 알림 실패',
+};
+
+function getPolicyGroups(policyStr) {
+  if (!policyStr || policyStr === '-') return [];
+  const ids = policyStr.split(',').map(s => s.trim()).filter(Boolean);
+  const groups = {};
+  ids.forEach(id => {
+    const prefix = id.replace(/-\d+$/, '');
+    if (!groups[prefix]) {
+      groups[prefix] = { prefix, label: POLICY_GROUPS[prefix] || prefix, ids: [] };
+    }
+    groups[prefix].ids.push(id);
+  });
+  return Object.values(groups);
+}
+
+function getScreenPolicies(sc) {
+  const seen = new Set();
+  const result = [];
+  sc.sections.forEach(sec => {
+    const ogn = ORGANISMS[sec.id];
+    if (!ogn || !ogn.policy || ogn.policy === '-') return;
+    ogn.policy.split(',').forEach(p => {
+      const id = p.trim();
+      if (!seen.has(id)) { seen.add(id); result.push(id); }
+    });
+  });
+  return result;
+}
+
+function getScreensUsingOgn(ognId) {
+  return Object.entries(SCREENS)
+    .filter(([, sc]) => sc.sections.some(s => s.id === ognId))
+    .map(([key, sc]) => ({ key, id: sc.id, name: sc.name }));
+}
+
+function getFnsForScreen(sc) {
+  if (!sc.states) return [];
+  const seen = new Set();
+  return sc.states
+    .filter(st => st.fnRef)
+    .filter(st => { const ok = !seen.has(st.fnRef); seen.add(st.fnRef); return ok; })
+    .map(st => ({ ref: st.fnRef, desc: FN_DESC[st.fnRef] || st.fnRef }));
+}
+
+function getFnsForOgn(ognId) {
+  const screens = getScreensUsingOgn(ognId);
+  const seen = new Set();
+  const result = [];
+  screens.forEach(({ key }) => {
+    const sc = SCREENS[key];
+    if (!sc || !sc.states) return;
+    sc.states.filter(st => st.fnRef).forEach(st => {
+      if (!seen.has(st.fnRef)) {
+        seen.add(st.fnRef);
+        result.push({ ref: st.fnRef, desc: FN_DESC[st.fnRef] || st.fnRef });
+      }
+    });
+  });
+  return result;
+}
+
 /* ── SCREEN STATE SELECTOR ── */
 const HIDDEN = '__hidden__';
 const STATE_COLORS = { default:'#475569', loading:'#38bdf8', error:'#ef4444', blocked:'#f59e0b', warning:'#f97316' };
@@ -2611,6 +2694,38 @@ function renderScreenSpec(sc) {
       </div>
     </div>` : '';
 
+  // 관련 정책 그룹
+  const scPolicyIds = getScreenPolicies(sc);
+  const scPolicyGroups = getPolicyGroups(scPolicyIds.join(', '));
+  const scPolicyBar = scPolicyIds.length > 0 ? `
+    <div class="spec-section">
+      <div class="spec-section-title">관련 정책서 — 정책 그룹</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        ${scPolicyGroups.map(g => `
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;min-width:140px;">
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;margin-bottom:4px;">${g.prefix}</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px;">${g.label}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:3px;">
+              ${g.ids.map(id => `<span class="policy-chip" style="cursor:pointer;font-size:10px;" onclick="openPolicyPanel('${id}')" title="정책 상세">${id} ›</span>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  // 관련 기능 (FN 예외)
+  const scFns = getFnsForScreen(sc);
+  const scFnBar = scFns.length > 0 ? `
+    <div class="spec-section">
+      <div class="spec-section-title">관련 기능 (FN 예외 케이스)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        ${scFns.map(fn => `
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:3px;">
+            <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--accent);">${fn.ref}</span>
+            <span style="font-size:11px;color:var(--text-muted);">${fn.desc}</span>
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
   document.getElementById('screen-spec-content').innerHTML = `
     <div class="spec-section">
       <div class="meta-row">
@@ -2622,6 +2737,8 @@ function renderScreenSpec(sc) {
       </div>
     </div>
 
+    ${scPolicyBar}
+    ${scFnBar}
     ${statesBar}
 
     <div class="spec-section">
@@ -2963,6 +3080,37 @@ function renderOrganism(ogn, ognId) {
   const hasMockup = !!OGN_MOCKUPS[ognId];
   const mockupHtml = hasMockup ? OGN_MOCKUPS[ognId]('default') : `<div style="color:var(--text-muted);font-size:12px;padding:16px;text-align:center;">목업 없음</div>`;
 
+  // 사용된 화면 (동적 역추적)
+  const usedScreens = getScreensUsingOgn(ognId);
+  const usedScreensHtml = usedScreens.length > 0
+    ? usedScreens.map(sc => `<span onclick="goScreen('${sc.key}')" style="font-family:monospace;font-size:11px;color:var(--accent);background:rgba(91,124,246,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(91,124,246,0.2);cursor:pointer;font-weight:600;transition:all 0.15s;" onmouseover="this.style.background='rgba(91,124,246,0.2)'" onmouseout="this.style.background='rgba(91,124,246,0.1)'">${sc.id} <span style="font-weight:400;font-size:10px;font-family:inherit;">${sc.name}</span> ›</span>`).join('')
+    : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+
+  // 관련 정책 그룹
+  const ognPolicyGroups = getPolicyGroups(ogn.policy);
+  const ognPolicyHtml = ognPolicyGroups.length > 0
+    ? ognPolicyGroups.map(g => `
+        <div style="background:var(--surface3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;">
+          <div style="font-size:9px;font-weight:700;color:var(--text-muted);letter-spacing:0.5px;">${g.prefix}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin:3px 0;">
+            ${g.label !== g.prefix ? g.label : (POLICY_GROUPS[g.prefix] || g.prefix)}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:3px;">
+            ${g.ids.map(id => `<span class="policy-chip" style="cursor:pointer;font-size:10px;" onclick="openPolicyPanel('${id}')">${id} ›</span>`).join('')}
+          </div>
+        </div>`).join('')
+    : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+
+  // 관련 기능 (FN 예외 - 이 오가니즘을 포함하는 스크린의 exception cases)
+  const ognFns = getFnsForOgn(ognId);
+  const ognFnHtml = ognFns.length > 0
+    ? ognFns.map(fn => `
+        <div style="background:var(--surface3);border:1px solid var(--border);border-radius:7px;padding:7px 10px;">
+          <span style="font-family:monospace;font-size:11px;font-weight:700;color:var(--accent);display:block;">${fn.ref}</span>
+          <span style="font-size:11px;color:var(--text-muted);">${fn.desc}</span>
+        </div>`).join('')
+    : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+
   document.getElementById('organism-content').innerHTML = `
     <div class="ogn-header-card">
       <div>
@@ -2970,18 +3118,27 @@ function renderOrganism(ogn, ognId) {
         <div class="ogn-header-name">${ogn.name}</div>
         <div class="ogn-header-desc">${ogn.desc}</div>
         <div class="ogn-header-meta">
-          <div class="meta-pill">정책서 <strong>${ogn.policy}</strong></div>
-          <div class="meta-pill" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">연관 설계서
-          ${ogn.related.split(',').map(r => {
-            const raw = r.trim();
-            const key = Object.keys(SCREENS).find(k => SCREENS[k].id === raw);
-            return key
-              ? `<span onclick="goScreen('${key}')" style="font-family:monospace;font-size:11px;color:var(--accent);background:rgba(91,124,246,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(91,124,246,0.2);cursor:pointer;font-weight:600;transition:all 0.15s;" onmouseover="this.style.background='rgba(91,124,246,0.2)'" onmouseout="this.style.background='rgba(91,124,246,0.1)'">${raw} ›</span>`
-              : `<strong>${raw}</strong>`;
-          }).join('')}
-        </div>
           <div class="meta-pill">버전 <strong>${ogn.version}</strong></div>
           <div class="meta-pill">노출 조건 <strong>${ogn.condition}</strong></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px;">
+
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">연관 설계서 — 사용된 화면</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">${usedScreensHtml}</div>
+          </div>
+
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">관련 정책서 — 정책 그룹</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${ognPolicyHtml}</div>
+          </div>
+
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:8px;">관련 기능 (FN 예외)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${ognFnHtml}</div>
+          </div>
+
         </div>
       </div>
     </div>

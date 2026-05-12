@@ -37,6 +37,7 @@
 |------|---|-----|---------|-----------|
 | NOVA-DORM-PG-003-0 | → | NOVA-DORM-PG-002-0 | 휴면 해제 시작 버튼 탭 | memberId, dormStatus |
 | NOVA-DORM-PG-001-0 | → | 로그인 결과 반환 | 휴면 미해당 (일반 회원) | sessionToken |
+| NOVA-DORM-PG-001-0 | → | 로그인 반환 | 휴면 미해당 (일반 회원) | sessionToken |
 
 ## 화면 구성
 

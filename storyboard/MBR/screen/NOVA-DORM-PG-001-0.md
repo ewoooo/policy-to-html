@@ -5,7 +5,7 @@
 구현유형: PG
 버전: 1.3
 작성일: 2026-05-12
-작성자: 김겸ㅁ
+작성자: 김겸
 관련_정책_그룹: PG-MBR-LOGIN (로그인), PG-MBR-DORM (휴면 처리)
 관련_기능: FN-MBR-COM-001
 ---
@@ -35,7 +35,7 @@
 
 | From | → | To | 전환 조건 | 전달 데이터 |
 |------|---|-----|---------|-----------|
-| NOVA-DORM-PG-001-0 | → | NOVA-DORM-PG-002-0 | 휴면 해제 시작 버튼 탭 | memberId, dormStatus |
+| NOVA-DORM-PG-003-0 | → | NOVA-DORM-PG-002-0 | 휴면 해제 시작 버튼 탭 | memberId, dormStatus |
 | NOVA-DORM-PG-001-0 | → | 로그인 결과 반환 | 휴면 미해당 (일반 회원) | sessionToken |
 
 ## 화면 구성

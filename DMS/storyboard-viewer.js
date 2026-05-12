@@ -1210,6 +1210,14 @@ function escHtml(s) {
     return parts.join('\n\n---\n\n');
   }
 
+  // Throttle re-render to one per animation frame to avoid token-stream flicker.
+  let renderScheduled = false;
+  function scheduleRender() {
+    if (renderScheduled) return;
+    renderScheduled = true;
+    requestAnimationFrame(() => { renderScheduled = false; renderMessages(); });
+  }
+
   function renderMessages() {
     messagesEl.innerHTML = '';
     if (aiChatHistory.length === 0) {
@@ -1312,7 +1320,7 @@ function escHtml(s) {
             assistantMsg.content += `\n\n_오류: ${data.error}_`;
           }
           hideTyping();
-          renderMessages();
+          scheduleRender();
         });
       }
     } catch (err) {

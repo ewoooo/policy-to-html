@@ -1005,6 +1005,17 @@ textarea.modal-input { resize: none; line-height: 1.5; height: calc(var(--fs-bod
 .ai-msg.assistant .md-rendered h2 { font-size: var(--fs-h3); margin: 10px 0 4px; }
 .ai-msg.assistant .md-rendered h3 { font-size: var(--fs-body); margin: 8px 0 4px; }
 .ai-msg.assistant .md-rendered pre { font-size: 12px; }
+.ai-tool-call {
+  font-size: var(--fs-caption);
+  color: var(--text-sub);
+  background: rgba(0,0,0,0.04);
+  padding: 4px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  word-break: break-all;
+}
+.ai-tool-call code { background: transparent; padding: 0; font-size: inherit; }
 .ai-msg.error {
   align-self: center;
   background: rgba(220,38,38,0.08);

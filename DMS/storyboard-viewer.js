@@ -1226,10 +1226,22 @@ function escHtml(s) {
       const el = document.createElement('div');
       el.className = 'ai-msg ' + msg.role;
       if (msg.role === 'assistant') {
-        const rendered = document.createElement('div');
-        rendered.className = 'md-rendered';
-        rendered.innerHTML = marked.parse(msg.content);
-        el.appendChild(rendered);
+        if (Array.isArray(msg.tools) && msg.tools.length) {
+          for (const t of msg.tools) {
+            const toolEl = document.createElement('div');
+            toolEl.className = 'ai-tool-call';
+            const argStr = Object.entries(t.input || {})
+              .map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(', ');
+            toolEl.innerHTML = `🔧 <code>${t.name.replace(/^mcp__storyboard-tools__/, '')}(${argStr})</code>`;
+            el.appendChild(toolEl);
+          }
+        }
+        if (msg.content) {
+          const rendered = document.createElement('div');
+          rendered.className = 'md-rendered';
+          rendered.innerHTML = marked.parse(msg.content);
+          el.appendChild(rendered);
+        }
       } else if (msg.role === 'error') {
         el.className = 'ai-msg error';
         el.textContent = msg.content;
@@ -1265,6 +1277,9 @@ function escHtml(s) {
     inputEl.style.height = 'auto';
 
     aiChatHistory.push({ role: 'user', content: text });
+    // Assistant placeholder accumulates text + tool events as they stream in.
+    const assistantMsg = { role: 'assistant', content: '', tools: [] };
+    aiChatHistory.push(assistantMsg);
     renderMessages();
     showTyping();
 
@@ -1279,16 +1294,30 @@ function escHtml(s) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: apiMessages, context }),
       });
-      hideTyping();
-      if (res.ok) {
-        const data = await res.json();
-        aiChatHistory.push({ role: 'assistant', content: data.content });
-      } else {
+      if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({ error: 'Unknown error' }));
-        aiChatHistory.push({ role: 'error', content: err.error || 'API 오류가 발생했습니다.' });
+        hideTyping();
+        aiChatHistory.pop(); // drop placeholder
+        aiChatHistory.push({ role: 'error', content: err.error || 'API 오류' });
+      } else {
+        await consumeSSE(res.body, (event, data) => {
+          if (event === 'text') {
+            assistantMsg.content += data.text;
+          } else if (event === 'tool_use') {
+            assistantMsg.tools.push({ name: data.name, input: data.input });
+          } else if (event === 'tool_result') {
+            const last = assistantMsg.tools[assistantMsg.tools.length - 1];
+            if (last) last.result = data.text;
+          } else if (event === 'error') {
+            assistantMsg.content += `\n\n_오류: ${data.error}_`;
+          }
+          hideTyping();
+          renderMessages();
+        });
       }
     } catch (err) {
       hideTyping();
+      aiChatHistory.pop();
       aiChatHistory.push({ role: 'error', content: '네트워크 오류: ' + err.message });
     }
 
@@ -1296,6 +1325,31 @@ function escHtml(s) {
     sendBtn.disabled = false;
     renderMessages();
     inputEl.focus();
+  }
+
+  // Parse SSE stream: dispatches `event: <name>\ndata: <json>\n\n` chunks.
+  async function consumeSSE(stream, onEvent) {
+    const reader = stream.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf('\n\n')) !== -1) {
+        const chunk = buffer.slice(0, idx);
+        buffer = buffer.slice(idx + 2);
+        let event = 'message', data = '';
+        for (const line of chunk.split('\n')) {
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          else if (line.startsWith('data:')) data += line.slice(5).trim();
+        }
+        if (data) {
+          try { onEvent(event, JSON.parse(data)); } catch {}
+        }
+      }
+    }
   }
 
   // Auto-resize textarea

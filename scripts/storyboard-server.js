@@ -16,16 +16,33 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execSync } from 'child_process';
+import { query } from '@anthropic-ai/claude-agent-sdk';
+import { storyboardMcpServer, STORYBOARD_TOOL_NAMES } from './storyboard-tools.js';
+
+// AI 패널 사용 가능 여부: API 키가 있거나, claude CLI가 설치(=Claude Code 로그인 가능)되어 있으면 OK.
+function checkAIAuth() {
+  if (ANTHROPIC_API_KEY) return 'API key';
+  try { execSync('command -v claude', { stdio: 'ignore' }); return 'Claude Code login'; }
+  catch { return null; }
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SB_DIR = path.join(ROOT, 'storyboard');
 const HTML_FILE = path.join(ROOT, 'DMS', 'storyboard-viewer.html');
+const SYSTEM_PROMPT_FILE = path.join(ROOT, 'prompts', 'storyboard-analyst.md');
 const PORT = process.env.PORT || 3002;
 const EDIT_BRANCH = process.env.EDIT_BRANCH || 'storyboard-edits';
 const GH_TOKEN = process.env.GH_TOKEN || '';
 const GH_REPO = process.env.GH_REPO || 'kyeom-wade/policy-to-html';
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY || '';
+const AGENT_MODEL = process.env.AGENT_MODEL || 'claude-sonnet-4-5';
+
+function loadSystemPrompt() {
+  try { return fs.readFileSync(SYSTEM_PROMPT_FILE, 'utf-8'); }
+  catch { return '당신은 SDUI 화면설계서 분석 전문가입니다.'; }
+}
 
 // ── GitHub API helpers ──────────────────────────────────────────────────────
 function ghApi(method, apiPath, body) {
@@ -355,85 +372,83 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // GET /api/claude/status → check if Claude API is available
+  // GET /api/claude/status → AI 패널 사용 가능 여부
   if (req.method === 'GET' && url.pathname === '/api/claude/status') {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.writeHead(200);
-    res.end(JSON.stringify({ available: !!ANTHROPIC_API_KEY }));
+    res.end(JSON.stringify({ available: !!checkAIAuth() }));
     return;
   }
 
-  // POST /api/claude → proxy to Anthropic Messages API
+  // POST /api/claude → Claude Agent SDK + SSE streaming
+  // 인증: ANTHROPIC_API_KEY 환경변수, 또는 Claude Code 로그인 토큰 자동 사용
   if (req.method === 'POST' && url.pathname === '/api/claude') {
-    if (!ANTHROPIC_API_KEY) {
-      res.writeHead(503);
-      res.end(JSON.stringify({ error: 'ANTHROPIC_API_KEY not configured' }));
-      return;
-    }
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.writeHead(200);
+    const send = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+
     try {
       const rawBody = await readBody(req);
-      const { messages, context } = JSON.parse(rawBody);
+      const { messages = [], context = '' } = JSON.parse(rawBody);
 
-      const systemPrompt = `당신은 SDUI(Server-Driven UI) 화면설계서 분석 전문가입니다.
-사용자가 제공하는 마크다운 문서는 모바일 앱의 화면설계서이며, 화면 스케치, 화면 구성(오가니즘 테이블), 인터랙션 정의 등을 포함합니다.
-다음 역할을 수행하세요:
-- 화면설계서의 구조와 내용을 분석하고 피드백 제공
-- 누락된 항목이나 개선점 제안
-- 인터랙션 흐름의 논리적 일관성 검토
-- 오가니즘 간 의존성이나 데이터 흐름 분석
-- 사용자의 질문에 대해 설계서 맥락에 기반한 답변 제공
+      // Build prompt: prior turns flattened + current user turn.
+      // Agent SDK single-shot query takes one prompt string; we serialize history.
+      const history = messages.slice(0, -1).map(m => `[${m.role}]\n${m.content}`).join('\n\n');
+      const currentUser = messages[messages.length - 1]?.content || '';
+      const prompt = [
+        history && `# 이전 대화\n${history}`,
+        context && `# 현재 열람 중인 문서\n${context}`,
+        `# 사용자 질문\n${currentUser}`,
+      ].filter(Boolean).join('\n\n');
 
-현재 열람 중인 문서 내용:
-${context || '(선택된 문서 없음)'}`;
+      const systemPrompt = loadSystemPrompt();
 
-      const apiBody = JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 4096,
-        system: systemPrompt,
-        messages: messages || [],
-      });
-
-      const apiRes = await new Promise((resolve, reject) => {
-        const apiReq = https.request({
-          hostname: 'api.anthropic.com',
-          path: '/v1/messages',
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': ANTHROPIC_API_KEY,
-            'anthropic-version': '2023-06-01',
-            'Content-Length': Buffer.byteLength(apiBody),
+      const q = query({
+        prompt,
+        options: {
+          model: AGENT_MODEL,
+          systemPrompt,
+          mcpServers: {
+            'storyboard-tools': {
+              type: 'sdk',
+              name: 'storyboard-tools',
+              instance: storyboardMcpServer.instance,
+            },
           },
-        }, (apiResponse) => {
-          let chunks = '';
-          apiResponse.on('data', c => chunks += c);
-          apiResponse.on('end', () => {
-            try { resolve({ status: apiResponse.statusCode, data: JSON.parse(chunks) }); }
-            catch { resolve({ status: apiResponse.statusCode, data: chunks }); }
-          });
-        });
-        apiReq.on('error', reject);
-        apiReq.write(apiBody);
-        apiReq.end();
+          allowedTools: STORYBOARD_TOOL_NAMES,
+          maxTurns: 10,
+          cwd: ROOT,
+          // env 미지정 → SDK가 process.env 그대로 상속.
+          // ANTHROPIC_API_KEY가 비어있으면 Claude Code OAuth 로그인 토큰으로 폴백.
+        },
       });
 
-      if (apiRes.status === 200 && apiRes.data.content) {
-        const text = apiRes.data.content
-          .filter(b => b.type === 'text')
-          .map(b => b.text)
-          .join('\n');
-        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-        res.writeHead(200);
-        res.end(JSON.stringify({ content: text }));
-      } else {
-        console.error('[api/claude] Anthropic error:', apiRes.status, apiRes.data);
-        res.writeHead(apiRes.status || 500);
-        res.end(JSON.stringify({ error: apiRes.data?.error?.message || 'Anthropic API error' }));
+      for await (const msg of q) {
+        if (msg.type === 'assistant') {
+          for (const block of msg.message?.content || []) {
+            if (block.type === 'text') send('text', { text: block.text });
+            else if (block.type === 'tool_use') send('tool_use', { name: block.name, input: block.input });
+          }
+        } else if (msg.type === 'user') {
+          for (const block of msg.message?.content || []) {
+            if (block.type === 'tool_result') {
+              const text = Array.isArray(block.content)
+                ? block.content.filter(c => c.type === 'text').map(c => c.text).join('\n')
+                : (block.content || '');
+              send('tool_result', { is_error: !!block.is_error, text: text.slice(0, 500) });
+            }
+          }
+        } else if (msg.type === 'result') {
+          send('done', { subtype: msg.subtype, num_turns: msg.num_turns, cost: msg.total_cost_usd });
+        }
       }
     } catch (err) {
       console.error('[api/claude]', err);
-      res.writeHead(500);
-      res.end(JSON.stringify({ error: err.message }));
+      send('error', { error: err.message });
+    } finally {
+      res.end();
     }
     return;
   }
@@ -459,6 +474,7 @@ server.listen(PORT, () => {
   console.log(`   Edit branch: ${EDIT_BRANCH}`);
   console.log(`   GitHub repo: ${GH_REPO}`);
   console.log(`   GH_TOKEN: ${GH_TOKEN ? 'set' : 'NOT SET'}`);
-  console.log(`   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY ? 'set' : 'NOT SET'}\n`);
+  console.log(`   AI auth: ${checkAIAuth() || 'NOT AUTHENTICATED'}`);
+  console.log(`   AI model: ${AGENT_MODEL}\n`);
   watchFiles();
 });

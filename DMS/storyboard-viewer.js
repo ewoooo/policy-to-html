@@ -702,8 +702,8 @@ function getStateClass(state) {
 
 
 // ── Split View ──
-const EDIT_SVG = '<svg width="18" height="18" viewBox="22 22 20 20" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M41.3864 22.614C40.3446 21.5721 38.6555 21.572 37.6136 22.6139L28.3637 31.8639C28.1949 32.0326 28.1001 32.2616 28.1001 32.5003V35.0003C28.1001 35.4973 28.503 35.9003 29.0001 35.9003H31.5001C31.7388 35.9003 31.9677 35.8054 32.1365 35.6366L41.3863 26.3865C42.4281 25.3448 42.4281 23.6558 41.3864 22.614ZM38.8864 23.8867C39.2253 23.5478 39.7747 23.5478 40.1135 23.8867C40.4524 24.2255 40.4524 24.7749 40.1135 25.1138L31.1273 34.1003H29.9001V32.873L38.8864 23.8867Z" fill="currentColor"/><path d="M32.1027 23.1032C32.5982 23.1032 33 23.5049 33 24.0005C33 24.496 32.5982 24.8977 32.1027 24.8977H26.8001C25.9855 24.8977 25.7917 24.9088 25.6601 24.9516C25.3253 25.0604 25.0627 25.3229 24.9539 25.6578C24.9112 25.7893 24.9001 25.9832 24.9001 26.7977V37.1977C24.9001 38.0123 24.9112 38.2061 24.9539 38.3377C25.0627 38.6725 25.3253 38.9351 25.6601 39.0439C25.7917 39.0866 25.9855 39.0977 26.8001 39.0977H37.2C38.0146 39.0977 38.2084 39.0866 38.3399 39.0439C38.6748 38.9351 38.9374 38.6725 39.0462 38.3377C39.0889 38.2061 39.1 38.0123 39.1 37.1977V31.9008C39.1 31.4038 39.5029 31.0008 39.9999 31.0008C40.497 31.0008 40.8999 31.4038 40.8999 31.9008V36.8386C40.8999 37.3684 40.8999 37.8197 40.8696 38.1901C40.8378 38.5792 40.7682 38.9578 40.5838 39.3197C40.3058 39.8654 39.8621 40.3091 39.3165 40.5871C38.9545 40.7715 38.5759 40.8411 38.1868 40.8729C37.8164 40.9032 37.3652 40.9032 36.8354 40.9032H27.1645C26.6347 40.9032 26.1835 40.9032 25.8131 40.8729C25.4239 40.8411 25.0453 40.7715 24.6834 40.5871C24.1377 40.3091 23.6941 39.8654 23.416 39.3197C23.2316 38.9578 23.162 38.5792 23.1302 38.1901C23.0999 37.8197 23.0999 37.3685 23.0999 36.8387V27.1678C23.0999 26.638 23.0999 26.1867 23.1302 25.8163C23.162 25.4271 23.2316 25.0485 23.416 24.6866C23.6941 24.1409 24.1377 23.6973 24.6834 23.4193C25.0453 23.2348 25.4239 23.1652 25.8131 23.1334C26.1835 23.1032 26.6346 23.1032 27.1644 23.1032H32.1027Z" fill="currentColor"/></svg>';
-const DOWNLOAD_SVG = '<svg width="18" height="18" viewBox="22 22 20 20" fill="none"><path d="M32 22.5996C32.497 22.5996 32.9 23.0026 32.9 23.4996V32.8273L35.8636 29.8637C36.215 29.5122 36.7849 29.5122 37.1364 29.8637C37.4878 30.2152 37.4878 30.785 37.1364 31.1365L32.6364 35.6365C32.2849 35.988 31.715 35.988 31.3636 35.6365L26.8636 31.1365C26.5121 30.785 26.5121 30.2152 26.8636 29.8637C27.2151 29.5122 27.7849 29.5122 28.1364 29.8637L31.1 32.8273V23.4996C31.1 23.0026 31.5029 22.5996 32 22.5996Z" fill="currentColor"/><path d="M41.1502 34.8997C41.1502 34.4026 40.7472 33.9997 40.2502 33.9997C39.7531 33.9997 39.3502 34.4026 39.3502 34.8997V37.4498C39.3502 38.2644 39.3391 38.4582 39.2964 38.5897C39.1875 38.9246 38.925 39.1872 38.5901 39.296C38.4586 39.3387 38.2648 39.3498 37.4502 39.3498H26.5502C25.7357 39.3498 25.5418 39.3387 25.4103 39.296C25.0754 39.1872 24.8129 38.9246 24.7041 38.5897C24.6613 38.4582 24.6502 38.2644 24.6502 37.4498V34.8997C24.6502 34.4027 24.2473 33.9997 23.7502 33.9997C23.2532 33.9997 22.8502 34.4027 22.8502 34.8997V37.0852C22.8502 37.615 22.8502 38.0663 22.8805 38.4367C22.9123 38.8259 22.9819 39.2044 23.1663 39.5664C23.4443 40.112 23.888 40.5557 24.4336 40.8337C24.7956 41.0181 25.1742 41.0878 25.5633 41.1196C25.9337 41.1498 26.3849 41.1498 26.9147 41.1498H37.0856C37.6154 41.1498 38.0667 41.1498 38.4371 41.1196C38.8262 41.0878 39.2048 41.0181 39.5667 40.8337C40.1124 40.5557 40.5561 40.112 40.8341 39.5664C41.0185 39.2044 41.0881 38.8259 41.1199 38.4367C41.1502 38.0663 41.1502 37.6151 41.1502 37.0853V34.8997Z" fill="currentColor"/></svg>';
+const EDIT_SVG = '<svg width="14" height="14" viewBox="22 22 20 20" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M41.3864 22.614C40.3446 21.5721 38.6555 21.572 37.6136 22.6139L28.3637 31.8639C28.1949 32.0326 28.1001 32.2616 28.1001 32.5003V35.0003C28.1001 35.4973 28.503 35.9003 29.0001 35.9003H31.5001C31.7388 35.9003 31.9677 35.8054 32.1365 35.6366L41.3863 26.3865C42.4281 25.3448 42.4281 23.6558 41.3864 22.614ZM38.8864 23.8867C39.2253 23.5478 39.7747 23.5478 40.1135 23.8867C40.4524 24.2255 40.4524 24.7749 40.1135 25.1138L31.1273 34.1003H29.9001V32.873L38.8864 23.8867Z" fill="currentColor"/><path d="M32.1027 23.1032C32.5982 23.1032 33 23.5049 33 24.0005C33 24.496 32.5982 24.8977 32.1027 24.8977H26.8001C25.9855 24.8977 25.7917 24.9088 25.6601 24.9516C25.3253 25.0604 25.0627 25.3229 24.9539 25.6578C24.9112 25.7893 24.9001 25.9832 24.9001 26.7977V37.1977C24.9001 38.0123 24.9112 38.2061 24.9539 38.3377C25.0627 38.6725 25.3253 38.9351 25.6601 39.0439C25.7917 39.0866 25.9855 39.0977 26.8001 39.0977H37.2C38.0146 39.0977 38.2084 39.0866 38.3399 39.0439C38.6748 38.9351 38.9374 38.6725 39.0462 38.3377C39.0889 38.2061 39.1 38.0123 39.1 37.1977V31.9008C39.1 31.4038 39.5029 31.0008 39.9999 31.0008C40.497 31.0008 40.8999 31.4038 40.8999 31.9008V36.8386C40.8999 37.3684 40.8999 37.8197 40.8696 38.1901C40.8378 38.5792 40.7682 38.9578 40.5838 39.3197C40.3058 39.8654 39.8621 40.3091 39.3165 40.5871C38.9545 40.7715 38.5759 40.8411 38.1868 40.8729C37.8164 40.9032 37.3652 40.9032 36.8354 40.9032H27.1645C26.6347 40.9032 26.1835 40.9032 25.8131 40.8729C25.4239 40.8411 25.0453 40.7715 24.6834 40.5871C24.1377 40.3091 23.6941 39.8654 23.416 39.3197C23.2316 38.9578 23.162 38.5792 23.1302 38.1901C23.0999 37.8197 23.0999 37.3685 23.0999 36.8387V27.1678C23.0999 26.638 23.0999 26.1867 23.1302 25.8163C23.162 25.4271 23.2316 25.0485 23.416 24.6866C23.6941 24.1409 24.1377 23.6973 24.6834 23.4193C25.0453 23.2348 25.4239 23.1652 25.8131 23.1334C26.1835 23.1032 26.6346 23.1032 27.1644 23.1032H32.1027Z" fill="currentColor"/></svg>';
+const DOWNLOAD_SVG = '<svg width="14" height="14" viewBox="22 22 20 20" fill="none"><path d="M32 22.5996C32.497 22.5996 32.9 23.0026 32.9 23.4996V32.8273L35.8636 29.8637C36.215 29.5122 36.7849 29.5122 37.1364 29.8637C37.4878 30.2152 37.4878 30.785 37.1364 31.1365L32.6364 35.6365C32.2849 35.988 31.715 35.988 31.3636 35.6365L26.8636 31.1365C26.5121 30.785 26.5121 30.2152 26.8636 29.8637C27.2151 29.5122 27.7849 29.5122 28.1364 29.8637L31.1 32.8273V23.4996C31.1 23.0026 31.5029 22.5996 32 22.5996Z" fill="currentColor"/><path d="M41.1502 34.8997C41.1502 34.4026 40.7472 33.9997 40.2502 33.9997C39.7531 33.9997 39.3502 34.4026 39.3502 34.8997V37.4498C39.3502 38.2644 39.3391 38.4582 39.2964 38.5897C39.1875 38.9246 38.925 39.1872 38.5901 39.296C38.4586 39.3387 38.2648 39.3498 37.4502 39.3498H26.5502C25.7357 39.3498 25.5418 39.3387 25.4103 39.296C25.0754 39.1872 24.8129 38.9246 24.7041 38.5897C24.6613 38.4582 24.6502 38.2644 24.6502 37.4498V34.8997C24.6502 34.4027 24.2473 33.9997 23.7502 33.9997C23.2532 33.9997 22.8502 34.4027 22.8502 34.8997V37.0852C22.8502 37.615 22.8502 38.0663 22.8805 38.4367C22.9123 38.8259 22.9819 39.2044 23.1663 39.5664C23.4443 40.112 23.888 40.5557 24.4336 40.8337C24.7956 41.0181 25.1742 41.0878 25.5633 41.1196C25.9337 41.1498 26.3849 41.1498 26.9147 41.1498H37.0856C37.6154 41.1498 38.0667 41.1498 38.4371 41.1196C38.8262 41.0878 39.2048 41.0181 39.5667 40.8337C40.1124 40.5557 40.5561 40.112 40.8341 39.5664C41.0185 39.2044 41.0881 38.8259 41.1199 38.4367C41.1502 38.0663 41.1502 37.6151 41.1502 37.0853V34.8997Z" fill="currentColor"/></svg>';
 
 function ensureSplitOpen() {
   if (splitMode) return;
@@ -753,15 +753,13 @@ function buildPaneDOM(paneId) {
   title.dataset.paneId = paneId;
   header.appendChild(title);
 
-  if (isDevServer) {
-    const editBtn = document.createElement('button');
-    editBtn.className = 'action-btn';
-    editBtn.dataset.paneId = paneId;
-    editBtn.title = 'Edit';
-    editBtn.innerHTML = EDIT_SVG;
-    editBtn.addEventListener('click', () => enterEdit(paneId));
-    header.appendChild(editBtn);
-  }
+  const editBtn = document.createElement('button');
+  editBtn.className = 'action-btn';
+  editBtn.dataset.paneId = paneId;
+  editBtn.title = 'Edit';
+  editBtn.innerHTML = EDIT_SVG;
+  editBtn.addEventListener('click', () => enterEdit(paneId));
+  header.appendChild(editBtn);
 
   const dlBtn = document.createElement('button');
   dlBtn.className = 'action-btn';
@@ -1096,8 +1094,9 @@ function escHtml(s) {
   const left = document.getElementById('left-panel');
   const center = document.getElementById('center-panel');
   const right = document.getElementById('right-panel');
+  const aiPanel = document.getElementById('ai-panel');
   const layout = document.querySelector('.main-layout');
-  let target = null; // 'left' or 'right'
+  let target = null; // 'left', 'right', or 'ai'
 
   layout.addEventListener('mousedown', (e) => {
     // Check if click is on the ::after pseudo-element hit area of left-panel
@@ -1114,6 +1113,13 @@ function escHtml(s) {
         target = 'right';
       }
     }
+    // Check ai-panel border area
+    if (!target && aiPanel.classList.contains('open')) {
+      const ar = aiPanel.getBoundingClientRect();
+      if (e.clientX >= ar.left - 4 && e.clientX <= ar.left + 4) {
+        target = 'ai';
+      }
+    }
     if (target) {
       e.preventDefault();
       document.body.classList.add('resizing');
@@ -1127,12 +1133,16 @@ function escHtml(s) {
     if (target === 'left') {
       const w = Math.max(120, Math.min(e.clientX - lr.left, 480));
       left.style.width = w + 'px';
-    } else {
+    } else if (target === 'right') {
       const leftW = left.getBoundingClientRect().width;
-      const available = lr.width - leftW;
+      const aiW = aiPanel.classList.contains('open') ? aiPanel.getBoundingClientRect().width : 0;
+      const available = lr.width - leftW - aiW;
       const centerW = Math.max(200, Math.min(e.clientX - lr.left - leftW, available - 300));
       center.style.flex = '0 0 ' + centerW + 'px';
       right.style.flex = '0 0 ' + (available - centerW) + 'px';
+    } else if (target === 'ai') {
+      const w = Math.max(280, Math.min(lr.right - e.clientX, 600));
+      aiPanel.style.width = w + 'px';
     }
   });
 
@@ -1141,4 +1151,172 @@ function escHtml(s) {
     target = null;
     document.body.classList.remove('resizing');
   });
+})();
+
+// ── AI Analysis Panel ──
+(function initAIPanel() {
+  let aiAvailable = false;
+  let aiChatHistory = []; // [{ role: 'user'|'assistant'|'error', content: '' }]
+  let aiSending = false;
+
+  const toggleBtn = document.getElementById('ai-toggle-btn');
+  const panel = document.getElementById('ai-panel');
+  const messagesEl = document.getElementById('ai-messages');
+  const inputEl = document.getElementById('ai-input');
+  const sendBtn = document.getElementById('ai-send-btn');
+  const clearBtn = document.getElementById('ai-clear-btn');
+  const closeBtn = document.getElementById('ai-close-btn');
+
+  // Check if Claude API is available (server env ANTHROPIC_API_KEY)
+  async function checkAIAvailability() {
+    try {
+      const res = await fetch('/api/claude/status');
+      if (res.ok) {
+        const data = await res.json();
+        aiAvailable = data.available;
+        if (aiAvailable) {
+          toggleBtn.style.display = 'flex';
+        }
+      }
+    } catch {
+      // Not on dev server or endpoint unavailable
+    }
+  }
+
+  function toggleAIPanel() {
+    const isOpen = panel.classList.toggle('open');
+    toggleBtn.classList.toggle('active', isOpen);
+    if (isOpen) inputEl.focus();
+  }
+
+  function closeAIPanel() {
+    panel.classList.remove('open');
+    toggleBtn.classList.remove('active');
+  }
+
+  function clearChat() {
+    aiChatHistory = [];
+    renderMessages();
+  }
+
+  function getContextMarkdown() {
+    let parts = [];
+    for (const pane of panes) {
+      const cur = getCurrentItem(pane.id);
+      if (cur && cur.item) {
+        parts.push(cur.item.raw || cur.item.body || '');
+      }
+    }
+    return parts.join('\n\n---\n\n');
+  }
+
+  function renderMessages() {
+    messagesEl.innerHTML = '';
+    if (aiChatHistory.length === 0) {
+      messagesEl.innerHTML =
+        '<div class="ai-welcome">' +
+          '<div class="ai-welcome-icon">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v1a3 3 0 0 1 3 3v1a2 2 0 0 1-2 2h-1l-2 5H10l-2-5H7a2 2 0 0 1-2-2v-1a3 3 0 0 1 3-3V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/></svg>' +
+          '</div>' +
+          '<p>현재 선택된 화면설계서에 대해 질문하세요.</p>' +
+        '</div>';
+      return;
+    }
+    for (const msg of aiChatHistory) {
+      const el = document.createElement('div');
+      el.className = 'ai-msg ' + msg.role;
+      if (msg.role === 'assistant') {
+        const rendered = document.createElement('div');
+        rendered.className = 'md-rendered';
+        rendered.innerHTML = marked.parse(msg.content);
+        el.appendChild(rendered);
+      } else if (msg.role === 'error') {
+        el.className = 'ai-msg error';
+        el.textContent = msg.content;
+      } else {
+        el.textContent = msg.content;
+      }
+      messagesEl.appendChild(el);
+    }
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function showTyping() {
+    const el = document.createElement('div');
+    el.className = 'ai-typing';
+    el.id = 'ai-typing-indicator';
+    el.innerHTML = '<span></span><span></span><span></span>';
+    messagesEl.appendChild(el);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('ai-typing-indicator');
+    if (el) el.remove();
+  }
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || aiSending) return;
+
+    aiSending = true;
+    sendBtn.disabled = true;
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+
+    aiChatHistory.push({ role: 'user', content: text });
+    renderMessages();
+    showTyping();
+
+    const context = getContextMarkdown();
+    const apiMessages = aiChatHistory
+      .filter(m => m.role === 'user' || m.role === 'assistant')
+      .map(m => ({ role: m.role, content: m.content }));
+
+    try {
+      const res = await fetch('/api/claude', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: apiMessages, context }),
+      });
+      hideTyping();
+      if (res.ok) {
+        const data = await res.json();
+        aiChatHistory.push({ role: 'assistant', content: data.content });
+      } else {
+        const err = await res.json().catch(() => ({ error: 'Unknown error' }));
+        aiChatHistory.push({ role: 'error', content: err.error || 'API 오류가 발생했습니다.' });
+      }
+    } catch (err) {
+      hideTyping();
+      aiChatHistory.push({ role: 'error', content: '네트워크 오류: ' + err.message });
+    }
+
+    aiSending = false;
+    sendBtn.disabled = false;
+    renderMessages();
+    inputEl.focus();
+  }
+
+  // Auto-resize textarea
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
+  });
+
+  // Send on Enter (Shift+Enter for newline)
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  toggleBtn.addEventListener('click', toggleAIPanel);
+  closeBtn.addEventListener('click', closeAIPanel);
+  clearBtn.addEventListener('click', clearChat);
+  sendBtn.addEventListener('click', sendMessage);
+
+  // Check availability on load
+  checkAIAvailability();
 })();
